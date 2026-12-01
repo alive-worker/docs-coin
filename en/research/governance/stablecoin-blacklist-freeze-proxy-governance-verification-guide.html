@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stablecoin Blacklist &amp; Freeze Check: Proxy &amp; Pool Risk - Crypto Research</title>
+  <meta name="description" content="Audit USDC FiatTokenV2 and USDT blacklist, pause, burn, and proxy admin roles, plus DeFi liquidation deadlocks, bridge double-freeze risks, and RPC checks.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="stablecoin blacklist,USDC freeze,USDT destroyBlackFunds,FiatTokenV2,ProxyAdmin,DeFi liquidation deadlock,ERC-4626 vault DoS,bridge freeze risk,crypto research">
+  <link rel="canonical" href="https://coin.ponr.org/en/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Crypto Research Notes">
+  <meta property="og:title" content="Stablecoin Blacklist &amp; Freeze Authority Check: FiatTokenV2 Proxy Risk and DeFi Pool Lockups">
+  <meta property="og:description" content="USDC blacklister and USDT destroyBlackFunds act with zero timelock. Technical audit of stablecoin admin roles, DeFi pool contagion, and on-chain RPC checks.">
+  <meta property="og:url" content="https://coin.ponr.org/en/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-01T21:17:35+08:00">
+  <meta property="article:modified_time" content="2026-12-01T21:17:35+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="Governance, Assets &amp; Special Checks">
+  <meta property="article:tag" content="Freeze Risk">
+  <meta property="article:tag" content="Stablecoin Governance">
+  <meta property="article:tag" content="Proxy Admin">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-stablecoin-blacklist-freeze-proxy-governance-verification-guide-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="Stablecoin Blacklist and Freeze Authority Check: Proxy Risk and DeFi Pool Lockups Diagram">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Stablecoin Blacklist &amp; Freeze Authority Check: FiatTokenV2 Proxy Risk and DeFi Pool Lockups">
+  <meta name="twitter:description" content="Audit USDC and USDT blacklist/burn permissions, proxy admin slots, DeFi liquidation deadlocks, and L2 bridged double-freeze exposure.">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-stablecoin-blacklist-freeze-proxy-governance-verification-guide-en.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Crypto Research RSS" href="/en/feed.xml">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="dns-prefetch" href="https://coingoswap.com">
+  <link rel="preload" as="image" href="/img/article-stablecoin-blacklist-freeze-proxy-governance-verification-guide-en.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=0c35a636">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/en/#org", "name": "Crypto Research Notes", "alternateName": "加密货币研究", "url": "https://coin.ponr.org/en/", "email": "mailto:llf.worker@gmail.com", "description": "An English-language information site focused on crypto research methods and on-chain data, for learning and research purposes only — not investment advice.", "knowsAbout": ["crypto research","on-chain data analysis","stablecoin blacklist","FiatTokenV2","TetherToken","ProxyAdmin","DeFi risk audit","governance security"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/en/#website", "url": "https://coin.ponr.org/en/", "name": "Crypto Research Notes", "inLanguage": "en", "publisher": { "@id": "https://coin.ponr.org/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/en/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-stablecoin-blacklist-freeze-proxy-governance-verification-guide-en.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/en/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html#webpage", "url": "https://coin.ponr.org/en/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html", "name": "Stablecoin Blacklist & Freeze Check: Proxy & Pool Risk - Crypto Research", "isPartOf": { "@id": "https://coin.ponr.org/en/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/en/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/en/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html#breadcrumb" }, "inLanguage": "en" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/en/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://coin.ponr.org/en/" },
+        { "@type": "ListItem", "position": 2, "name": "Governance, Assets & Special Checks", "item": "https://coin.ponr.org/en/research/governance/" },
+        { "@type": "ListItem", "position": 3, "name": "Stablecoin Blacklist & Freeze Authority Check: FiatTokenV2 Proxy Risk and DeFi Pool Lockups", "item": "https://coin.ponr.org/en/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/en/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html#article", "headline": "Stablecoin Blacklist & Freeze Authority Check: FiatTokenV2 Proxy Risk and DeFi Pool Lockups", "description": "Audit USDC FiatTokenV2 and USDT blacklist, pause, burn, and proxy admin roles, plus DeFi liquidation deadlocks, bridge double-freeze risks, and RPC checks. Not investment advice.", "image": { "@id": "https://coin.ponr.org/en/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html#primaryimage" }, "articleSection": "Governance, Assets & Special Checks", "isAccessibleForFree": true, "keywords": ["stablecoin blacklist","USDC freeze","USDT destroyBlackFunds","FiatTokenV2","ProxyAdmin","DeFi liquidation deadlock","bridge freeze risk"], "wordCount": 1950, "author": { "@id": "https://coin.ponr.org/en/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/#org" }, "datePublished": "2026-12-01T21:17:35+08:00", "dateModified": "2026-12-01T21:17:35+08:00", "inLanguage": "en", "mainEntityOfPage": { "@id": "https://coin.ponr.org/en/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/en/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the key on-chain permission difference between USDC and USDT blacklists?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "USDC (FiatTokenV2_2) uses a dedicated blacklister role to block both inbound and outbound transfers without a native burn function for frozen balances, whereas Ethereum USDT (TetherToken) gives its owner both addBlackList and destroyBlackFunds—allowing unilateral burning of blacklisted balances with zero on-chain timelock."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a pre-signed EIP-2612 permit or ERC-20 approval move USDC after an address is blacklisted?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. FiatTokenV2_2 enforces notBlacklisted(from) and notBlacklisted(to) across transferFrom and receiveWithAuthorization. Once either address is flagged, all pre-authorized transfers immediately revert."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can a single blacklisted address lock up an entire DeFi lending vault or yield pool?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When liquidation or withdrawal paths push stablecoins directly to a blacklisted borrower, feeRecipient, or shared strategy contract, the token's _transfer revert bricks the entire transaction—blocking liquidations into bad debt or freezing withdrawals for all innocent depositors in the same vault."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/en/" aria-label="Crypto Research Home">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">Crypto Research</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="/en/">Home</a>
+        <a href="/en/articles.html">All Articles</a>
+        <a href="/en/methodology.html">Methodology</a>
+        <a href="/en/about.html">About</a>
+        <a class="lang-switch" href="/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <button type="button" class="theme-toggle" aria-label="Toggle theme" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/en/research/governance/">Governance, Assets &amp; Special Checks</a> / <span class="side-tag archive-tag archive-tag--indigo">Freeze Risk</span></p>
+          <h1>Stablecoin Blacklist &amp; Freeze Authority Check: FiatTokenV2 Proxy Risk and DeFi Pool Lockups</h1>
+          <p class="article-summary">Fiat-backed stablecoins (USDC and USDT) supply over 80% of DeFi's base liquidity and collateral, yet most risk reviews stop at off-chain reserve attestations while ignoring the <strong>on-chain control matrix</strong>. On Ethereum mainnet, USDC's <code>blacklister</code> and global <code>pauser</code>, USDT's <code>destroyBlackFunds</code>, and transparent proxy admins all execute with <strong>zero on-chain timelock</strong>. When a borrower, shared strategy vault, fee recipient, or bridge escrow is blacklisted, mandatory <code>_transfer</code> reverts propagate through DeFi composability—deadlocking lending liquidations, halting ERC-4626 withdrawals, and depegging bridged L2 derivatives.</p>
+          <p class="article-meta"><span><a href="/en/about.html#author">ipfsWeb</a></span> · Crypto Research Editorial · Published <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-01T21:17:35+08:00">2026-12-01 21:17:35</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-stablecoin-blacklist-freeze-proxy-governance-verification-guide-en.svg" alt="Stablecoin Blacklist and Freeze Authority Check: Proxy Risk and DeFi Pool Lockups Diagram" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">Verification Checklist: Stablecoin Freeze &amp; Proxy Governance</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>On-Chain Role Matrix</strong>: Query <code>blacklister</code>, <code>pauser</code>, <code>owner</code>, and the proxy <code>admin</code> slot directly; distinguish freeze-only tokens from burn-capable contracts like USDT's <code>destroyBlackFunds</code>.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>DeFi Anti-Freeze Path Audit</strong>: Verify whether liquidations, vault redemptions, and fee distributions push stablecoins directly to external recipients—any coupled push transfer creates a protocol-wide DoS vector.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Native vs. Bridged Distinction</strong>: Confirm whether L2 stablecoins are issuer-native (e.g., CCTP native USDC) or bridge-wrapped (<code>USDC.e</code>), which compounds L1 escrow freeze risk with L2 bridge admin pause rights.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Live Blacklist &amp; Multisig Probe</strong>: Run <code>cast call</code> on vault/router addresses for <code>isBlacklisted</code> and verify that <code>ProxyAdmin</code> resolves to a multisig contract rather than a single EOA key.</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. Role Matrix Breakdown: USDC FiatTokenV2_2 vs. USDT TetherToken</h2>
+              <p>Treating USDC and USDT as identical "centralized stablecoins" obscures critical differences in upgradeability and seizure mechanics that directly govern tail-risk recovery:</p>
+              <ul>
+                <li><strong>USDC (<code>0xA0b86991...eB48</code>, FiatTokenV2_2 Proxy)</strong>: Built on a legacy ZeppelinOS transparent proxy with five separated roles—<code>owner</code>, <code>masterMinter</code>, <code>pauser</code> (global <code>pause()</code> halting all transfers), <code>blacklister</code> (blocking both inbound and outbound transfers via <code>blacklist(address)</code>), and the proxy <code>admin</code> stored at non-EIP-1967 slot <code>0x10d6a54a4754c8869d6886b5f5d7fbfa5b4522237ea5c60d11a4e7a1ff9390cf</code>. While the current implementation does not expose a burn-blacklisted-funds method, the proxy admin can swap implementation bytecode via <code>upgradeTo</code> without a protocol-enforced timelock.</li>
+                <li><strong>USDT (<code>0xdAC17F95...1ec7</code>, Non-Upgradeable TetherToken)</strong>: Ethereum mainnet USDT is non-proxy, but its <code>owner</code> holds more aggressive seizure authority: <code>addBlackList(address)</code> blocks outbound transfers (note: legacy USDT still allows inbound transfers to blacklisted addresses) and <code>destroyBlackFunds(address)</code> unilaterally zeroes a blacklisted balance while subtracting it from <code>_totalSupply</code>.</li>
+              </ul>
+              <pre><code>// USDC FiatTokenV2_2: bidirectional blacklist + global pause check
+function transferFrom(address from, address to, uint256 value)
+    external whenNotPaused notBlacklisted(msg.sender) notBlacklisted(from) notBlacklisted(to)
+    returns (bool) { ... }
+
+// USDT TetherToken: unilateral burn of blacklisted balances by owner
+function destroyBlackFunds(address _blackListedUser) public onlyOwner {
+    require(isBlackListed[_blackListedUser]);
+    uint dirtyFunds = balanceOf(_blackListedUser);
+    balances[_blackListedUser] = 0;
+    _totalSupply -= dirtyFunds;
+    DestroyedBlackFunds(_blackListedUser, dirtyFunds);
+}</code></pre>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. DeFi Contagion: How One Blacklisted Address Bricks Liquidations &amp; Vaults</h2>
+              <p>In composable DeFi, <code>notBlacklisted</code> modifiers turn single-account compliance actions into systemic smart-contract failures:</p>
+              <ol>
+                <li><strong>Lending Liquidation Deadlocks</strong>: If a lending or perp protocol refunds residual USDC collateral back to the borrower during liquidation, or pulls margin via <code>transferFrom</code> from a flagged borrower, every liquidation attempt reverts inside USDC's <code>_transfer</code>—leaving underwater positions permanently unliquidatable and socializing bad debt to lenders.</li>
+                <li><strong>ERC-4626 Vault &amp; Fee-Recipient DoS</strong>: Yield vaults frequently push performance fees to a <code>feeRecipient</code> or pull liquidity through a single shared strategy contract during user <code>withdraw()</code> calls. If either address is blacklisted, <code>safeTransfer</code> reverts for <strong>every innocent depositor</strong> sharing that vault.</li>
+                <li><strong>Permit &amp; Pre-Approval Fallacy</strong>: Pre-signed EIP-2612 <code>permit</code> payloads and existing ERC-20 allowances cannot rescue funds once flagged—<code>receiveWithAuthorization</code> and <code>transferFrom</code> enforce <code>notBlacklisted(from)</code> at execution time.</li>
+              </ol>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. Double-Freeze Risk on Bridged L2 Stablecoins</h2>
+              <p>On Arbitrum, Optimism, Base, and emerging L2s, researchers must separate <strong>issuer-native stablecoins</strong> from <strong>bridge-wrapped variants (<code>USDC.e</code>, bridged USDT)</strong>:</p>
+              <ul>
+                <li><strong>L1 Escrow Freeze Contagion</strong>: Wrapped stablecoins depend on an L1 bridge lockbox holding real backing. If illicit flows prompt the L1 issuer to blacklist a third-party bridge escrow contract, every legitimate holder of that wrapped token on L2 loses L1 redemption parity simultaneously.</li>
+                <li><strong>L2 Bridge Admin Layer</strong>: Bridged tokens add a second privileged layer—the bridge's own L2 <code>ProxyAdmin</code> or <code>pauser</code> multisig. Prefer issuer-native deployments (such as Circle CCTP native USDC) when evaluating collateral durability.</li>
+              </ul>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. Anti-Freeze Engineering Standards: Pull-Over-Push Accounting</h2>
+              <p>When auditing DeFi protocols that rely on centralized stablecoins, verify three defensive code patterns:</p>
+              <ol>
+                <li><strong>Pull-Based Liquidation &amp; Refunds</strong>: Send seized collateral strictly to the liquidator (<code>msg.sender</code>) and credit any borrower surplus to an internal <code>claimable[borrower]</code> mapping rather than pushing tokens to the borrower;</li>
+                <li><strong>Decoupled Fee Accrual</strong>: Never call <code>IERC20(usdc).transfer(feeRecipient, fee)</code> inside user withdrawal paths; accrue fees in storage (<code>accruedFees += fee</code>) for independent claiming;</li>
+                <li><strong><code>try/catch</code> Fallback Escrow</strong>: Multi-recipient settlement contracts should catch transfer reverts and divert failed payouts to an isolated recovery ledger rather than reverting the entire batch.</li>
+              </ol>
+            </section>
+
+            <section id="sec-5">
+              <h2>5. Executable On-Chain Verification: RPC Audit Commands</h2>
+              <p>Before deploying capital or integrating a stablecoin pool, run these four read-only Foundry <code>cast</code> probes:</p>
+              <pre><code># 1. Check whether a target vault/strategy address is blacklisted on mainnet USDC &amp; USDT
+cast call 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 "isBlacklisted(address)(bool)" 0xTargetVault --rpc-url $ETH_RPC_URL
+cast call 0xdAC17F958D2ee523a2206206994597C13D831ec7 "isBlackListed(address)(bool)" 0xTargetVault --rpc-url $ETH_RPC_URL
+# Note exact casing: USDC uses isBlacklisted, while USDT uses isBlackListed (capital L)
+
+# 2. Query USDC's live blacklister address and global pause flag
+cast call 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 "blacklister()(address)" --rpc-url $ETH_RPC_URL
+cast call 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 "paused()(bool)" --rpc-url $ETH_RPC_URL
+
+# 3. Read USDC's ZeppelinOS Proxy Admin slot and verify it is a multisig contract, not an EOA
+cast storage 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 \
+  0x10d6a54a4754c8869d6886b5f5d7fbfa5b4522237ea5c60d11a4e7a1ff9390cf --rpc-url $ETH_RPC_URL
+
+# 4. Inspect EIP-1967 ProxyAdmin slot on any L2 bridged stablecoin contract
+cast storage 0xTargetBridgeStablecoin \
+  0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103 --rpc-url $L2_RPC_URL</code></pre>
+              <p>If steps 3 or 4 return an admin address whose <code>cast code</code> is <code>0x</code> (a single EOA private key), or if an L2 pool relies on non-native bridged stablecoins without timelocked governance, flag elevated centralization and freeze-contagion risk in your protocol assessment.</p>
+            </section>
+
+            <aside class="article-aside">
+              <p>Promotional Notice: When auditing native versus bridge-wrapped stablecoins (such as <code>USDC</code> vs. <code>USDC.e</code>) across Ethereum and Layer 2 networks, or consolidating fragmented bridged balances into native target-chain assets to reduce double-custody freeze exposure, you may explore <a href="https://coingoswap.com/" target="_blank" rel="sponsored nofollow noopener">CoinGoSwap Cross-Chain Swap</a>. This mention is for operational reference only, is unrelated to stablecoin contract freeze mechanics, and does not constitute investment advice; always verify target contract addresses and wallet permissions before transacting.</p>
+            </aside>
+
+            <section class="article-sources" aria-label="References">
+              <h2>References &amp; Standards</h2>
+              <ul>
+                <li>Circle USDC Contracts (FiatTokenV2_2 &amp; Blacklistable): <a href="https://github.com/circlefin/stablecoin-evm" target="_blank" rel="noopener nofollow">Circle stablecoin-evm: FiatTokenV2_2 &amp; Blacklistable.sol</a></li>
+                <li>Ethereum Mainnet USDT Verified Source: <a href="https://etherscan.io/address/0xdac17f958d2ee523a2206206994597c13d831ec7#code" target="_blank" rel="noopener nofollow">Etherscan Verified Contract: TetherToken (0xdAC1...1ec7)</a></li>
+                <li>Proxy Storage Slot Standard: <a href="https://eips.ethereum.org/EIPS/eip-1967" target="_blank" rel="noopener nofollow">EIP-1967: Proxy Storage Slots</a></li>
+                <li>Tokenized Vault Security Considerations: <a href="https://eips.ethereum.org/EIPS/eip-4626" target="_blank" rel="noopener nofollow">ERC-4626: Tokenized Vaults Security Considerations</a></li>
+              </ul>
+            </section>
+          </div>
+
+          <aside class="sidebar" aria-label="Related Articles">
+            <div class="sidebar-block">
+              <h3 class="sidebar-heading">Latest Governance Checks</h3>
+              <ul class="sidebar-list">
+                <li class="sidebar-item">
+                  <a href="/en/research/governance/dao-proposer-threshold-drop-cancel-verification-guide.html">
+                    <span class="side-tag archive-tag archive-tag--indigo">Threshold</span>
+                    <span class="side-title">Proposal Threshold Check: Drops Trigger Open Cancel</span>
+                  </a>
+                </li>
+                <li class="sidebar-item">
+                  <a href="/en/research/governance/multisig-signer-key-concentration-verification-guide.html">
+                    <span class="side-tag archive-tag archive-tag--indigo">Multisig</span>
+                    <span class="side-title">Multisig Signer Key Concentration &amp; Independence Check</span>
+                  </a>
+                </li>
+                <li class="sidebar-item">
+                  <a href="/en/research/market/lending-bad-debt-liquidation-incentive-auction-cascade-verification-guide.html">
+                    <span class="side-tag archive-tag archive-tag--amber">Liquidation</span>
+                    <span class="side-title">Lending Bad Debt Check: Bonus Inversion &amp; DEX Liquidity Cliffs</span>
+                  </a>
+                </li>
+                <li class="sidebar-item">
+                  <a href="/en/research/protocol/eip-7702-eoa-delegation-storage-collision-revocation-verification-guide.html">
+                    <span class="side-tag archive-tag archive-tag--cyan">EIP-7702</span>
+                    <span class="side-title">EIP-7702 EOA Delegation Check: Storage Collisions &amp; Replay</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-foot-inner">
+      <div class="site-foot-brand">
+        <p class="site-foot-title">Crypto Research</p>
+        <p class="site-foot-desc">Focused on on-chain data and smart contract security · Not investment advice</p>
+      </div>
+      <div class="site-foot-nav">
+        <p class="foot-heading">Navigation</p>
+        <ul class="foot-links">
+          <li><a href="/en/">Home</a></li>
+          <li><a href="/en/articles.html">All Articles</a></li>
+          <li><a href="/en/methodology.html">Methodology</a></li>
+          <li><a href="/en/about.html">About Us</a></li>
+          <li><a href="/en/feed.xml">RSS Feed</a></li>
+          <li><a href="/sitemap.xml">Sitemap</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 Crypto Research · <a href="/en/about.html">About &amp; Disclaimer</a></p>
+      <p>Content is for educational and research purposes only, not financial or investment advice. Crypto markets are volatile; conduct your own due diligence.</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=c189a184" defer></script>
+</body>
+</html>

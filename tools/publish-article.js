@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'lending-bad-debt-liquidation-incentive-auction-cascade-verification-guide',
-  publishedISO: '2026-11-27T23:04:00+08:00',
-  tagColor: 'amber',
-  topic: 'market',
+  slug: 'stablecoin-blacklist-freeze-proxy-governance-verification-guide',
+  publishedISO: '2026-12-01T21:17:35+08:00',
+  tagColor: 'indigo',
+  topic: 'governance',
 
   zh: {
-    h1: "借贷坏账清算核验：清算奖励倒挂、DEX 流动性悬崖与拍卖级联穿仓模型",
-    tagLabel: "清算核验",
-    cardDesc: "DeFi 借贷协议的穿仓坏账并非始于抵押率跌破 100%，而是始于抵押物价值跌穿债务×(1+清算奖励)的清算奖励倒挂点。本文通过真实安全垫公式 1 - LT×(1+LB)、Aave v3 的 HF<0.95 满额清算跳变、Morpho LIF 激励曲线与 DEX 深度悬崖实测，拆解级联穿仓与未实现坏账虚增存款 APY 的链上核验方法。",
+    h1: "稳定币黑名单与冻结权限核验：FiatTokenV2 代理升级、DeFi 流动性池锁死与链上穿透审计",
+    tagLabel: "资产冻结",
+    cardDesc: "深度核验 USDC FiatTokenV2 与 USDT 合约黑名单、全局暂停、销毁权限及代理管理员槽位，拆解单地址冻结如何引爆借贷清算死锁、ERC-4626 金库提款瘫痪与跨链桥双层冻结风险，附可执行 RPC 审计命令。",
   },
   en: {
-    h1: "Lending Bad Debt Check: Liquidation Bonus Inversion, DEX Liquidity Cliffs, and Auction Cascades",
-    tagLabel: "Liquidation",
-    cardDesc: "DeFi lending bad debt begins before collateral drops below 100% of debt—it starts when collateral falls below Debt × (1 + Liquidation Bonus) or when DEX slippage exceeds the liquidation bonus. This guide quantifies the true insolvency buffer 1 - LT×(1+LB), Aave v3's HF<0.95 close-factor jump, Morpho's LIF formula, and how unrealized bad debt inflates nominal supplier APY, with executable RPC checks.",
+    h1: "Stablecoin Blacklist & Freeze Authority Check: FiatTokenV2 Proxy Risk and DeFi Pool Lockups",
+    tagLabel: "Freeze Risk",
+    cardDesc: "Audit USDC FiatTokenV2 and USDT blacklist, pause, burn, and proxy admin roles, plus DeFi liquidation deadlocks, bridge double-freeze risks, and RPC checks.",
   },
 
   existingSlugsNewestFirst: [
+    'lending-bad-debt-liquidation-incentive-auction-cascade-verification-guide',
     'eip-7702-eoa-delegation-storage-collision-revocation-verification-guide',
     'proof-of-reserves-merkle-liability-snapshot-verification-guide',
     'eip-1153-transient-storage-reentrancy-leak-verification-guide',
