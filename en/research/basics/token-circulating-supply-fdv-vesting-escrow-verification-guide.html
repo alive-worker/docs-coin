@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Circulating Supply &amp; FDV Check: Vesting &amp; MM Loan Audit - Crypto Research</title>
+  <meta name="description" content="Reconstruct true token free float on-chain: separate bytecode locks from soft multisigs, deduct unclaimed releasable() balances, audit MM loans and 12M dilution.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="circulating supply audit,FDV verification,VestingWallet,releasable balance,market maker loan,low float high FDV,token dilution,tokenomics research,crypto research">
+  <link rel="canonical" href="https://coin.ponr.org/en/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Crypto Research Notes">
+  <meta property="og:title" content="Token Circulating Supply &amp; FDV Check: Auditing Vesting Escrows, MM Loans, and Hidden Float">
+  <meta property="og:description" content="Reconstruct true free float from bytecode: flag soft-excluded multisigs, unclaimed releasable() tokens, market-maker loans, and staking-reward vesting bypasses.">
+  <meta property="og:url" content="https://coin.ponr.org/en/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-03T16:03:13+08:00">
+  <meta property="article:modified_time" content="2026-12-03T16:03:13+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="Research Foundations">
+  <meta property="article:tag" content="Supply Audit">
+  <meta property="article:tag" content="FDV">
+  <meta property="article:tag" content="Vesting">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-token-circulating-supply-fdv-vesting-escrow-verification-guide-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="Token Circulating Supply and FDV Check: Auditing Vesting Escrows and MM Loans Diagram">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Token Circulating Supply &amp; FDV Check: Auditing Vesting Escrows, MM Loans, and Hidden Float">
+  <meta name="twitter:description" content="Bytecode-level circulating supply audit: soft-excluded multisigs, releasable() float, MM loans, and 12-month real dilution commands.">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-token-circulating-supply-fdv-vesting-escrow-verification-guide-en.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Crypto Research RSS" href="/en/feed.xml">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="dns-prefetch" href="https://allswap.io">
+  <link rel="preload" as="image" href="/img/article-token-circulating-supply-fdv-vesting-escrow-verification-guide-en.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=0c35a636">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/en/#org", "name": "Crypto Research Notes", "alternateName": "加密货币研究", "url": "https://coin.ponr.org/en/", "email": "mailto:llf.worker@gmail.com", "description": "An English-language information site focused on crypto research methods and on-chain data, for learning and research purposes only — not investment advice.", "knowsAbout": ["crypto research","on-chain data analysis","circulating supply","FDV","VestingWallet","market maker loans","token dilution","tokenomics"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/en/#website", "url": "https://coin.ponr.org/en/", "name": "Crypto Research Notes", "inLanguage": "en", "publisher": { "@id": "https://coin.ponr.org/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/en/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-token-circulating-supply-fdv-vesting-escrow-verification-guide-en.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/en/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html#webpage", "url": "https://coin.ponr.org/en/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html", "name": "Circulating Supply & FDV Check: Vesting & MM Loan Audit - Crypto Research", "isPartOf": { "@id": "https://coin.ponr.org/en/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/en/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/en/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html#breadcrumb" }, "inLanguage": "en" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/en/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://coin.ponr.org/en/" },
+        { "@type": "ListItem", "position": 2, "name": "Research Foundations", "item": "https://coin.ponr.org/en/research/basics/" },
+        { "@type": "ListItem", "position": 3, "name": "Token Circulating Supply & FDV Check: Auditing Vesting Escrows, MM Loans, and Hidden Float", "item": "https://coin.ponr.org/en/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/en/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html#article", "headline": "Token Circulating Supply & FDV Check: Auditing Vesting Escrows, MM Loans, and Hidden Float", "description": "Reconstruct true token free float on-chain: separate bytecode locks from soft multisigs, deduct unclaimed releasable() balances, audit MM loans and 12M dilution. Not investment advice.", "image": { "@id": "https://coin.ponr.org/en/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html#primaryimage" }, "articleSection": "Research Foundations", "isAccessibleForFree": true, "keywords": ["circulating supply","FDV","VestingWallet","releasable","market maker loan","token dilution"], "wordCount": 1910, "author": { "@id": "https://coin.ponr.org/en/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/#org" }, "datePublished": "2026-12-03T16:03:13+08:00", "dateModified": "2026-12-03T16:03:13+08:00", "inLanguage": "en", "mainEntityOfPage": { "@id": "https://coin.ponr.org/en/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/en/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why do market-data aggregators systematically undercount true sellable token float?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Aggregators rely on project-submitted non-circulating address lists. Many wallets labeled as ecosystem or foundation reserves are ordinary multisigs with zero bytecode timelocks, while unclaimed vested balances inside escrow contracts and market-maker call-option loans are routinely omitted."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why shouldn't analysts subtract an entire VestingWallet balance when computing circulating supply?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In linear vesting escrows, tokens accrue continuously by timestamp even before beneficiaries call release(). The releasable(token) portion can be claimed and sold in a single transaction; only balanceOf(vesting) - releasable(token) is genuinely time-locked."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a Staking-Reward Vesting Bypass?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Some networks allow locked investor tokens inside vesting contracts to stake for PoS rewards while paying staking yield directly into unlocked addresses—converting locked principal into continuous, immediately sellable secondary-market supply."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/en/" aria-label="Crypto Research Home">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">Crypto Research</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="/en/">Home</a>
+        <a href="/en/articles.html">All Articles</a>
+        <a href="/en/methodology.html">Methodology</a>
+        <a href="/en/about.html">About</a>
+        <a class="lang-switch" href="/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <button type="button" class="theme-toggle" aria-label="Toggle theme" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/en/research/basics/">Research Foundations</a> / <span class="side-tag archive-tag archive-tag--blue">Supply Audit</span></p>
+          <h1>Token Circulating Supply &amp; FDV Check: Auditing Vesting Escrows, MM Loans, and Hidden Float</h1>
+          <p class="article-summary">One of the costliest valuation errors in crypto research is treating aggregator "Circulating Market Cap" and "FDV" as objective on-chain truth. In practice, market-data trackers rely on project-submitted exclusion lists: multisigs labeled "Ecosystem Reserve" often carry <strong>zero bytecode time-locks</strong>, already-vested <code>releasable()</code> balances sitting unclaimed inside escrows are wrongly subtracted, and 1%–3% market-maker (MM) call-option loans actively sitting on CEX orderbooks disappear from headline float. This guide details the bytecode-level free-float formula, four fake-lock contract backdoors, and executable RPC audit commands.</p>
+          <p class="article-meta"><span><a href="/en/about.html#author">ipfsWeb</a></span> · Crypto Research Editorial · Published <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-03T16:03:13+08:00">2026-12-03 16:03:13</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-token-circulating-supply-fdv-vesting-escrow-verification-guide-en.svg" alt="Token Circulating Supply and FDV Check: Auditing Vesting Escrows and MM Loans Diagram" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">Verification Checklist: Reconstructing True Free Float</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>Hard Locks vs. Soft Multisigs</strong>: Inspect bytecode on top-20 holders. Count only irrevocable Vesting/Timelock contracts as locked; flag unlocked Safe multisigs or EOAs separately as soft-excluded overhang.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Count Unclaimed Vested Float</strong>: Query <code>releasable(token)</code> on every vesting escrow and treat only <code>balanceOf - releasable</code> as locked—unclaimed vested tokens are liquid in one transaction.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Trace MM Loans &amp; Staking Bypasses</strong>: Track TGE transfers from deployers to market-maker and CEX deposit wallets, and verify whether locked escrows can stake to mint unlocked yield.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Compute 12-Month Relative Dilution</strong>: Divide upcoming 12-month unlocks by <strong>True Free Float</strong> (not total supply); ratios above <code>80%–100%</code> demand 2×+ net inflow merely to hold spot price.</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. The True Free Float Equation: Beyond Self-Reported Exclusions</h2>
+              <p>CoinGecko and CoinMarketCap calculate circulating supply as <code>totalSupply() - sum(excludedAddresses)</code>. Because exclusion lists mix irrevocable vesting escrows with ordinary foundation multisigs, serious valuation models must separate supply into three auditable tiers:</p>
+              <pre><code>// 1. Bytecode-enforced True Free Float
+HardLocked     = Σ (balanceOf(vesting_i) - releasable(vesting_i)) + Burned
+TrueFreeFloat  = totalSupply() - HardLocked - ActiveUnbondingStaked
+
+// 2. Soft-Excluded Overhang Ratio (discretionary supply with zero contract lock)
+SoftOverhang   = Σ balanceOf(UnrestrictedMultisig_j) / ReportedCirculating
+
+// 3. 12-Month Relative Dilution (measured against tradable float, not total supply)
+Dilution_12M   = Next12M_UnlockAmount / TrueFreeFloat</code></pre>
+              <p>Consider a classic low-float, high-FDV token with 1B total supply, 12% headline float (120M), and 24% of total supply (240M) unlocking over the next 12 months. Headline summaries often call this "24% annual inflation," yet relative to tradable float, <code>Dilution_12M = 240M / 120M = 200%</code>—tradable supply triples in a single year.</p>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. Four Bytecode Failure Modes Behind "Locked" Supply</h2>
+              <p>Even when a top holder address is a smart contract, four common implementation patterns neutralize the lock:</p>
+              <ol>
+                <li><strong>Admin <code>emergencyWithdraw()</code> / <code>revoke()</code> Backdoors</strong>: Custom vesting contracts frequently grant <code>owner</code> unilateral authority to sweep unvested tokens to arbitrary recipients. Without a multi-day timelock, a "4-year lock" can be liquidated in one block.</li>
+                <li><strong>Unclaimed <code>releasable()</code> Overhang</strong>: Beneficiaries of OpenZeppelin <code>VestingWallet</code> contracts often delay calling <code>release()</code> to avoid triggering public unlock alerts. Subtracting raw <code>balanceOf(vesting)</code> hides immediately liquid supply.</li>
+                <li><strong>Staking-Reward Vesting Bypass</strong>: Allowing locked investor escrows to stake into PoS validators while routing newly minted staking yield (15%–25% APR) directly to unlocked wallets converts locked principal into continuous sell pressure.</li>
+                <li><strong>Uncapped <code>MINTER_ROLE</code> / Proxy Upgradeability</strong>: If the token contract lacks a hard-coded supply cap and <code>MINTER_ROLE</code> or <code>ProxyAdmin</code> has no timelock, even FDV is an unverified ceiling.</li>
+              </ol>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. Market-Maker Call-Option Loans: Invisible CEX Inventory</h2>
+              <p>Ahead of exchange listings, token issuers routinely lend <code>1%–3%</code> of total supply to market makers under 12–24 month call-option agreements. Although projects often exclude these wallets from reported circulating supply, market makers deposit borrowed inventory directly onto centralized exchanges to quote ask-side depth or hedge via perpetual futures. Economically, <strong>100% of MM loan inventory is live circulating supply</strong> and must be added back to free float.</p>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. Executable On-Chain Audit: Foundry cast Commands</h2>
+              <p>Run these four read-only RPC queries before accepting any dashboard's Market Cap or FDV:</p>
+              <pre><code># 1. Verify live totalSupply() and decimals() directly on-chain
+cast call 0xTokenAddress "totalSupply()(uint256)" --rpc-url $RPC_URL
+cast call 0xTokenAddress "decimals()(uint8)" --rpc-url $RPC_URL
+
+# 2. Check whether a claimed "locked" address is a contract or an EOA (0x = unlocked EOA)
+cast code 0xClaimedLockAddress --rpc-url $RPC_URL
+
+# 3. Measure true hard-locked balance inside an OpenZeppelin VestingWallet (balanceOf - releasable)
+cast call 0xTokenAddress "balanceOf(address)(uint256)" 0xVestingWallet --rpc-url $RPC_URL
+cast call 0xVestingWallet "releasable(address)(uint256)" 0xTokenAddress --rpc-url $RPC_URL
+
+# 4. Inspect token owner / mint authority
+cast call 0xTokenAddress "owner()(address)" --rpc-url $RPC_URL</code></pre>
+              <p>Apply three hard valuation gates from these probes:</p>
+              <ol>
+                <li><strong>Soft Overhang Gate</strong>: When unlocked treasury multisigs exceed <code>100%</code> of reported float (<code>SoftOverhang &gt; 1.0</code>), anchor valuation on FDV rather than circulating market cap;</li>
+                <li><strong>Dilution Gate</strong>: Flag tokens with <code>Dilution_12M &gt; 80%</code> and no verifiable fee-buyback sink as high structural supply risk;</li>
+                <li><strong>Bytecode Gate</strong>: Exclude any unverified escrow, timelock-free <code>emergencyWithdraw</code> contract, or staking-bypass lock from hard-locked supply.</li>
+              </ol>
+            </section>
+
+            <aside class="article-aside">
+              <p>Promotional Notice: When comparing cross-chain token supply distributions, DEX pool depth, and real execution slippage across Ethereum mainnet and Layer 2 venues, researchers often move small test balances across networks. For streamlined multi-chain asset routing alongside your tokenomics research, you may explore <a href="https://allswap.io/zh-hans" target="_blank" rel="sponsored nofollow noopener">Allswap Cross-Chain Swap</a>. This mention is provided for operational reference only, is unrelated to on-chain supply and vesting contract audits, and does not constitute investment advice; always verify token contract addresses and approvals before transacting.</p>
+            </aside>
+
+            <section class="article-sources" aria-label="References">
+              <h2>References &amp; Standards</h2>
+              <ul>
+                <li>OpenZeppelin VestingWallet Reference: <a href="https://docs.openzeppelin.com/contracts/5.x/api/finance#VestingWallet" target="_blank" rel="noopener nofollow">OpenZeppelin Contracts: VestingWallet &amp; releasable() API</a></li>
+                <li>CoinGecko Supply Methodology: <a href="https://www.coingecko.com/en/methodology" target="_blank" rel="noopener nofollow">CoinGecko Methodology: Circulating Supply &amp; Exclusions</a></li>
+                <li>ERC-20 Token Standard: <a href="https://eips.ethereum.org/EIPS/eip-20" target="_blank" rel="noopener nofollow">EIP-20: Token Standard Specification</a></li>
+                <li>On-Chain Unlock Tracking: <a href="https://tokenomist.ai/" target="_blank" rel="noopener nofollow">Tokenomist: On-Chain Token Supply &amp; Vesting Analytics</a></li>
+              </ul>
+            </section>
+          </div>
+
+          <aside class="sidebar" aria-label="Related Articles">
+            <div class="sidebar-block">
+              <h3 class="sidebar-heading">Latest Research Foundations</h3>
+              <ul class="sidebar-list">
+                <li class="sidebar-item">
+                  <a href="/en/research/basics/proof-of-reserves-merkle-liability-snapshot-verification-guide.html">
+                    <span class="side-tag archive-tag archive-tag--blue">PoR Check</span>
+                    <span class="side-title">Proof of Reserves: Merkle Liability Smuggling &amp; Bridge Borrowing</span>
+                  </a>
+                </li>
+                <li class="sidebar-item">
+                  <a href="/en/research/basics/defi-protocol-mcap-tvl-ratio-verification-guide.html">
+                    <span class="side-tag archive-tag archive-tag--blue">Valuation</span>
+                    <span class="side-title">DeFi Protocol MC/TVL Ratio Methodology Check</span>
+                  </a>
+                </li>
+                <li class="sidebar-item">
+                  <a href="/en/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html">
+                    <span class="side-tag archive-tag archive-tag--indigo">Freeze Risk</span>
+                    <span class="side-title">Stablecoin Blacklist &amp; Freeze Check: Proxy &amp; Pool Risk</span>
+                  </a>
+                </li>
+                <li class="sidebar-item">
+                  <a href="/en/research/market/lending-bad-debt-liquidation-incentive-auction-cascade-verification-guide.html">
+                    <span class="side-tag archive-tag archive-tag--amber">Liquidation</span>
+                    <span class="side-title">Lending Bad Debt Check: Bonus Inversion &amp; DEX Liquidity Cliffs</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-foot-inner">
+      <div class="site-foot-brand">
+        <p class="site-foot-title">Crypto Research</p>
+        <p class="site-foot-desc">Focused on on-chain data and smart contract security · Not investment advice</p>
+      </div>
+      <div class="site-foot-nav">
+        <p class="foot-heading">Navigation</p>
+        <ul class="foot-links">
+          <li><a href="/en/">Home</a></li>
+          <li><a href="/en/articles.html">All Articles</a></li>
+          <li><a href="/en/methodology.html">Methodology</a></li>
+          <li><a href="/en/about.html">About Us</a></li>
+          <li><a href="/en/feed.xml">RSS Feed</a></li>
+          <li><a href="/sitemap.xml">Sitemap</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 Crypto Research · <a href="/en/about.html">About &amp; Disclaimer</a></p>
+      <p>Content is for educational and research purposes only, not financial or investment advice. Crypto markets are volatile; conduct your own due diligence.</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=d57603b6" defer></script>
+</body>
+</html>

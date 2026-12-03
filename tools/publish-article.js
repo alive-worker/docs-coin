@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'stablecoin-blacklist-freeze-proxy-governance-verification-guide',
-  publishedISO: '2026-12-01T21:17:35+08:00',
-  tagColor: 'indigo',
-  topic: 'governance',
+  slug: 'token-circulating-supply-fdv-vesting-escrow-verification-guide',
+  publishedISO: '2026-12-03T16:03:13+08:00',
+  tagColor: 'blue',
+  topic: 'basics',
 
   zh: {
-    h1: "稳定币黑名单与冻结权限核验：FiatTokenV2 代理升级、DeFi 流动性池锁死与链上穿透审计",
-    tagLabel: "资产冻结",
-    cardDesc: "深度核验 USDC FiatTokenV2 与 USDT 合约黑名单、全局暂停、销毁权限及代理管理员槽位，拆解单地址冻结如何引爆借贷清算死锁、ERC-4626 金库提款瘫痪与跨链桥双层冻结风险，附可执行 RPC 审计命令。",
+    h1: "代币流通量与 FDV 核验：剔除虚增锁仓、做市商借币与未披露解锁的链上还原方法",
+    tagLabel: "流通量核验",
+    cardDesc: "行情站流通市值依赖项目方自报排除列表，常把无字节码锁仓的多签金库、已归属未领余额与做市商借币排除在外。本文提供真实自由流通量还原公式、锁仓合约后门排查与 12 个月稀释率 RPC 核验清单。",
   },
   en: {
-    h1: "Stablecoin Blacklist & Freeze Authority Check: FiatTokenV2 Proxy Risk and DeFi Pool Lockups",
-    tagLabel: "Freeze Risk",
-    cardDesc: "Audit USDC FiatTokenV2 and USDT blacklist, pause, burn, and proxy admin roles, plus DeFi liquidation deadlocks, bridge double-freeze risks, and RPC checks.",
+    h1: "Token Circulating Supply & FDV Check: Auditing Vesting Escrows, MM Loans, and Hidden Float",
+    tagLabel: "Supply Audit",
+    cardDesc: "Reconstruct true token free float on-chain: separate bytecode locks from soft multisigs, deduct unclaimed releasable() balances, audit MM loans and 12M dilution.",
   },
 
   existingSlugsNewestFirst: [
+    'stablecoin-blacklist-freeze-proxy-governance-verification-guide',
     'lending-bad-debt-liquidation-incentive-auction-cascade-verification-guide',
     'eip-7702-eoa-delegation-storage-collision-revocation-verification-guide',
     'proof-of-reserves-merkle-liability-snapshot-verification-guide',

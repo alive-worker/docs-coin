@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>代币流通量与 FDV 核验：锁仓合约与做市商借币链上还原 - 加密货币研究</title>
+  <meta name="description" content="行情站流通市值依赖项目方自报排除列表，常把无字节码锁仓的多签金库、已归属未领余额与做市商借币排除在外。本文提供真实自由流通量还原公式、锁仓合约后门排查与 12 个月稀释率 RPC 核验清单。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="代币流通量,FDV核验,锁仓合约审计,VestingWallet,做市商借币,低流通高FDV,稀释率计算,代币经济学,链上数据分析,加密货币研究">
+  <link rel="canonical" href="https://coin.ponr.org/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="加密货币研究">
+  <meta property="og:title" content="代币流通量与 FDV 核验：剔除虚增锁仓、做市商借币与未披露解锁的链上还原方法">
+  <meta property="og:description" content="剔除软锁仓多签、未领归属余额（releasable）与做市商看涨期权借币，用字节码级 RPC 还原代币真实自由流通量与 12 个月稀释压力。">
+  <meta property="og:url" content="https://coin.ponr.org/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-03T16:03:13+08:00">
+  <meta property="article:modified_time" content="2026-12-03T16:03:13+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="研究方法基础">
+  <meta property="article:tag" content="流通量核验">
+  <meta property="article:tag" content="FDV">
+  <meta property="article:tag" content="锁仓审计">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-token-circulating-supply-fdv-vesting-escrow-verification-guide.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="代币流通量与FDV核验：锁仓合约与做市商借币链上还原 主题配图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="代币流通量与 FDV 核验：剔除虚增锁仓、做市商借币与未披露解锁的链上还原方法">
+  <meta name="twitter:description" content="用字节码级 RPC 核验真实自由流通量：识别多签软排除、releasable 隐性浮筹、做市商借币与质押收益绕过锁仓。">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-token-circulating-supply-fdv-vesting-escrow-verification-guide.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="加密货币研究 RSS" href="/feed.xml">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="dns-prefetch" href="https://allswap.io">
+  <link rel="preload" as="image" href="/img/article-token-circulating-supply-fdv-vesting-escrow-verification-guide.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=0c35a636">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/#org", "name": "加密货币研究", "alternateName": "Crypto Research Notes", "url": "https://coin.ponr.org/", "email": "mailto:llf.worker@gmail.com", "description": "聚焦加密货币研究方法与链上数据的中文信息站点，内容仅供学习研究、不构成投资建议。", "knowsAbout": ["加密货币研究","链上数据分析","代币流通量","FDV","VestingWallet","做市商借币","稀释率","代币经济学"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/en/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/#website", "url": "https://coin.ponr.org/", "name": "加密货币研究", "inLanguage": "zh-CN", "publisher": { "@id": "https://coin.ponr.org/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-token-circulating-supply-fdv-vesting-escrow-verification-guide.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html#webpage", "url": "https://coin.ponr.org/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html", "name": "代币流通量与 FDV 核验：锁仓合约与做市商借币链上还原 - 加密货币研究", "isPartOf": { "@id": "https://coin.ponr.org/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html#breadcrumb" }, "inLanguage": "zh-CN" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://coin.ponr.org/" },
+        { "@type": "ListItem", "position": 2, "name": "研究方法基础", "item": "https://coin.ponr.org/research/basics/" },
+        { "@type": "ListItem", "position": 3, "name": "代币流通量与 FDV 核验：剔除虚增锁仓、做市商借币与未披露解锁的链上还原方法", "item": "https://coin.ponr.org/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html#article", "headline": "代币流通量与 FDV 核验：剔除虚增锁仓、做市商借币与未披露解锁的链上还原方法", "description": "行情站流通市值依赖项目方自报排除列表，常把无字节码锁仓的多签金库、已归属未领余额与做市商借币排除在外。本文提供真实自由流通量还原公式、锁仓合约后门排查与 12 个月稀释率 RPC 核验清单。不构成投资建议。", "image": { "@id": "https://coin.ponr.org/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html#primaryimage" }, "articleSection": "研究方法基础", "isAccessibleForFree": true, "keywords": ["代币流通量","FDV","锁仓合约","VestingWallet","做市商借币","稀释率"], "wordCount": 2760, "author": { "@id": "https://coin.ponr.org/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/#org" }, "datePublished": "2026-12-03T16:03:13+08:00", "dateModified": "2026-12-03T16:03:13+08:00", "inLanguage": "zh-CN", "mainEntityOfPage": { "@id": "https://coin.ponr.org/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "为什么行情聚合网站的“流通量（Circulating Supply）”经常严重低估真实可抛售筹码？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "聚合器大多依赖项目方自报的非流通地址列表，许多标为“生态基金”或“金库”的多签钱包并无任何智能合约时间锁，随时可转入交易所；同时，锁仓合约内已到期但未提取的 releasable 余额与借给做市商的流通库存也常被遗漏。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "计算真实自由流通量时，为什么不能直接减去整个 Vesting 锁仓合约的余额？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "在线性释放的 VestingWallet 中，即使受益人尚未调用 release() 领币，已经归属的 releasable(token) 部分随时可在单笔交易内提取并抛售。只有 balanceOf(vesting) - releasable(token) 才是真正受字节码时间约束的硬锁仓。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "什么是“质押收益绕过锁仓（Staking-Reward Vesting Bypass）”？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "部分公链或协议允许早期投资人将仍在锁仓合约中的代币参与 PoS 质押，但系统发放的质押利息却完全无锁定期、直接进入投资人自由地址。这相当于在主解锁到来前，将锁仓本金提前转化为源源不断的二级市场抛压。"
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="加密货币研究首页">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">加密货币研究</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles.html">全部文章</a>
+        <a href="/methodology.html">方法论</a>
+        <a href="/about.html">关于</a>
+        <a class="lang-switch" href="/en/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html" hreflang="en" lang="en">EN</a>
+        <button type="button" class="theme-toggle" aria-label="切换深色模式" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/research/basics/">研究方法基础</a> / <span class="side-tag archive-tag archive-tag--blue">流通量核验</span></p>
+          <h1>代币流通量与 FDV 核验：剔除虚增锁仓、做市商借币与未披露解锁的链上还原方法</h1>
+          <p class="article-summary">估值研究中最常见的基础错误，是直接把行情聚合网站上的“流通市值（MC）”与“完全稀释估值（FDV）”当成客观链上事实。实际上，聚合器的流通量口径高度依赖项目方自报的排除地址（Non-Circulating Addresses）：大量标榜为“生态储备”的多签钱包并无任何智能合约时间锁，锁仓合约里早已归属但未提取的 <code>releasable</code> 余额被整块扣减，而借给做市商（MM）用于交易所挂单的 1%–3% 看涨期权借币更常在账面上凭空消失。本文将给出字节码级真实自由流通量还原公式、四类伪锁仓后门审计方法与可执行 RPC 核验清单。</p>
+          <p class="article-meta"><span><a href="/about.html#author">ipfsWeb</a></span> · 加密货币研究编辑部 · 发布于 <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-03T16:03:13+08:00">2026-12-03 16:03:13</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-token-circulating-supply-fdv-vesting-escrow-verification-guide.svg" alt="代币流通量与FDV核验：锁仓合约与做市商借币链上还原 主题配图" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">核验清单：代币真实流通量与稀释压力四步还原</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>硬锁仓 vs 软多签剥离</strong>：逐一检查前 20 大持币地址字节码，只有具备不可撤销时间锁的 Vesting / Timelock 合约才计入硬锁仓；普通 Safe 多签或 EOA 属于“软排除（Soft-Excluded）”，必须单独测算悬浮抛压比。</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>剔除已归属未领浮筹</strong>：对每个锁仓合约调用 <code>releasable(token)</code>，仅将 <code>balanceOf - releasable</code> 计为锁定筹码，防止因投资人暂未 <code>release()</code> 而低估即时可砸盘浮筹。</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>做市商借币与质押旁路追踪</strong>：追查 TGE 前后从部署者或金库划往做市商及 CEX 充值地址的大额转账，同时核验锁仓合约是否允许质押并直接产出无锁定的流动利息。</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>12 个月相对稀释率测算</strong>：用未来 12 个月硬解锁量除以<strong>真实自由流通量</strong>（而非总供应量），若比值超过 <code>80%–100%</code>，意味二级市场需翻倍净买盘才能维持现价。</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. 真实自由流通量还原公式：不要轻信“自报排除列表”</h2>
+              <p>CoinGecko 与 CoinMarketCap 在核算流通量时，核心逻辑是 <code>totalSupply() - sum(projectSubmittedExcludedAddresses)</code>。问题在于，项目方提交的排除清单往往混杂了两类性质截然不同的地址：一类是受智能合约字节码强约束的锁仓合约，另一类则只是贴了“Foundation / Ecosystem / Community”标签的普通多签钱包。</p>
+              <p>严谨的链上研究必须把总供应量拆成三层，并以<strong>真实自由流通量（True Free Float）</strong>与<strong>12 个月相对稀释率</strong>作为估值基准：</p>
+              <pre><code>// 1. 字节码级真实自由流通量（仅承认不可撤销的合约硬锁仓）
+HardLocked     = Σ (balanceOf(vesting_i) - releasable(vesting_i)) + Burned
+TrueFreeFloat  = totalSupply() - HardLocked - ActiveUnbondingStaked
+
+// 2. 软排除悬浮比（衡量项目方随时可无预警砸盘的自由裁量筹码）
+SoftOverhang   = Σ balanceOf(UnrestrictedMultisig_j) / ReportedCirculating
+
+// 3. 12 个月真实相对稀释率（以流通盘为分母，而非总供应量）
+Dilution_12M   = Next12M_UnlockAmount / TrueFreeFloat</code></pre>
+              <p>举一个低流通高 FDV 代币的典型反直觉案例：某新币总供应 10 亿枚，表观流通 12%（1.2 亿枚），未来 12 个月线性解锁总供应的 24%（2.4 亿枚）。很多研报轻描淡写地写“年化通胀 24%”，但站在真实流通盘视角，<code>Dilution_12M = 2.4 / 1.2 = 200%</code>——意味着可交易筹码将在一年内膨胀至原来的 <strong>3 倍</strong>，若无 3 倍增量买盘承接，币价在数学上必然承压。</p>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. 伪锁仓四大字节码漏洞：表面锁仓、实则裸奔</h2>
+              <p>即便某个持币大户地址经查确为智能合约而非 EOA，也绝不代表代币被真正锁定。审计锁仓合约源码时，必须排查以下四类高频后门：</p>
+              <ol>
+                <li><strong>管理员 <code>emergencyWithdraw()</code> / <code>revoke()</code> 撤回权</strong>：大量非标准定制锁仓合约为 <code>owner</code> 保留了撤销未归属份额并转入任意地址的函数。一旦 <code>owner</code> 未挂接长周期时间锁（如 7 天以上 Timelock），所谓“4 年线性解锁”随时可在 1 个区块内被单方面清仓。</li>
+                <li><strong>已归属未提取（Unclaimed Vested）盲区</strong>：在标准 OpenZeppelin <code>VestingWallet</code> 中，代币随时间戳连续归属，但受益人往往为了省 Gas 或避免在浏览器留下“大额解锁转账”记录，故意数月不调用 <code>release()</code>。若研究脚本只看 <code>balanceOf(vesting)</code> 而不扣除 <code>releasable(token)</code>，就会把随时可一秒提走的巨额筹码误判为“锁定”。</li>
+                <li><strong>质押收益绕过锁仓（Staking-Reward Bypass）</strong>：部分协议允许投资人把锁在托管合约里的本金直接委托给验证节点，而每区块产生的质押奖励却<strong>没有任何锁定期</strong>、直接打入投资人自由钱包。在高通胀初期（如 15%–25% 质押年化），锁仓本金一年即可“洗”出巨额无锁抛压，绕开表面解锁曲线。</li>
+                <li><strong>无封顶增发权限（Uncapped <code>MINTER_ROLE</code>）</strong>：若 ERC-20 合约本身没有硬编码 <code>MAX_SUPPLY</code>，且 <code>MINTER_ROLE</code> 或透明代理 <code>ProxyAdmin</code> 由项目方多签直接掌控，则连 FDV 都不再具备上限约束意义。</li>
+              </ol>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. 做市商（MM）看涨期权借币：账面消失的交易所实盘库存</h2>
+              <p>新项目上线中心化交易所（CEX）前，普遍会与做市商签订 12–24 个月的<strong>借币+欧式看涨期权协议</strong>：项目方从金库划转总供应量的 <code>1%–3%</code> 给做市商，约定到期时做市商既可按约定行权价用稳定币买断，也可归还等量代币。</p>
+              <p>这笔筹码在估值研究中的隐蔽杀伤力在于：许多项目方将其归类为“流动性借出”并排除在自报流通量之外，但做市商拿到代币的第一天就会将其充入各主流 CEX 充币热钱包，用于铺设卖盘深度或在高位通过永续合约对冲套保。对于二级市场定价而言，<strong>做市商借币 100% 属于即时有效供给</strong>，必须在核算真实流通量时全额加回。</p>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. 可执行链上核验规程：用 Foundry cast 穿透锁仓与权限</h2>
+              <p>在撰写代币经济学研报或评估低流通高 FDV 项目前，可直接运行以下四条 Foundry <code>cast</code> 命令完成独立链上还原：</p>
+              <pre><code># 1. 读取代币链上实时总供应量与精度（核对是否与行情站 Total Supply 一致）
+cast call 0xTokenAddress "totalSupply()(uint256)" --rpc-url $RPC_URL
+cast call 0xTokenAddress "decimals()(uint8)" --rpc-url $RPC_URL
+
+# 2. 验证前排“锁仓地址”究竟是智能合约还是普通 EOA（返回 0x 即为无任何代码约束的普通地址）
+cast code 0xClaimedLockAddress --rpc-url $RPC_URL
+
+# 3. 对标准 OpenZeppelin VestingWallet 核查总余额与已归属可立即提取余额（releasable）
+cast call 0xTokenAddress "balanceOf(address)(uint256)" 0xVestingWallet --rpc-url $RPC_URL
+cast call 0xVestingWallet "releasable(address)(uint256)" 0xTokenAddress --rpc-url $RPC_URL
+# 真正硬锁仓量 = balanceOf - releasable
+
+# 4. 检查代币合约是否存在活跃的 owner / MINTER_ROLE 增发入口
+cast call 0xTokenAddress "owner()(address)" --rpc-url $RPC_URL</code></pre>
+              <p>结合上述链上数据，建立三条量化评级红线：</p>
+              <ol>
+                <li><strong>软排除红线</strong>：无字节码锁仓的多签金库余额若超过自报流通量的 <code>100%</code>（<code>SoftOverhang &gt; 1.0</code>），估值模型应直接按 FDV 而非流通市值折价定价；</li>
+                <li><strong>稀释率红线</strong>：未来 12 个月 <code>Dilution_12M &gt; 80%</code> 且协议无真实回购销毁现金流支撑的项目，应标为高结构性抛压风险；</li>
+                <li><strong>权限透明红线</strong>：凡是锁仓合约未开源、存在无时间锁 <code>emergencyWithdraw</code> 或允许锁仓本金产出无锁质押利息的设计，一律不得将其计入有效硬锁仓。</li>
+              </ol>
+            </section>
+
+            <aside class="article-aside">
+              <p>推广信息：在跨以太坊主网与多条 Layer 2 追踪同一代币的跨链总供应量分布、比对不同链 DEX 池深与真实流通盘定价偏差时，研究者常需要在多链间调配小额测试资产以核验实际成交滑点。若在代币经济学研究之余需要进行高效的多链资产调仓或跨链兑换，可参考体验 <a href="https://allswap.io/zh-hans" target="_blank" rel="sponsored nofollow noopener">Allswap 跨链兑换</a>。该工具仅供跨链资产调度与实测参考，与链上流通量及锁仓合约审计无关，不构成任何投资建议；链上交互前请自行核对合约地址与授权安全。</p>
+            </aside>
+
+            <section class="article-sources" aria-label="参考来源">
+              <h2>参考来源与规范文档</h2>
+              <ul>
+                <li>OpenZeppelin 线性锁仓合约标准实现：<a href="https://docs.openzeppelin.com/contracts/5.x/api/finance#VestingWallet" target="_blank" rel="noopener nofollow">OpenZeppelin Contracts: VestingWallet &amp; releasable() Reference</a></li>
+                <li>CoinGecko 流通量与非流通地址核算方法论：<a href="https://www.coingecko.com/en/methodology" target="_blank" rel="noopener nofollow">CoinGecko Methodology: Circulating Supply &amp; Exclusions</a></li>
+                <li>ERC-20 标准接口与总供应量定义：<a href="https://eips.ethereum.org/EIPS/eip-20" target="_blank" rel="noopener nofollow">EIP-20: Token Standard</a></li>
+                <li>Tokenomist（原 TokenUnlocks）链上解锁追踪框架：<a href="https://tokenomist.ai/" target="_blank" rel="noopener nofollow">Tokenomist: On-Chain Token Supply &amp; Vesting Analytics</a></li>
+              </ul>
+            </section>
+          </div>
+
+          <aside class="sidebar" aria-label="相关文章与目录">
+            <div class="sidebar-block">
+              <h3 class="sidebar-heading">本专栏最新核验</h3>
+              <ul class="sidebar-list">
+                <li class="sidebar-item">
+                  <a href="/research/basics/proof-of-reserves-merkle-liability-snapshot-verification-guide.html">
+                    <span class="side-tag archive-tag archive-tag--blue">PoR核验</span>
+                    <span class="side-title">储备证明核验：Merkle负债抵消陷阱与时点快照过桥借贷穿透</span>
+                  </a>
+                </li>
+                <li class="sidebar-item">
+                  <a href="/research/basics/defi-protocol-mcap-tvl-ratio-verification-guide.html">
+                    <span class="side-tag archive-tag archive-tag--blue">估值核验</span>
+                    <span class="side-title">DeFi 协议 MC/TVL 估值比率口径核验指南</span>
+                  </a>
+                </li>
+                <li class="sidebar-item">
+                  <a href="/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html">
+                    <span class="side-tag archive-tag archive-tag--indigo">资产冻结</span>
+                    <span class="side-title">稳定币黑名单与冻结权限核验：代理升级与 DeFi 池锁死审计</span>
+                  </a>
+                </li>
+                <li class="sidebar-item">
+                  <a href="/research/market/lending-bad-debt-liquidation-incentive-auction-cascade-verification-guide.html">
+                    <span class="side-tag archive-tag archive-tag--amber">清算核验</span>
+                    <span class="side-title">借贷坏账清算核验：清算奖励倒挂与 DEX 流动性悬崖</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-foot-inner">
+      <div class="site-foot-brand">
+        <p class="site-foot-title">加密货币研究</p>
+        <p class="site-foot-desc">聚焦链上数据与智能合约安全研究 · 内容不构成投资建议</p>
+      </div>
+      <div class="site-foot-nav">
+        <p class="foot-heading">导航</p>
+        <ul class="foot-links">
+          <li><a href="/">首页</a></li>
+          <li><a href="/articles.html">全部文章</a></li>
+          <li><a href="/methodology.html">方法论</a></li>
+          <li><a href="/about.html">关于我们</a></li>
+          <li><a href="/feed.xml">RSS 订阅</a></li>
+          <li><a href="/sitemap.xml">网站地图</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 加密货币研究 · <a href="/about.html">关于本站与免责声明</a></p>
+      <p>本站内容仅供学习与研究参考，不构成任何投资建议；加密资产价格波动剧烈且存在风险，请自行判断并对自己的决策负责。</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=d57603b6" defer></script>
+</body>
+</html>
