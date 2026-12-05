@@ -165,6 +165,8 @@
 
   // Publish dates keyed by article URL — single source for the sidebar time labels.
   var DATES = {
+    '/en/research/protocol/permit2-eip2612-signature-phishing-nonce-revocation-verification-guide.html': '2026-12-05 19:06:45',
+    '/research/protocol/permit2-eip2612-signature-phishing-nonce-revocation-verification-guide.html': '2026-12-05 19:06:45',
     '/en/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html': '2026-12-03 16:03:13',
     '/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html': '2026-12-03 16:03:13',
     '/en/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html': '2026-12-01 21:17:35',

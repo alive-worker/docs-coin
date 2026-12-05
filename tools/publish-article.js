@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'token-circulating-supply-fdv-vesting-escrow-verification-guide',
-  publishedISO: '2026-12-03T16:03:13+08:00',
-  tagColor: 'blue',
-  topic: 'basics',
+  slug: 'permit2-eip2612-signature-phishing-nonce-revocation-verification-guide',
+  publishedISO: '2026-12-05T19:06:45+08:00',
+  tagColor: 'teal',
+  topic: 'protocol',
 
   zh: {
-    h1: "代币流通量与 FDV 核验：剔除虚增锁仓、做市商借币与未披露解锁的链上还原方法",
-    tagLabel: "流通量核验",
-    cardDesc: "行情站流通市值依赖项目方自报排除列表，常把无字节码锁仓的多签金库、已归属未领余额与做市商借币排除在外。本文提供真实自由流通量还原公式、锁仓合约后门排查与 12 个月稀释率 RPC 核验清单。",
+    h1: "Permit2 与 EIP-2612 离线签名核验：免 Gas 钓鱼授权、Nonce 位图撤销与零残留清理指南",
+    tagLabel: "签名核验",
+    cardDesc: "深度拆解 Uniswap Permit2 的 AllowanceTransfer 顺序 Nonce 与 SignatureTransfer 无序位图机制，揭示免 Gas 离线签名钓鱼为何在 ERC-20 授权中零痕迹，并提供精准作废签名与 EIP-2612 防抢跑的 RPC 核验清单。",
   },
   en: {
-    h1: "Token Circulating Supply & FDV Check: Auditing Vesting Escrows, MM Loans, and Hidden Float",
-    tagLabel: "Supply Audit",
-    cardDesc: "Reconstruct true token free float on-chain: separate bytecode locks from soft multisigs, deduct unclaimed releasable() balances, audit MM loans and 12M dilution.",
+    h1: "Permit2 & EIP-2612 Signature Check: Gasless Approval Phishing, Nonce Bitmaps, and Safe Revocation",
+    tagLabel: "Permit2 Audit",
+    cardDesc: "Audit Permit2 AllowanceTransfer nonces and SignatureTransfer bitmaps, stop gasless EIP-712 approval phishing, prevent EIP-2612 DoS, and revoke safely via RPC.",
   },
 
   existingSlugsNewestFirst: [
+    'token-circulating-supply-fdv-vesting-escrow-verification-guide',
     'stablecoin-blacklist-freeze-proxy-governance-verification-guide',
     'lending-bad-debt-liquidation-incentive-auction-cascade-verification-guide',
     'eip-7702-eoa-delegation-storage-collision-revocation-verification-guide',
