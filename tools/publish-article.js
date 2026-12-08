@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'permit2-eip2612-signature-phishing-nonce-revocation-verification-guide',
-  publishedISO: '2026-12-05T19:06:45+08:00',
-  tagColor: 'teal',
-  topic: 'protocol',
+  slug: 'safe-multisig-module-fallback-guard-bypass-verification-guide',
+  publishedISO: '2026-12-08T10:55:18+08:00',
+  tagColor: 'indigo',
+  topic: 'governance',
 
   zh: {
-    h1: "Permit2 与 EIP-2612 离线签名核验：免 Gas 钓鱼授权、Nonce 位图撤销与零残留清理指南",
-    tagLabel: "签名核验",
-    cardDesc: "深度拆解 Uniswap Permit2 的 AllowanceTransfer 顺序 Nonce 与 SignatureTransfer 无序位图机制，揭示免 Gas 离线签名钓鱼为何在 ERC-20 授权中零痕迹，并提供精准作废签名与 EIP-2612 防抢跑的 RPC 核验清单。",
+    h1: "Safe 多签模块与 Guard 后门核验：Module 绕过阈值与 Fallback 伪签审计",
+    tagLabel: "多签模块",
+    cardDesc: "深度拆解 Safe(Gnosis Safe) 多签合约的 Module 免签执行路径、FallbackHandler 伪造 ERC-1271 签名风险与 Guard 守卫砖化漏洞。揭示为何仅核验 getOwners() 与 getThreshold() 无法发现 0 签后门，并提供可直接执行的 Foundry cast 存储槽位 RPC 审计清单。",
   },
   en: {
-    h1: "Permit2 & EIP-2612 Signature Check: Gasless Approval Phishing, Nonce Bitmaps, and Safe Revocation",
-    tagLabel: "Permit2 Audit",
-    cardDesc: "Audit Permit2 AllowanceTransfer nonces and SignatureTransfer bitmaps, stop gasless EIP-712 approval phishing, prevent EIP-2612 DoS, and revoke safely via RPC.",
+    h1: "Safe Multisig Module & Guard Audit: Threshold Bypass, Fallback Spoofing, and RPC Checks",
+    tagLabel: "Safe Modules",
+    cardDesc: "Audit Safe (Gnosis Safe) multisig treasuries beyond getOwners() and getThreshold(): uncover zero-signature Module bypasses, FallbackHandler ERC-1271 signature spoofing, and Guard bricking vectors with executable Foundry cast RPC commands.",
   },
 
   existingSlugsNewestFirst: [
+    'permit2-eip2612-signature-phishing-nonce-revocation-verification-guide',
     'token-circulating-supply-fdv-vesting-escrow-verification-guide',
     'stablecoin-blacklist-freeze-proxy-governance-verification-guide',
     'lending-bad-debt-liquidation-incentive-auction-cascade-verification-guide',

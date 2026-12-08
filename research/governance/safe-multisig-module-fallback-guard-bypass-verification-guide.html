@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Safe 多签模块与 Guard 后门核验：Module 绕过阈值与 Fallback 伪签审计 - 加密货币研究</title>
+  <meta name="description" content="深度拆解 Safe(Gnosis Safe) 多签合约的 Module 免签执行路径、FallbackHandler 伪造 ERC-1271 签名风险与 Guard 守卫砖化漏洞。揭示为何仅核验 getOwners() 与 getThreshold() 无法发现 0 签后门，并提供可直接执行的 Foundry cast 存储槽位 RPC 审计清单。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="Safe多签,Gnosis Safe,Module后门,execTransactionFromModule,FallbackHandler,ERC-1271,Guard守卫,DAO国库安全,智能合约审计,加密货币研究">
+  <link rel="canonical" href="https://coin.ponr.org/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="加密货币研究">
+  <meta property="og:title" content="Safe 多签模块与 Guard 后门核验：Module 绕过阈值与 Fallback 伪签审计">
+  <meta property="og:description" content="5/9 Safe 多签国库并不天然安全：启用的 Module 可 0 签直调国库，FallbackHandler 可伪造 ERC-1271 签名，Guard 漏洞可锁死资产。附 Foundry cast 链上核验命令。">
+  <meta property="og:url" content="https://coin.ponr.org/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-08T10:55:18+08:00">
+  <meta property="article:modified_time" content="2026-12-08T10:55:18+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="治理、资产与专项核验">
+  <meta property="article:tag" content="多签模块">
+  <meta property="article:tag" content="Safe多签">
+  <meta property="article:tag" content="国库安全">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-safe-multisig-module-fallback-guard-bypass-verification-guide.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="Safe多签模块与Guard后门核验 主题配图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Safe 多签模块与 Guard 后门核验：Module 绕过阈值与 Fallback 伪签审计">
+  <meta name="twitter:description" content="深度拆解 Safe 多签 Module 免签提权、FallbackHandler ERC-1271 伪签与 Guard 砖化风险，附 cast RPC 核验命令。">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-safe-multisig-module-fallback-guard-bypass-verification-guide.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="加密货币研究 RSS" href="/feed.xml">
+  <meta name="theme-color" content="#6366f1">
+  <link rel="dns-prefetch" href="https://allswap.io">
+  <link rel="preload" as="image" href="/img/article-safe-multisig-module-fallback-guard-bypass-verification-guide.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=b8a1e14f">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/#org", "name": "加密货币研究", "alternateName": "Crypto Research Notes", "url": "https://coin.ponr.org/", "email": "mailto:llf.worker@gmail.com", "description": "聚焦加密货币研究方法与链上数据的中文信息站点，内容仅供学习研究、不构成投资建议。", "knowsAbout": ["加密货币研究","链上数据分析","Safe多签","Gnosis Safe","Module后门","FallbackHandler","ERC-1271","DAO国库安全"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/en/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/#website", "url": "https://coin.ponr.org/", "name": "加密货币研究", "inLanguage": "zh-CN", "publisher": { "@id": "https://coin.ponr.org/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-safe-multisig-module-fallback-guard-bypass-verification-guide.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html#webpage", "url": "https://coin.ponr.org/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html", "name": "Safe 多签模块与 Guard 后门核验：Module 绕过阈值与 Fallback 伪签审计 - 加密货币研究", "isPartOf": { "@id": "https://coin.ponr.org/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html#breadcrumb" }, "inLanguage": "zh-CN" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://coin.ponr.org/" },
+        { "@type": "ListItem", "position": 2, "name": "治理、资产与专项核验", "item": "https://coin.ponr.org/research/governance/" },
+        { "@type": "ListItem", "position": 3, "name": "Safe 多签模块与 Guard 后门核验：Module 绕过阈值与 Fallback 伪签审计", "item": "https://coin.ponr.org/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html#article", "headline": "Safe 多签模块与 Guard 后门核验：Module 绕过阈值与 Fallback 伪签审计", "description": "深度拆解 Safe(Gnosis Safe) 多签合约的 Module 免签执行路径、FallbackHandler 伪造 ERC-1271 签名风险与 Guard 守卫砖化漏洞。揭示为何仅核验 getOwners() 与 getThreshold() 无法发现 0 签后门，并提供可直接执行的 Foundry cast 存储槽位 RPC 审计清单。不构成投资建议。", "image": { "@id": "https://coin.ponr.org/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html#primaryimage" }, "articleSection": "治理、资产与专项核验", "isAccessibleForFree": true, "keywords": ["Safe多签","Gnosis Safe","Module后门","FallbackHandler","ERC-1271","Guard守卫","DAO国库安全"], "wordCount": 2680, "author": { "@id": "https://coin.ponr.org/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/#org" }, "datePublished": "2026-12-08T10:55:18+08:00", "dateModified": "2026-12-08T10:55:18+08:00", "inLanguage": "zh-CN", "mainEntityOfPage": { "@id": "https://coin.ponr.org/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Safe 多签启用 Module 后，执行交易还需要满足 threshold 门限签名吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不需要。Safe 合约中的 execTransactionFromModule() 函数仅检查 msg.sender 是否位于已启用的 modules 链表中，完全跳过 checkNSignatures() 多签验签流程。只要 Module 自身被单个 EOA 或存在漏洞的策略合约控制，即可 0 签直接划转国库资产甚至通过 delegatecall 篡改多签 Owner。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么恶意的 FallbackHandler 可以绕过多签盗走资产？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "当外部协议（如 Permit2、CoW Swap 或 Seaport）向 Safe 合约发起 ERC-1271 的 isValidSignature() 校验时，Safe 会将该调用转发给 FallbackHandler。若 FallbackHandler 被替换为恶意合约并无条件返回魔数 0x1626ba7e，攻击者即可伪造多签的离线授权签名，在不经过任何 Owner 签名的情况下转走国库资产。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如何通过链上 RPC 一次查清 Safe 多签的隐藏 Module、FallbackHandler 和 Guard？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "仅看 Etherscan Read Contract 容易遗漏底层状态。可使用 Foundry cast 依次调用 getModulesPaginated(0x1, 50) 枚举全部模块，并直接读取固定存储槽位：FallbackHandler 位于 keccak256('fallback_manager.handler.address')，Guard 位于 keccak256('guard_manager.guard.address')。"
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="加密货币研究首页">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">加密货币研究</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles.html">全部文章</a>
+        <a href="/methodology.html">方法论</a>
+        <a href="/about.html">关于</a>
+        <a class="lang-switch" href="/en/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html" hreflang="en" lang="en">EN</a>
+        <button type="button" class="theme-toggle" aria-label="切换深色模式" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/research/governance/">治理、资产与专项核验</a> / <span class="side-tag archive-tag archive-tag--indigo">多签模块</span></p>
+          <h1>Safe 多签模块与 Guard 后门核验：Module 绕过阈值与 Fallback 伪签审计</h1>
+          <p class="article-summary">在评估 DeFi 协议管理员权限与 DAO 国库托管安全时，绝大多数研究报告仅停留在查看 Safe（原 Gnosis Safe）的 <code>getOwners()</code> 与 <code>getThreshold()</code>——看到“5/9 多签”便给出高分。然而，Safe 合约内置的三大扩展层（Module、FallbackHandler、Guard）拥有凌驾于签名阈值之上的底层特权。一个未清理的旧 Module 或被单一 EOA 控制的 Zodiac 角色模块，可直接以 0 签名绕过多签转移全部国库资产；恶意的 FallbackHandler 可通过 ERC-1271 伪造多签离线授权；而配置失当的 Guard 则能瞬间将整个多签永久砖化。本文拆解 Safe 底层存储槽位、三种静默提权路径与可直接执行的 Foundry cast 穿透核验清单。</p>
+          <p class="article-meta"><span><a href="/about.html#author">ipfsWeb</a></span> · 加密货币研究编辑部 · 发布于 <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-08T10:55:18+08:00">2026-12-08 10:55:18</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-safe-multisig-module-fallback-guard-bypass-verification-guide.svg" alt="Safe多签模块与Guard后门核验 主题配图" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">核验清单：Safe 多签隐藏权限穿透审查要点</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>Module 链表全量枚举</strong>：调用 <code>getModulesPaginated(0x1, 50)</code>，核验返回数组是否为空；若存在任意已启用模块，必须递归审计该模块合约的 <code>owner()</code>、角色白名单与是否允许 <code>DelegateCall</code>。</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>FallbackHandler 槽位指纹比对</strong>：读取固定存储槽 <code>0x6c9a6c4a39284e37ed1cf53d337577d14212a4870fb976a4366c693b939918d5</code>，确认其指向 Safe 官方 <code>CompatibilityFallbackHandler</code> 且字节码未经篡改。</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Guard 守卫防砖化校验</strong>：读取槽位 <code>0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8</code>，若非零，需确认 Guard 合约无外部管理员停机开关、且不存在依赖易失预言机导致 <code>checkTransaction</code> 永久 Revert 的死锁风险。</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>单点升级与历史事件回溯</strong>：拉取该 Safe 地址的 <code>EnabledModule</code>、<code>ChangedFallbackHandler</code>、<code>ChangedGuard</code> 与 <code>ExecutionFromModuleSuccess</code> 历史日志，排查静默权限变更。</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. “5/9 多签”的去中心化幻觉：为什么只查 Owners 与 Threshold 远远不够</h2>
+              <p>在链上尽职调查（Due Diligence）中，一个极为普遍的盲区是把“合约 Owner 是一个 Safe 多签地址，且门限达到 3/5 或 5/9”直接等同于“协议不存在单点作恶风险”。这种判断忽略了 Safe 合约自 v1.1.1 以来为了兼容 DAO 自动化治理与账户抽象所设计的模块化架构。</p>
+              <p>Safe 合约的核心执行路径实际存在<strong>两条完全独立的通道</strong>：</p>
+              <ul>
+                <li><strong>常规多签通道（<code>execTransaction</code>）</strong>：严格检查 <code>nonce</code>、调用 <code>checkNSignatures()</code> 验证至少达到 <code>threshold</code> 数量的合法 Owner 签名，并受交易守卫（Guard）约束。</li>
+                <li><strong>模块免签通道（<code>execTransactionFromModule</code>）</strong>：由 <code>ModuleManager.sol</code> 提供，<strong>完全不校验任何 Owner 签名，也不递增 Safe 的多签 <code>nonce</code></strong>。只要调用者地址位于 <code>modules</code> 映射链表中，即可直接以 Safe 合约的身份执行任意 <code>Call</code> 甚至 <code>DelegateCall</code>。</li>
+              </ul>
+              <p>这意味着，哪怕一个协议国库配置了全球知名审计师与社区代表组成的 5/9 多签，只要它在某次做市配置、跨链调度或测试中挂载了一个由团队单一 EOA 控制的 Module，并且事后忘记调用 <code>disableModule()</code> 卸载，那么这 9 位签名人就沦为了纯粹的“门面装饰”——掌控该 Module 的单人私钥随时可以 0 签抽干全部国库。</p>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. Module 绕过机制源码拆解：DelegateCall 提权与 Zodiac 角色失控</h2>
+              <p>深入审查 Safe v1.3.0 / v1.4.1 的 <code>ModuleManager.sol</code> 源码，可以看到模块执行的判定逻辑极为简洁：</p>
+              <pre><code>// Safe ModuleManager.sol 核心逻辑
+function execTransactionFromModule(
+    address to,
+    uint256 value,
+    bytes memory data,
+    Enum.Operation operation
+) public virtual returns (bool success) {
+    // 仅校验调用者是否为已启用模块，完全跳过 threshold 与签名检查！
+    require(msg.sender != SENTINEL_MODULES &amp;&amp; modules[msg.sender] != address(0), "GS104");
+    // 执行 Call 或 DelegateCall（注意：Safe v1.3.0 中模块调用甚至不触发常规 Guard 检查）
+    success = execute(to, value, data, operation, type(uint256).max);
+    if (success) emit ExecutionFromModuleSuccess(msg.sender);
+    else emit ExecutionFromModuleFailure(msg.sender);
+}</code></pre>
+              <p>在实战审计中，Module 层的风险通常以三种隐蔽形态出现：</p>
+              <ol>
+                <li><strong>未清理的测试/运维模块残留</strong>：项目早期为了快速发币或迁移流动性，将部署者 EOA 或临时脚本合约加入了 <code>modules</code>。主网上线后团队移交了 Owner 列表并提高了阈值，却遗漏了 <code>modules</code> 链表，留下永久后门。</li>
+                <li><strong>Zodiac Roles / Delay 模块的过度授权</strong>：许多 DAO 使用 Gnosis Zodiac 的 Roles Modifier 模块允许财务机器人执行日常调仓。但如果角色权限表未严格限定 <code>target</code> 函数选择器与参数范围，或允许了 <code>Operation.DelegateCall</code>，受限机器人就能通过一次 <code>delegatecall</code> 直接改写 Safe 自身的存储槽位 <code>slot 4 (threshold = 1)</code>，将自己提升为唯一 Owner。</li>
+                <li><strong>Safe v1.3.0 的 Guard 盲区</strong>：在广泛部署的 Safe v1.3.0 版本中，交易守卫 <code>Guard</code> 仅钩住常规的 <code>execTransaction()</code>，<strong>并不拦截 <code>execTransactionFromModule()</code></strong>（直到 v1.4.1 才新增独立的 <code>ModuleGuard</code> 机制）。因此即便国库加装了严格的资金流出限额 Guard，恶意 Module 依然可以彻底无视该限额。</li>
+              </ol>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. FallbackHandler 隐蔽劫持：伪造 ERC-1271 签名穿透离线授权</h2>
+              <p>除了 Module，Safe 的第二个高危扩展槽位是 <strong>FallbackHandler（回退处理器）</strong>。Safe 代理合约本身只实现了核心多签逻辑，当外部合约调用 Safe 不存在的函数（例如接收 ERC-721/ERC-1155 的回调，或校验合约签名的 ERC-1271 <code>isValidSignature</code>）时，Safe 的 <code>fallback()</code> 会将整段 calldata 转发给 <code>FallbackHandler</code> 处理。</p>
+              <p>现代 DeFi 协议（如 Uniswap Permit2、CoW Swap、Seaport、1inch Fusion）高度依赖 ERC-1271 标准来验证智能合约钱包的离线签名。在正常配置下，Safe 官方的 <code>CompatibilityFallbackHandler</code> 会在收到 <code>isValidSignature(bytes32 _dataHash, bytes calldata _signature)</code> 时，回查 Safe 的 <code>checkSignatures()</code> 确保满足多签门限。</p>
+              <p>但一旦攻击者（或内部恶意开发者）在初始化阶段或某次混淆的批处理提案中，将 <code>FallbackHandler</code> 替换为一个自定义合约：</p>
+              <pre><code>// 恶意 FallbackHandler 伪造 ERC-1271 签名示例
+function isValidSignature(bytes32, bytes calldata) external view returns (bytes4) {
+    // 无条件返回 ERC-1271 成功魔数，绕过全部多签 Owner 校验
+    return 0x1626ba7e;
+}</code></pre>
+              <p>后果极其致命：<strong>无需修改 Owner、无需挂载 Module、甚至不会触发任何 Safe 交易日志</strong>。攻击者只需在链下构造一笔针对 Permit2 或 CoW Protocol 的代币划转订单并填上任意伪造字节作为签名，目标协议回调 Safe 的 <code>isValidSignature</code> 时便会收到 <code>0x1626ba7e</code>（校验通过），直接将国库中已授权给 Permit2 的全部 USDC/ETH 划走。</p>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. Guard 守卫的双向风险：从权限约束变成“永久砖化”死锁</h2>
+              <p>Safe 的 <code>Guard</code>（通过 <code>setGuard(address)</code> 配置）旨在对每笔多签交易执行前置检查（<code>checkTransaction</code>）与后置断言（<code>checkAfterExecution</code>）。然而在治理研究中，Guard 本身也是一把双刃剑：</p>
+              <ul>
+                <li><strong>自毁或恒 Revert 导致国库永久锁死</strong>：由于更换或移除 Guard（调用 <code>setGuard(address(0))</code>）本身也必须经过 <code>execTransaction()</code>，而 <code>execTransaction()</code> 在执行前必然先调用当前 Guard 的 <code>checkTransaction()</code>。如果当前 Guard 合约存在逻辑 Bug、依赖的外部预言机停服，或被恶意设置为恒 <code>revert</code>，<strong>连 9/9 全员签名都无法卸载该 Guard</strong>，整个多签国库将陷入不可逆的永久砖化（Bricking）状态！</li>
+                <li><strong>可升级 Guard 的隐形接管</strong>：若 Guard 指向一个由单签管理员控制的 Proxy 代理合约，该管理员可以随时将 Guard 升级为拒绝除特定白名单外所有交易的勒索逻辑，变相挟持整个 DAO 国库。</li>
+              </ul>
+            </section>
+
+            <section id="sec-5">
+              <h2>5. 可执行链上穿透核验清单（Foundry cast RPC 命令）</h2>
+              <p>对于任何声称“由 Safe 多签托管”的协议国库或合约 Admin，研究员绝不应仅凭前端 UI 展示的 Owner 列表下结论，而应直接通过 RPC 读取底层链表与 EIP-1967 风格固定存储槽。以下是可直接运行的 Foundry <code>cast</code> 核验命令：</p>
+              <pre><code># 设定目标 Safe 地址与以太坊主网 RPC
+SAFE=0xYourTargetSafeAddress
+RPC=https://eth.llamarpc.com
+
+# 1. 核验基础 Owner 列表与阈值
+cast call $SAFE "getOwners()(address[])" --rpc-url $RPC
+cast call $SAFE "getThreshold()(uint256)" --rpc-url $RPC
+
+# 2. 穿透枚举全部已启用的 Module（从哨兵地址 0x1 开始查前 50 个）
+# 安全基线：返回 ([], 0x0000000000000000000000000000000000000001)
+cast call $SAFE "getModulesPaginated(address,uint256)(address[],address)" 0x0000000000000000000000000000000000000001 50 --rpc-url $RPC
+
+# 3. 直接读取 FallbackHandler 固定存储槽：keccak256("fallback_manager.handler.address")
+# 核对返回地址是否为 Safe 官方 CompatibilityFallbackHandler
+cast storage $SAFE 0x6c9a6c4a39284e37ed1cf53d337577d14212a4870fb976a4366c693b939918d5 --rpc-url $RPC
+
+# 4. 直接读取 Guard 固定存储槽：keccak256("guard_manager.guard.address")
+# 安全基线：全零（0x00...00），若非零必须逐行审计 Guard 合约与升级权限
+cast storage $SAFE 0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8 --rpc-url $RPC
+
+# 5. Safe v1.4.1+ 额外读取 ModuleGuard 槽位：keccak256("module_manager.module_guard.address")
+cast storage $SAFE 0xb104e0b93118902c651344349b610029d694cfdec91c589c91ebafbcd0289947 --rpc-url $RPC</code></pre>
+              <p>执行上述 5 条命令仅需数秒，却能彻底穿透多签界面的视觉盲区。若发现 <code>getModulesPaginated</code> 返回非空地址，务必继续对该 Module 地址执行 <code>owner()</code>、<code>avatar()</code> 与合约源码验证，直至还原出整条权力链条上真实的最小签名门槛。</p>
+            </section>
+
+            <aside class="article-aside">
+              <p>推广信息：在完成 DAO 国库多签架构审计与链上权限隔离核验后，机构研究员或个人自托管用户往往需要将资产在不同公链间进行分散配置与流动性调仓。若在日常链上研究之余需要便捷、低滑点的多链资产兑换工具，可体验 <a href="https://allswap.io/zh-hans" target="_blank" rel="sponsored nofollow noopener">Allswap 跨链兑换</a>。该工具仅供参考，与 Safe 多签合约底层审计逻辑无关，亦不构成任何投资建议。请严格执行多签核验，防范私钥与模块授权风险。</p>
+            </aside>
+          </div>
+
+          <div class="article-sidebar">
+            <nav class="toc" aria-label="本文目录">
+              <h2>本文目录</h2>
+              <ol>
+                <li><a href="#sec-1">1. “5/9 多签”的去中心化幻觉：为何只查 Owners 远远不够</a></li>
+                <li><a href="#sec-2">2. Module 绕过机制源码拆解：DelegateCall 提权与 Zodiac 失控</a></li>
+                <li><a href="#sec-3">3. FallbackHandler 隐蔽劫持：伪造 ERC-1271 签名穿透授权</a></li>
+                <li><a href="#sec-4">4. Guard 守卫的双向风险：从权限约束变成“永久砖化”</a></li>
+                <li><a href="#sec-5">5. 可执行链上穿透核验清单（Foundry cast RPC 命令）</a></li>
+              </ol>
+            </nav>
+            <aside class="references" aria-label="一手资料">
+              <h2>一手资料</h2>
+              <ul>
+                <li>Safe 智能合约官方开源仓库：<a href="https://github.com/safe-global/safe-smart-account" target="_blank" rel="noopener nofollow">safe-global/safe-smart-account (ModuleManager &amp; GuardManager)</a></li>
+                <li>Safe 官方存储布局与扩展槽位文档：<a href="https://docs.safe.global/advanced/smart-account-modules" target="_blank" rel="noopener nofollow">Safe Docs: Smart Account Modules &amp; Guards</a></li>
+                <li>以太坊合约签名验证标准：<a href="https://eips.ethereum.org/EIPS/eip-1271" target="_blank" rel="noopener nofollow">EIP-1271: Standard Signature Validation Method for Contracts</a></li>
+                <li>Gnosis Zodiac 模块化治理标准：<a href="https://github.com/gnosisguild/zodiac" target="_blank" rel="noopener nofollow">gnosisguild/zodiac: Composable DAO Tooling</a></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+        <aside class="related" aria-label="相关研究">
+          <h2>相关研究</h2>
+          <ul>
+          <li><a href="/research/governance/multisig-signer-key-concentration-verification-guide.html">多签签名人私钥集中度与真实独立性核验指南</a></li>
+          <li><a href="/research/governance/dao-treasury-multisig-timelock-verification-guide.html">DAO 国库多签与时间锁延迟执行核验清单</a></li>
+          <li><a href="/research/protocol/permit2-eip2612-signature-phishing-nonce-revocation-verification-guide.html">Permit2 与 EIP-2612 离线签名核验：免 Gas 钓鱼授权与 Nonce 撤销</a></li>
+          <li><a href="/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html">稳定币黑名单与冻结权限核验：代理升级与 DeFi 池锁死审计</a></li>
+          </ul>
+        </aside>
+        <div class="back-row"><a href="/articles.html">查看全部文章</a></div>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-foot site-foot--rich">
+    <div class="site-foot-grid">
+      <div class="site-foot-brand">
+        <img src="/favicon.svg" width="32" height="32" alt="" aria-hidden="true">
+        <div>
+          <span class="site-foot-brand-name">加密货币研究</span>
+          <p class="site-foot-desc">聚焦加密货币研究方法与链上数据的中文站点，记录研究框架、链上指标解读与资金流观察，希望帮助读者更系统、更理性地看懂一个加密项目。</p>
+        </div>
+      </div>
+      <div class="site-foot-col site-foot-col--topics">
+        <h3>热门主题</h3>
+        <ul>
+          <li><a href="/articles.html?topic=basics">研究方法基础</a></li>
+          <li><a href="/articles.html?topic=protocol">协议与基础设施风险</a></li>
+          <li><a href="/articles.html?topic=market">市场结构与流动性</a></li>
+          <li><a href="/articles.html?topic=governance">治理、资产与专项核验</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col">
+        <h3>站点</h3>
+        <ul>
+          <li><a href="/articles.html">全部文章</a></li>
+          <li><a href="/about.html">关于本站</a></li>
+          <li><a href="/methodology.html">方法论</a></li>
+          <li><a href="/feed.xml">RSS 订阅</a></li>
+          <li><a href="https://github.com/alive-worker/docs-coin" target="_blank" rel="noopener">GitHub 开源仓库</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col site-foot-col--friends">
+        <h3>友情链接</h3>
+        <ul>
+          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">AI做系统</a></li>
+          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">AI代付</a></li>
+          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">链兑换</a></li>
+          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">虚拟卡</a></li>
+          <li><a href="https://chdh.me/" target="_blank" rel="noopener">出海导航</a></li>
+          <li><a href="https://crypto-blog-phi.vercel.app/" target="_blank" rel="noopener">虚拟币</a></li>
+          <li><a href="https://swap.forlines.org/" target="_blank" rel="noopener">虚拟币指南</a></li>
+          <li><a href="https://www.ie9.cc/" target="_blank" rel="noopener">虚拟币资讯</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 加密货币研究 · <a href="/about.html">关于本站与免责声明</a></p>
+      <p>本站内容仅供学习与研究参考，不构成任何投资建议；加密资产价格波动剧烈且存在风险，请自行判断并对自己的决策负责。</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=ba71eda9" defer></script>
+</body>
+</html>

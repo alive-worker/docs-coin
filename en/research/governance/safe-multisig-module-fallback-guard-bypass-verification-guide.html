@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Safe Multisig Module &amp; Guard Audit: Threshold Bypass, Fallback Spoofing, and RPC Checks - Crypto Research</title>
+  <meta name="description" content="Audit Safe (Gnosis Safe) multisig treasuries beyond getOwners() and getThreshold(): uncover zero-signature Module bypasses, FallbackHandler ERC-1271 signature spoofing, and Guard bricking vectors with executable Foundry cast RPC commands.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="Safe multisig,Gnosis Safe,Module bypass,execTransactionFromModule,FallbackHandler,ERC-1271,Guard bricking,DAO treasury security,smart contract audit,crypto research">
+  <link rel="canonical" href="https://coin.ponr.org/en/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Crypto Research Notes">
+  <meta property="og:title" content="Safe Multisig Module &amp; Guard Audit: Threshold Bypass, Fallback Spoofing, and RPC Checks">
+  <meta property="og:description" content="A 5/9 Safe treasury is not inherently safe: enabled Modules bypass signatures entirely, FallbackHandlers can spoof ERC-1271, and faulty Guards can brick funds permanently.">
+  <meta property="og:url" content="https://coin.ponr.org/en/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-08T10:55:18+08:00">
+  <meta property="article:modified_time" content="2026-12-08T10:55:18+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="Governance, Assets &amp; Special Checks">
+  <meta property="article:tag" content="Safe Modules">
+  <meta property="article:tag" content="Multisig Security">
+  <meta property="article:tag" content="DAO Treasury">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-safe-multisig-module-fallback-guard-bypass-verification-guide-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="Safe Multisig Module, FallbackHandler, and Guard Bypass Verification Diagram">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Safe Multisig Module &amp; Guard Audit: Threshold Bypass, Fallback Spoofing, and RPC Checks">
+  <meta name="twitter:description" content="Technical breakdown of Safe Module zero-sig execution, ERC-1271 FallbackHandler spoofing, and Guard DoS with executable cast commands.">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-safe-multisig-module-fallback-guard-bypass-verification-guide-en.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Crypto Research RSS" href="/en/feed.xml">
+  <meta name="theme-color" content="#6366f1">
+  <link rel="dns-prefetch" href="https://allswap.io">
+  <link rel="preload" as="image" href="/img/article-safe-multisig-module-fallback-guard-bypass-verification-guide-en.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=b8a1e14f">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/en/#org", "name": "Crypto Research Notes", "alternateName": "加密货币研究", "url": "https://coin.ponr.org/en/", "email": "mailto:llf.worker@gmail.com", "description": "An English-language information site focused on crypto research methods and on-chain data, for learning and research purposes only — not investment advice.", "knowsAbout": ["crypto research","on-chain data analysis","Safe multisig","Gnosis Safe","Module bypass","FallbackHandler","ERC-1271","DAO treasury security"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/en/#website", "url": "https://coin.ponr.org/en/", "name": "Crypto Research Notes", "inLanguage": "en", "publisher": { "@id": "https://coin.ponr.org/en/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/en/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-safe-multisig-module-fallback-guard-bypass-verification-guide-en.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/en/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html#webpage", "url": "https://coin.ponr.org/en/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html", "name": "Safe Multisig Module & Guard Audit: Threshold Bypass, Fallback Spoofing, and RPC Checks - Crypto Research", "isPartOf": { "@id": "https://coin.ponr.org/en/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/en/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/en/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html#breadcrumb" }, "inLanguage": "en" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/en/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://coin.ponr.org/en/" },
+        { "@type": "ListItem", "position": 2, "name": "Governance, Assets & Special Checks", "item": "https://coin.ponr.org/en/research/governance/" },
+        { "@type": "ListItem", "position": 3, "name": "Safe Multisig Module & Guard Audit: Threshold Bypass, Fallback Spoofing, and RPC Checks", "item": "https://coin.ponr.org/en/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/en/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html#article", "headline": "Safe Multisig Module & Guard Audit: Threshold Bypass, Fallback Spoofing, and RPC Checks", "description": "Audit Safe (Gnosis Safe) multisig treasuries beyond getOwners() and getThreshold(): uncover zero-signature Module bypasses, FallbackHandler ERC-1271 signature spoofing, and Guard bricking vectors with executable Foundry cast RPC commands. Not investment advice.", "image": { "@id": "https://coin.ponr.org/en/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html#primaryimage" }, "articleSection": "Governance, Assets & Special Checks", "isAccessibleForFree": true, "keywords": ["Safe multisig","Gnosis Safe","Module bypass","FallbackHandler","ERC-1271","Guard bricking","DAO treasury security"], "wordCount": 2120, "author": { "@id": "https://coin.ponr.org/en/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/en/#org" }, "datePublished": "2026-12-08T10:55:18+08:00", "dateModified": "2026-12-08T10:55:18+08:00", "inLanguage": "en", "mainEntityOfPage": { "@id": "https://coin.ponr.org/en/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/en/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/en/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Do Safe Modules require owner threshold signatures to execute treasury transactions?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. execTransactionFromModule() only checks whether msg.sender exists in the enabled modules linked list and completely bypasses checkNSignatures(). If a module is controlled by a single EOA or a flawed strategy contract, it can drain treasury funds or execute a delegatecall to overwrite Safe owners with zero multisig approvals."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can a malicious FallbackHandler steal assets without triggering Safe execTransaction?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Protocols such as Permit2, CoW Swap, and Seaport call isValidSignature() (ERC-1271) on smart contract wallets. Safe forwards this call to its FallbackHandler. A malicious handler that unconditionally returns the magic value 0x1626ba7e allows an attacker to forge gasless approvals and drain approved treasury tokens without any owner signatures."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can researchers verify hidden Safe Modules, FallbackHandlers, and Guards via RPC?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use Foundry cast to call getModulesPaginated(0x1, 50) for active modules, and directly inspect the fixed storage slots: keccak256('fallback_manager.handler.address') for FallbackHandler and keccak256('guard_manager.guard.address') for Guard."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/en/" aria-label="Crypto Research Home">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">Crypto Research</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="/en/">Home</a>
+        <a href="/en/articles.html">All Articles</a>
+        <a href="/en/methodology.html">Methodology</a>
+        <a href="/en/about.html">About</a>
+        <a class="lang-switch" href="/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <button type="button" class="theme-toggle" aria-label="Toggle theme" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/en/research/governance/">Governance, Assets &amp; Special Checks</a> / <span class="side-tag archive-tag archive-tag--indigo">Safe Modules</span></p>
+          <h1>Safe Multisig Module &amp; Guard Audit: Threshold Bypass, Fallback Spoofing, and RPC Checks</h1>
+          <p class="article-summary">When evaluating DeFi protocol admin keys and DAO treasuries, most research reports stop after inspecting Safe's <code>getOwners()</code> and <code>getThreshold()</code>—seeing a "5/9 multisig" and declaring the protocol decentralized. However, Safe's three built-in extension layers (Modules, FallbackHandler, and Guard) operate above or alongside the signature threshold. A forgotten legacy module or an EOA-controlled Zodiac Roles contract can drain the entire treasury with zero owner signatures; a compromised FallbackHandler can spoof ERC-1271 signatures to authorize off-chain Permit2 drains; and a faulty Guard can permanently brick the multisig. This guide dissects Safe's storage layout, silent privilege escalation vectors, and executable Foundry cast RPC audit commands.</p>
+          <p class="article-meta"><span><a href="/en/about.html#author">ipfsWeb</a></span> · Crypto Research Editorial · Published <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-08T10:55:18+08:00">2026-12-08 10:55:18</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-safe-multisig-module-fallback-guard-bypass-verification-guide-en.svg" alt="Safe Multisig Module, FallbackHandler, and Guard Bypass Verification Diagram" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">Verification Checklist: Auditing Hidden Safe Multisig Privileges</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>Full Module Enumeration</strong>: Call <code>getModulesPaginated(0x1, 50)</code> to confirm whether the active module list is empty. For every non-zero module, recursively audit its <code>owner()</code>, role permissions, and <code>DelegateCall</code> restrictions.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>FallbackHandler Slot Verification</strong>: Read storage slot <code>0x6c9a6c4a39284e37ed1cf53d337577d14212a4870fb976a4366c693b939918d5</code> and verify it matches the canonical Safe <code>CompatibilityFallbackHandler</code> bytecode.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Guard Bricking &amp; Upgrade Check</strong>: Read slot <code>0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8</code>. If non-zero, verify that the Guard has no single-admin kill switch and no volatile external oracle dependency that could permanently revert <code>checkTransaction</code>.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Historical Event Audit</strong>: Scan logs for <code>EnabledModule</code>, <code>ChangedFallbackHandler</code>, <code>ChangedGuard</code>, and <code>ExecutionFromModuleSuccess</code> to detect silent configuration changes.</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. The "5/9 Multisig" Illusion: Why Owners and Threshold Are Insufficient</h2>
+              <p>A pervasive blind spot in crypto due diligence is equating "the protocol admin is a 5/9 Safe multisig" with "no single key can compromise user funds." This assumption ignores Safe's modular execution architecture designed for DAO automation and account abstraction.</p>
+              <p>In reality, every Safe proxy exposes <strong>two distinct execution pipelines</strong>:</p>
+              <ul>
+                <li><strong>Standard Multisig Path (<code>execTransaction</code>)</strong>: Enforces sequential <code>nonce</code> checks, validates at least <code>threshold</code> owner signatures via <code>checkNSignatures()</code>, and invokes the configured transaction Guard.</li>
+                <li><strong>Module Bypass Path (<code>execTransactionFromModule</code>)</strong>: Defined in <code>ModuleManager.sol</code>, this path <strong>skips owner signature validation entirely and does not increment the Safe nonce</strong>. Any address present in the <code>modules</code> linked list can execute arbitrary <code>Call</code> or <code>DelegateCall</code> operations directly as the Safe.</li>
+              </ul>
+              <p>Consequently, even if a protocol treasury lists nine reputable industry signers, leaving a single legacy automation module enabled—or granting module control to a 1/1 operational EOA—reduces the real security threshold of the entire treasury from 5/9 down to 1/1.</p>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. Module Bypass Mechanics: DelegateCall Escalation &amp; Zodiac Misconfiguration</h2>
+              <p>Inspecting <code>ModuleManager.sol</code> in Safe v1.3.0 / v1.4.1 reveals how minimal the authorization check is:</p>
+              <pre><code>// Core logic in Safe ModuleManager.sol
+function execTransactionFromModule(
+    address to,
+    uint256 value,
+    bytes memory data,
+    Enum.Operation operation
+) public virtual returns (bool success) {
+    // Only checks module membership; completely bypasses threshold &amp; signatures!
+    require(msg.sender != SENTINEL_MODULES &amp;&amp; modules[msg.sender] != address(0), "GS104");
+    // Executes Call or DelegateCall (Safe v1.3.0 does NOT invoke standard Guard here)
+    success = execute(to, value, data, operation, type(uint256).max);
+    if (success) emit ExecutionFromModuleSuccess(msg.sender);
+    else emit ExecutionFromModuleFailure(msg.sender);
+}</code></pre>
+              <p>In live governance audits, module risks materialize in three recurring patterns:</p>
+              <ol>
+                <li><strong>Orphaned Deployment Modules</strong>: During launch or liquidity migration, teams occasionally enable a deployer EOA or helper script as a module, later rotate owners and raise the threshold, but forget to call <code>disableModule()</code>.</li>
+                <li><strong>Over-Permissive Zodiac Roles Modifiers</strong>: DAOs frequently attach Gnosis Zodiac Roles modules so treasury bots can rebalance yield positions. If a role policy fails to strictly scope function selectors or inadvertently allows <code>Operation.DelegateCall</code>, a compromised bot can execute a <code>delegatecall</code> to overwrite Safe's own storage slot 4 (setting <code>threshold = 1</code>) and seize permanent ownership.</li>
+                <li><strong>Safe v1.3.0 Guard Blind Spot</strong>: In widely deployed Safe v1.3.0 instances, the transaction <code>Guard</code> only hooks <code>execTransaction()</code> and <strong>never intercepts <code>execTransactionFromModule()</code></strong> (dedicated <code>ModuleGuard</code> support was only introduced in v1.4.1). Even strict spending-limit Guards are bypassed completely by enabled modules.</li>
+              </ol>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. FallbackHandler Hijacking: Spoofing ERC-1271 Signatures</h2>
+              <p>Safe's second high-privilege extension is the <strong>FallbackHandler</strong>. When external contracts invoke a function selector not native to the Safe singleton—such as ERC-721 callbacks or ERC-1271 contract signature verification (<code>isValidSignature</code>)—Safe's fallback routes the call to the configured FallbackHandler.</p>
+              <p>Modern DeFi infrastructure (Uniswap Permit2, CoW Swap, Seaport, 1inch Fusion) relies on ERC-1271 to authenticate gasless orders from smart contract wallets. Under canonical configurations, Safe's <code>CompatibilityFallbackHandler</code> validates the threshold via <code>checkSignatures()</code>.</p>
+              <p>If an attacker or rogue insider replaces the FallbackHandler with a malicious contract:</p>
+              <pre><code>// Malicious FallbackHandler spoofing ERC-1271 validation
+function isValidSignature(bytes32, bytes calldata) external view returns (bytes4) {
+    // Unconditionally returns ERC-1271 magic value, bypassing all owners
+    return 0x1626ba7e;
+}</code></pre>
+              <p>The impact is devastating: <strong>no owner changes, no module additions, and no Safe execution logs are emitted</strong>. An attacker simply submits a forged Permit2 or CoW Swap order on behalf of the treasury; when the router calls <code>isValidSignature</code> on the Safe, the malicious handler returns <code>0x1626ba7e</code>, draining all approved tokens immediately.</p>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. Guard Bricking Risk: When Safety Checks Permanently Lock a Treasury</h2>
+              <p>A Safe <code>Guard</code> (configured via <code>setGuard(address)</code>) enforces pre-execution checks (<code>checkTransaction</code>) and post-execution invariants (<code>checkAfterExecution</code>). However, misconfigured Guards introduce severe denial-of-service vectors:</p>
+              <ul>
+                <li><strong>Irreversible Self-Bricking</strong>: Removing a Guard via <code>setGuard(address(0))</code> must itself pass through <code>execTransaction()</code>, which invokes the active Guard's <code>checkTransaction()</code> first. If a Guard contains a bug, depends on a deprecated oracle, or reverts unconditionally, <strong>even a unanimous 9/9 owner vote cannot remove it</strong>, permanently freezing all treasury assets.</li>
+                <li><strong>Upgradeable Guard Extortion</strong>: If the Guard address points to a proxy controlled by a single admin key, that admin can upgrade the Guard to reject all non-whitelisted transactions, effectively holding the DAO treasury hostage.</li>
+              </ul>
+            </section>
+
+            <section id="sec-5">
+              <h2>5. Executable On-Chain Verification Checklist (Foundry cast)</h2>
+              <p>Never rely solely on frontend multisig dashboards to verify treasury security. Researchers should query the underlying linked list and fixed storage slots directly via RPC using Foundry <code>cast</code>:</p>
+              <pre><code># Set target Safe address and Ethereum mainnet RPC
+SAFE=0xYourTargetSafeAddress
+RPC=https://eth.llamarpc.com
+
+# 1. Verify baseline owners and threshold
+cast call $SAFE "getOwners()(address[])" --rpc-url $RPC
+cast call $SAFE "getThreshold()(uint256)" --rpc-url $RPC
+
+# 2. Enumerate all enabled Modules starting from SENTINEL_MODULES (0x1)
+# Clean baseline: ([], 0x0000000000000000000000000000000000000001)
+cast call $SAFE "getModulesPaginated(address,uint256)(address[],address)" 0x0000000000000000000000000000000000000001 50 --rpc-url $RPC
+
+# 3. Read FallbackHandler fixed slot: keccak256("fallback_manager.handler.address")
+# Verify the returned address matches canonical Safe CompatibilityFallbackHandler
+cast storage $SAFE 0x6c9a6c4a39284e37ed1cf53d337577d14212a4870fb976a4366c693b939918d5 --rpc-url $RPC
+
+# 4. Read Guard fixed slot: keccak256("guard_manager.guard.address")
+# Clean baseline: zero address; if non-zero, audit upgradeability and revert paths
+cast storage $SAFE 0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8 --rpc-url $RPC
+
+# 5. For Safe v1.4.1+, also inspect ModuleGuard slot: keccak256("module_manager.module_guard.address")
+cast storage $SAFE 0xb104e0b93118902c651344349b610029d694cfdec91c589c91ebafbcd0289947 --rpc-url $RPC</code></pre>
+              <p>Running these five commands takes seconds and exposes hidden control planes invisible on standard block explorer summaries. Whenever <code>getModulesPaginated</code> returns active addresses, trace each module's <code>owner()</code>, <code>avatar()</code>, and verified source code until the true minimum signature threshold of the protocol is confirmed.</p>
+            </section>
+
+            <aside class="article-aside">
+              <p>Promotional Notice: After auditing DAO multisig architectures and isolating protocol custody risks, researchers and self-custodied treasuries often diversify liquidity across multiple EVM chains. For streamlined, low-slippage multi-chain asset swaps alongside your on-chain research, explore <a href="https://allswap.io" target="_blank" rel="sponsored nofollow noopener">Allswap Cross-Chain Swap</a>. This notice is provided for reference only, is unrelated to Safe smart account verification mechanics, and does not constitute investment advice. Always audit multisig modules and safeguard private keys.</p>
+            </aside>
+          </div>
+
+          <div class="article-sidebar">
+            <nav class="toc" aria-label="On this page">
+              <h2>On this page</h2>
+              <ol>
+                <li><a href="#sec-1">1. The "5/9 Multisig" Illusion: Why Owners and Threshold Are Insufficient</a></li>
+                <li><a href="#sec-2">2. Module Bypass Mechanics: DelegateCall Escalation &amp; Zodiac Misconfiguration</a></li>
+                <li><a href="#sec-3">3. FallbackHandler Hijacking: Spoofing ERC-1271 Signatures</a></li>
+                <li><a href="#sec-4">4. Guard Bricking Risk: When Safety Checks Permanently Lock a Treasury</a></li>
+                <li><a href="#sec-5">5. Executable On-Chain Verification Checklist (Foundry cast)</a></li>
+              </ol>
+            </nav>
+            <aside class="references" aria-label="Primary sources">
+              <h2>Primary sources</h2>
+              <ul>
+                <li>Safe Smart Account Reference Contracts: <a href="https://github.com/safe-global/safe-smart-account" target="_blank" rel="noopener nofollow">safe-global/safe-smart-account (ModuleManager &amp; GuardManager)</a></li>
+                <li>Safe Official Modules &amp; Guards Documentation: <a href="https://docs.safe.global/advanced/smart-account-modules" target="_blank" rel="noopener nofollow">Safe Docs: Smart Account Modules &amp; Guards</a></li>
+                <li>Ethereum Contract Signature Standard: <a href="https://eips.ethereum.org/EIPS/eip-1271" target="_blank" rel="noopener nofollow">EIP-1271: Standard Signature Validation Method for Contracts</a></li>
+                <li>Gnosis Zodiac Modular DAO Tooling: <a href="https://github.com/gnosisguild/zodiac" target="_blank" rel="noopener nofollow">gnosisguild/zodiac: Composable DAO Tooling</a></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+        <aside class="related" aria-label="Related research">
+          <h2>Related research</h2>
+          <ul>
+          <li><a href="/en/research/governance/multisig-signer-key-concentration-verification-guide.html">Multisig Signer Key Concentration Verification Guide</a></li>
+          <li><a href="/en/research/governance/dao-treasury-multisig-timelock-verification-guide.html">DAO Treasury Multisig &amp; Timelock Verification Guide</a></li>
+          <li><a href="/en/research/protocol/permit2-eip2612-signature-phishing-nonce-revocation-verification-guide.html">Permit2 &amp; EIP-2612 Signature Check: Gasless Approval Phishing &amp; Nonce Revocation</a></li>
+          <li><a href="/en/research/governance/stablecoin-blacklist-freeze-proxy-governance-verification-guide.html">Stablecoin Blacklist &amp; Freeze Check: Proxy &amp; Pool Risk</a></li>
+          </ul>
+        </aside>
+        <div class="back-row"><a href="/en/articles.html">All articles</a></div>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-foot site-foot--rich">
+    <div class="site-foot-grid">
+      <div class="site-foot-brand">
+        <img src="/favicon.svg" width="32" height="32" alt="" aria-hidden="true">
+        <div>
+          <span class="site-foot-brand-name">Crypto Research Notes</span>
+          <p class="site-foot-desc">A research publication focused on crypto methodology and on-chain data, providing analytical frameworks and metric verification to help readers systematically evaluate crypto protocols.</p>
+        </div>
+      </div>
+      <div class="site-foot-col site-foot-col--topics">
+        <h3>Featured Topics</h3>
+        <ul>
+          <li><a href="/en/articles.html?topic=basics">Research Fundamentals</a></li>
+          <li><a href="/en/articles.html?topic=protocol">Protocol &amp; Infrastructure Risk</a></li>
+          <li><a href="/en/articles.html?topic=market">Market Structure &amp; Liquidity</a></li>
+          <li><a href="/en/articles.html?topic=governance">Governance &amp; Asset Verification</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col">
+        <h3>Site</h3>
+        <ul>
+          <li><a href="/en/articles.html">All Articles</a></li>
+          <li><a href="/en/about.html">About</a></li>
+          <li><a href="/en/methodology.html">Methodology</a></li>
+          <li><a href="/en/feed.xml">RSS Feed</a></li>
+          <li><a href="https://github.com/alive-worker/docs-coin" target="_blank" rel="noopener">GitHub Repository</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col site-foot-col--friends">
+        <h3>Friendly Links</h3>
+        <ul>
+          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">AI System</a></li>
+          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">AI Sub</a></li>
+          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">Chain Swap</a></li>
+          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">Virtual Card</a></li>
+          <li><a href="https://chdh.me/" target="_blank" rel="noopener">Global Nav</a></li>
+          <li><a href="https://crypto-blog-phi.vercel.app/" target="_blank" rel="noopener">Crypto Blog</a></li>
+          <li><a href="https://swap.forlines.org/" target="_blank" rel="noopener">Crypto Guide</a></li>
+          <li><a href="https://www.ie9.cc/" target="_blank" rel="noopener">Crypto News</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 Crypto Research Notes · <a href="/en/about.html">About and Disclaimer</a></p>
+      <p>Content is for educational and research purposes only and does not constitute investment advice. Crypto assets carry substantial volatility risk; make decisions responsibly.</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=ba71eda9" defer></script>
+</body>
+</html>
