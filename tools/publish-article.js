@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'safe-multisig-module-fallback-guard-bypass-verification-guide',
-  publishedISO: '2026-12-08T10:55:18+08:00',
-  tagColor: 'indigo',
-  topic: 'governance',
+  slug: 'defi-protocol-fees-revenue-token-incentives-earnings-verification-guide',
+  publishedISO: '2026-12-09T11:47:12+08:00',
+  tagColor: 'blue',
+  topic: 'basics',
 
   zh: {
-    h1: "Safe 多签模块与 Guard 后门核验：Module 绕过阈值与 Fallback 伪签审计",
-    tagLabel: "多签模块",
-    cardDesc: "深度拆解 Safe(Gnosis Safe) 多签合约的 Module 免签执行路径、FallbackHandler 伪造 ERC-1271 签名风险与 Guard 守卫砖化漏洞。揭示为何仅核验 getOwners() 与 getThreshold() 无法发现 0 签后门，并提供可直接执行的 Foundry cast 存储槽位 RPC 审计清单。",
+    h1: "DeFi 协议费用与真实收入核验：毛费用、协议留存与代币补贴净收益拆解",
+    tagLabel: "收入核验",
+    cardDesc: "深度拆解 DeFi 数据看板上的毛费用(Fees)、协议留存收入(Protocol Revenue)与代币激励净收益(Net Earnings)三层会计口径。揭示为何年化高手续费协议在扣除 LP 分成与通胀补贴后仍在深度失血，提供激励收入比红线阈值与链上国库、Mint 释放 RPC 核验命令。",
   },
   en: {
-    h1: "Safe Multisig Module & Guard Audit: Threshold Bypass, Fallback Spoofing, and RPC Checks",
-    tagLabel: "Safe Modules",
-    cardDesc: "Audit Safe (Gnosis Safe) multisig treasuries beyond getOwners() and getThreshold(): uncover zero-signature Module bypasses, FallbackHandler ERC-1271 signature spoofing, and Guard bricking vectors with executable Foundry cast RPC commands.",
+    h1: "DeFi Protocol Fees vs. True Revenue Check: Take Rate, Token Incentives, and Net Earnings",
+    tagLabel: "Revenue Audit",
+    cardDesc: "Dissect the three layers of DeFi protocol accounting—Gross Fees, Protocol Revenue, and Net Earnings after Token Incentives. Learn why high-fee protocols often run deep subsidy deficits and verify treasury inflows and token mints directly via Foundry cast.",
   },
 
   existingSlugsNewestFirst: [
+    'safe-multisig-module-fallback-guard-bypass-verification-guide',
     'permit2-eip2612-signature-phishing-nonce-revocation-verification-guide',
     'token-circulating-supply-fdv-vesting-escrow-verification-guide',
     'stablecoin-blacklist-freeze-proxy-governance-verification-guide',
