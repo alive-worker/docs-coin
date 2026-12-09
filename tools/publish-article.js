@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'defi-protocol-fees-revenue-token-incentives-earnings-verification-guide',
-  publishedISO: '2026-12-09T11:47:12+08:00',
-  tagColor: 'blue',
-  topic: 'basics',
+  slug: 'amm-lvr-jit-liquidity-passive-lp-markout-verification-guide',
+  publishedISO: '2026-12-09T15:09:48+08:00',
+  tagColor: 'amber',
+  topic: 'market',
 
   zh: {
-    h1: "DeFi 协议费用与真实收入核验：毛费用、协议留存与代币补贴净收益拆解",
-    tagLabel: "收入核验",
-    cardDesc: "深度拆解 DeFi 数据看板上的毛费用(Fees)、协议留存收入(Protocol Revenue)与代币激励净收益(Net Earnings)三层会计口径。揭示为何年化高手续费协议在扣除 LP 分成与通胀补贴后仍在深度失血，提供激励收入比红线阈值与链上国库、Mint 释放 RPC 核验命令。",
+    h1: "AMM 做市 LVR 与 JIT 流动性核验：高 APY 资金池被动 LP 隐性亏损审计",
+    tagLabel: "做市核验",
+    cardDesc: "深度拆解 AMM 流动性做市中的再平衡损失(LVR)与无常损失(IL)的本质差异，揭示为何币价回归原位后被动 LP 仍在持续失血，并剖析同区块 JIT 即时流动性狙击抢走 90% 手续费的机制，提供 Markout 标价盈亏矩阵与 Foundry cast 链上取证命令。",
   },
   en: {
-    h1: "DeFi Protocol Fees vs. True Revenue Check: Take Rate, Token Incentives, and Net Earnings",
-    tagLabel: "Revenue Audit",
-    cardDesc: "Dissect the three layers of DeFi protocol accounting—Gross Fees, Protocol Revenue, and Net Earnings after Token Incentives. Learn why high-fee protocols often run deep subsidy deficits and verify treasury inflows and token mints directly via Foundry cast.",
+    h1: "AMM LVR & JIT Liquidity Audit: Why Passive LPs Lose Money in High-APY Pools",
+    tagLabel: "LVR & JIT",
+    cardDesc: "Dissect Loss-Versus-Rebalancing (LVR) vs. static Impermanent Loss in concentrated liquidity AMMs, explain how same-block JIT liquidity bots siphon up to 90% of whale swap fees, and verify pool toxicity using Markout formulas and Foundry cast logs.",
   },
 
   existingSlugsNewestFirst: [
+    'defi-protocol-fees-revenue-token-incentives-earnings-verification-guide',
     'safe-multisig-module-fallback-guard-bypass-verification-guide',
     'permit2-eip2612-signature-phishing-nonce-revocation-verification-guide',
     'token-circulating-supply-fdv-vesting-escrow-verification-guide',

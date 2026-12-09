@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AMM LVR &amp; JIT Liquidity Audit: Why Passive LPs Lose Money in High-APY Pools - Crypto Research</title>
+  <meta name="description" content="Dissect Loss-Versus-Rebalancing (LVR) vs. static Impermanent Loss in concentrated liquidity AMMs, explain how same-block JIT liquidity bots siphon up to 90% of whale swap fees, and verify pool toxicity using Markout formulas and Foundry cast logs.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="LVR,Loss-Versus-Rebalancing,JIT liquidity,Just-In-Time liquidity,Markout,impermanent loss,Uniswap V3 LP,MEV arbitrage,crypto research">
+  <link rel="canonical" href="https://coin.ponr.org/en/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Crypto Research Notes">
+  <meta property="og:title" content="AMM LVR &amp; JIT Liquidity Audit: Why Passive LPs Lose Money in High-APY Pools">
+  <meta property="og:description" content="Price mean-reversion only erases static IL; continuous LVR arbitrage bleed and same-block JIT fee sniping silently drain passive LPs. Includes Markout matrix and RPC checks.">
+  <meta property="og:url" content="https://coin.ponr.org/en/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-09T15:09:48+08:00">
+  <meta property="article:modified_time" content="2026-12-09T15:09:48+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="Market Structure &amp; Liquidity">
+  <meta property="article:tag" content="LVR &amp; JIT">
+  <meta property="article:tag" content="AMM Market Making">
+  <meta property="article:tag" content="MEV">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-amm-lvr-jit-liquidity-passive-lp-markout-verification-guide-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="AMM LVR, JIT Liquidity, and Passive LP Markout Verification Diagram">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AMM LVR &amp; JIT Liquidity Audit: Why Passive LPs Lose Money in High-APY Pools">
+  <meta name="twitter:description" content="Audit LVR volatility-squared bleed, same-block JIT fee sniping, and passive LP Markout profitability with Foundry cast.">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-amm-lvr-jit-liquidity-passive-lp-markout-verification-guide-en.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Crypto Research RSS" href="/en/feed.xml">
+  <meta name="theme-color" content="#d97706">
+  <link rel="dns-prefetch" href="https://allswap.io">
+  <link rel="preload" as="image" href="/img/article-amm-lvr-jit-liquidity-passive-lp-markout-verification-guide-en.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=769d0c30">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/en/#org", "name": "Crypto Research Notes", "alternateName": "加密货币研究", "url": "https://coin.ponr.org/en/", "email": "mailto:llf.worker@gmail.com", "description": "An English-language information site focused on crypto research methods and on-chain data, for learning and research purposes only — not investment advice.", "knowsAbout": ["crypto research","on-chain data analysis","LVR","Loss-Versus-Rebalancing","JIT liquidity","Markout","AMM market making","MEV arbitrage"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/en/#website", "url": "https://coin.ponr.org/en/", "name": "Crypto Research Notes", "inLanguage": "en", "publisher": { "@id": "https://coin.ponr.org/en/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/en/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-amm-lvr-jit-liquidity-passive-lp-markout-verification-guide-en.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/en/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html#webpage", "url": "https://coin.ponr.org/en/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html", "name": "AMM LVR & JIT Liquidity Audit: Why Passive LPs Lose Money in High-APY Pools - Crypto Research", "isPartOf": { "@id": "https://coin.ponr.org/en/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/en/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/en/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html#breadcrumb" }, "inLanguage": "en" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/en/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://coin.ponr.org/en/" },
+        { "@type": "ListItem", "position": 2, "name": "Market Structure & Liquidity", "item": "https://coin.ponr.org/en/research/market/" },
+        { "@type": "ListItem", "position": 3, "name": "AMM LVR & JIT Liquidity Audit: Why Passive LPs Lose Money in High-APY Pools", "item": "https://coin.ponr.org/en/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/en/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html#article", "headline": "AMM LVR & JIT Liquidity Audit: Why Passive LPs Lose Money in High-APY Pools", "description": "Dissect Loss-Versus-Rebalancing (LVR) vs. static Impermanent Loss in concentrated liquidity AMMs, explain how same-block JIT liquidity bots siphon up to 90% of whale swap fees, and verify pool toxicity using Markout formulas and Foundry cast logs. Not investment advice.", "image": { "@id": "https://coin.ponr.org/en/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html#primaryimage" }, "articleSection": "Market Structure & Liquidity", "isAccessibleForFree": true, "keywords": ["LVR","Loss-Versus-Rebalancing","JIT liquidity","Markout","impermanent loss","Uniswap V3 LP"], "wordCount": 2110, "author": { "@id": "https://coin.ponr.org/en/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/en/#org" }, "datePublished": "2026-12-09T15:09:48+08:00", "dateModified": "2026-12-09T15:09:48+08:00", "inLanguage": "en", "mainEntityOfPage": { "@id": "https://coin.ponr.org/en/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/en/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/en/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why can passive LPs still suffer heavy net losses even when asset prices return to entry (zero IL)?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Impermanent Loss (IL) is path-independent and vanishes when price mean-reverts, whereas Loss-Versus-Rebalancing (LVR) is path-dependent and irreversible. Every time volatility creates a CEX-DEX gap across discrete block intervals, top-of-block arbitrageurs pick off stale AMM quotes. If cumulative realized fees fall short of cumulative LVR, the LP underperforms a dynamic rebalancing benchmark permanently."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does Just-In-Time (JIT) liquidity sniping dilute passive LP fee revenue?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A JIT searcher spots a large pending swap and submits a bundled same-block sequence: Mint massive single-tick liquidity right before the swap, let the swap fill, and Burn immediately afterward. The JIT bot captures 85%–98% of that whale trade's fee with zero overnight inventory risk, leaving passive LPs exposed to toxic arbitrage flow."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can analysts quantify whether a DEX pool is genuinely profitable for passive LPs?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Measure trade-level Markout by comparing each swap's execution price against the CEX mid-price 5 minutes or 1 hour later, plus the LP's realized fee share. Consistently negative Markout confirms that informed arbitrageurs dominate order flow."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/en/" aria-label="Crypto Research Home">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">Crypto Research</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="/en/">Home</a>
+        <a href="/en/articles.html">All Articles</a>
+        <a href="/en/methodology.html">Methodology</a>
+        <a href="/en/about.html">About</a>
+        <a class="lang-switch" href="/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <button type="button" class="theme-toggle" aria-label="Toggle theme" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/en/research/market/">Market Structure &amp; Liquidity</a> / <span class="side-tag archive-tag archive-tag--amber">LVR &amp; JIT</span></p>
+          <h1>AMM LVR &amp; JIT Liquidity Audit: Why Passive LPs Lose Money in High-APY Pools</h1>
+          <p class="article-summary">In concentrated liquidity DEXs like Uniswap V3, "50% 24h fee APY" banners routinely pull passive LPs into tight ranges on volatile blue-chip pairs. Most participants evaluate risk strictly through Impermanent Loss (IL), assuming that if price mean-reverts to entry, IL drops to zero and the entire APY is pure profit. Market microstructure research exposes two hidden drains: path-dependent, irreversible <strong>Loss-Versus-Rebalancing (LVR)</strong> proportional to variance, and <strong>same-block JIT liquidity sniping</strong> where MEV bots siphon 90%+ of benign whale fees. This guide details LVR math, Markout toxicity diagnostics, and Foundry cast commands to detect JIT bots on-chain.</p>
+          <p class="article-meta"><span><a href="/en/about.html#author">ipfsWeb</a></span> · Crypto Research Editorial · Published <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-09T15:09:48+08:00">2026-12-09 15:09:48</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-amm-lvr-jit-liquidity-passive-lp-markout-verification-guide-en.svg" alt="AMM LVR, JIT Liquidity, and Passive LP Markout Verification Diagram" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">Verification Checklist: Auditing Passive LP True Profitability</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>Distinguish LVR from Static IL</strong>: Never assume zero IL means zero adverse selection. Estimate annualized LVR from realized volatility <code>σ</code> and range concentration multiplier before committing capital.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Audit Same-Block JIT Share</strong>: Inspect <code>Mint</code> and <code>Burn</code> logs in blocks containing whale swaps. If same-block JIT bots capture &gt;15% of fee volume, displayed pool APYs are materially overstated for passive LPs.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Compute 5m and 1h Markout</strong>: Evaluate <code>Markout = Fee + (CEX_Price(t+Δt) - Fill_Price) × Qty</code> across historical swaps. Persistently negative Markout flags toxic arbitrage dominance.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Match Fee Tier to Volatility</strong>: Providing tight-range liquidity on volatile majors inside 0.05% pools frequently yields chronic fee-to-LVR inversion.</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. LVR vs. Impermanent Loss: Why Mean-Reversion Does Not Save Passive LPs</h2>
+              <p>Standard DeFi explainers benchmark LP portfolios against static HODL, producing <strong>Impermanent Loss (IL)</strong>. IL is deceptively reassuring because it is <strong>path-independent</strong>: if ETH rallies from $3,000 to $3,600 and falls back to $3,000, static IL resets cleanly to 0%.</p>
+              <p>However, the landmark framework of <strong>Loss-Versus-Rebalancing (LVR)</strong> isolates the true economic cost of automated market making: AMMs quote static bonding curves across discrete block times (12 seconds on Ethereum) while centralized venues reprice continuously. Whenever CEX spot prices cross the AMM fee band, top-of-block arbitrageurs buy appreciating assets from the AMM at stale discounts and dump depreciating assets at stale premiums.</p>
+              <p>For a full-range constant-product pool (x·y = k), instantaneous annualized LVR scales with variance:</p>
+              <pre><code>Full-Range Annualized LVR Rate ≈ (1 / 8) × σ²
+Concentrated Range [Pa, Pb] Multiplier ≈ 1 / (1 - √(Pa / Pb))</code></pre>
+              <p>With ETH realized volatility at <code>σ = 70% (0.70)</code>, baseline full-range LVR is roughly <code>0.125 × 0.49 = 6.125%/yr</code>. Yet concentrating capital into a tight <code>±10%</code> Uniswap V3 range (~10.5x capital efficiency) magnifies instantaneous annualized LVR past <strong>64%/yr</strong> while in range. Even if ETH finishes the year flat at $3,000, any passive LP earning less than 64% realized fee yield has permanently bled wealth relative to a dynamic rebalancing portfolio.</p>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. Just-In-Time (JIT) Liquidity Sniping: Asymmetric Fee Dilution</h2>
+              <p>While LVR extracts adverse-selection losses during volatile swings, <strong>JIT liquidity</strong> strips away the benign retail fees that passive LPs rely on to offset LVR.</p>
+              <p>When a large uninformed swap (e.g., $5M) enters the mempool on a major 0.05% or 0.30% pool, a JIT searcher submits an atomic same-block bundle (Block N):</p>
+              <ol>
+                <li><strong>Tx 1 (Mint)</strong>: Injects $50M+ of concentrated liquidity into the exact active single tick right before the whale swap;</li>
+                <li><strong>Tx 2 (User Swap)</strong>: The whale order executes; because the JIT position dominates &gt;90% of active tick depth, the bot captures nearly the entire fee payout;</li>
+                <li><strong>Tx 3 (Burn + Collect)</strong>: In the immediately following transaction of the same block, the bot withdraws 100% of principal plus fees and hedges delta on a CEX with <strong>zero overnight inventory risk</strong>.</li>
+              </ol>
+              <p>The payoff asymmetry is brutal: <strong>JIT bots skim 85%–98% of fees from large benign swaps, while passive LPs absorb 100% of continuous LVR bleed across every volatile block.</strong></p>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. Markout Diagnostics: Separating Toxic Pools from Profitable Venues</h2>
+              <p>Institutional market makers ignore headline 24h fee APYs and measure trade-level <strong>Markout</strong>—comparing the AMM execution price against the CEX mid-price after a horizon <code>Δt</code> (typically 5 minutes or 1 hour), net of fees:</p>
+              <pre><code>Trade Markout = Realized Fee + (Side Sign) × Qty × (CEX_Mid(t + Δt) - AMM_Fill_Price)</code></pre>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Pool Profile</th>
+                    <th>5m / 1h Markout</th>
+                    <th>Passive LP Audit Verdict</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Low fee (0.01%–0.05%) + Volatile majors + High MEV</td>
+                    <td class="neg">Chronically negative</td>
+                    <td>Arbitrage-dominated toxic flow; fees fail to cover LVR</td>
+                  </tr>
+                  <tr>
+                    <td>Higher fee (0.30%–1.00%) + Retail long-tail demand</td>
+                    <td class="pos">Consistently positive</td>
+                    <td>High uninformed retail flow compensates for volatility bleed</td>
+                  </tr>
+                  <tr>
+                    <td>Correlated pegs (wstETH/ETH, USDC/USDT)</td>
+                    <td class="pos">Modestly positive</td>
+                    <td>Near-zero σ minimizes LVR; primary risk shifts to depeg tails</td>
+                  </tr>
+                  <tr>
+                    <td>High headline APY + Frequent same-block Mint/Burn</td>
+                    <td class="flat">Inflated headline yield</td>
+                    <td>JIT bots dilute passive fee share; discount displayed APY sharply</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. On-Chain Forensics: Detecting Same-Block JIT Bots via Foundry cast</h2>
+              <p>Before deploying passive liquidity into any high-APY pool, query the pool's <code>Mint</code> and <code>Burn</code> event logs across the last 1,000 blocks to detect <strong>same-block, same-owner Mint/Burn pairs</strong> wrapping whale swaps:</p>
+              <pre><code># Configure Ethereum mainnet RPC and target Uniswap V3 pool (e.g., USDC/WETH 0.05%)
+RPC=https://eth.llamarpc.com
+POOL=0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640
+
+# Define a 1,000-block lookback window
+BLOCK_NOW=$(cast block-number --rpc-url $RPC)
+BLOCK_FROM=$((BLOCK_NOW - 1000))
+
+# 1. Fetch all Mint events (inspect blockNumber, transactionIndex, owner, amount)
+cast logs --from-block $BLOCK_FROM --to-block $BLOCK_NOW \
+  --address $POOL \
+  "Mint(address sender, address indexed owner, int24 indexed tickLower, int24 indexed tickUpper, uint128 amount, uint256 amount0, uint256 amount1)" \
+  --rpc-url $RPC
+
+# 2. Fetch all Burn events in the same window and cross-match (blockNumber, owner, tickLower, tickUpper, amount)
+cast logs --from-block $BLOCK_FROM --to-block $BLOCK_NOW \
+  --address $POOL \
+  "Burn(address indexed owner, int24 indexed tickLower, int24 indexed tickUpper, uint128 amount, uint256 amount0, uint256 amount1)" \
+  --rpc-url $RPC</code></pre>
+              <p>Whenever the exact same <code>owner</code> executes a <code>Mint</code> and <code>Burn</code> with identical <code>(tickLower, tickUpper, amount)</code> inside the same <code>blockNumber</code> sandwiching a large <code>Swap</code>, you have confirmed active JIT sniping. High JIT frequency is a clear quantitative signal to discount headline APYs or migrate capital toward LVR-mitigating venues such as dynamic-fee hooks or batch-auction AMMs.</p>
+            </section>
+
+            <aside class="article-aside">
+              <p>Promotional Notice: After auditing pool LVR bleed and JIT fee dilution, both liquidity providers rebalancing positions and traders seeking cleaner, lower-slippage execution need reliable multi-chain routing. For streamlined cross-chain swaps alongside your market microstructure research, explore <a href="https://allswap.io" target="_blank" rel="sponsored nofollow noopener">Allswap Cross-Chain Swap</a>. This notice is provided for reference only, is unrelated to AMM LVR modeling, and does not constitute investment advice. Always assess volatility and market-making risks independently.</p>
+            </aside>
+          </div>
+
+          <div class="article-sidebar">
+            <nav class="toc" aria-label="On this page">
+              <h2>On this page</h2>
+              <ol>
+                <li><a href="#sec-1">1. LVR vs. Impermanent Loss: Why Mean-Reversion Fails Passive LPs</a></li>
+                <li><a href="#sec-2">2. Just-In-Time (JIT) Liquidity Sniping: Asymmetric Fee Dilution</a></li>
+                <li><a href="#sec-3">3. Markout Diagnostics: Separating Toxic Pools from Profitable Venues</a></li>
+                <li><a href="#sec-4">4. On-Chain Forensics: Detecting Same-Block JIT Bots via Foundry cast</a></li>
+              </ol>
+            </nav>
+            <aside class="references" aria-label="Primary sources">
+              <h2>Primary sources</h2>
+              <ul>
+                <li>Foundational LVR Paper (Milionis, Moallemi, Roughgarden, Zhang): <a href="https://arxiv.org/abs/2208.06046" target="_blank" rel="noopener nofollow">Automated Market Making and Loss-Versus-Rebalancing (arXiv:2208.06046)</a></li>
+                <li>Uniswap Labs Empirical JIT Study: <a href="https://arxiv.org/abs/2209.07855" target="_blank" rel="noopener nofollow">Just-In-Time Liquidity on the Uniswap Protocol (arXiv:2209.07855)</a></li>
+                <li>Uniswap V3 Pool Events Specification: <a href="https://github.com/Uniswap/v3-core/blob/main/contracts/interfaces/pool/IUniswapV3PoolEvents.sol" target="_blank" rel="noopener nofollow">Uniswap v3-core: IUniswapV3PoolEvents.sol</a></li>
+                <li>Foundry Cast Logs Documentation: <a href="https://book.getfoundry.sh/reference/cast/cast-logs" target="_blank" rel="noopener nofollow">Foundry Book: cast logs Reference</a></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+        <aside class="related" aria-label="Related research">
+          <h2>Related research</h2>
+          <ul>
+          <li><a href="/en/research/market/uniswap-v3-fee-tier-vs-lp-fee-verification-guide.html">Uniswap V3 Fee Tier vs. LP Fee Verification Guide</a></li>
+          <li><a href="/en/research/market/uniswap-v3-swap-step-target-price-fee-verification-guide.html">Swap Step Check: Target Price Ceiling vs. In-Amount Fee</a></li>
+          <li><a href="/en/research/basics/defi-protocol-fees-revenue-token-incentives-earnings-verification-guide.html">DeFi Protocol Fees vs. True Revenue Check: Take Rate &amp; Token Incentives</a></li>
+          <li><a href="/en/research/market/mev-private-order-flow.html">MEV &amp; Private Order Flow Research Guide</a></li>
+          </ul>
+        </aside>
+        <div class="back-row"><a href="/en/articles.html">All articles</a></div>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-foot site-foot--rich">
+    <div class="site-foot-grid">
+      <div class="site-foot-brand">
+        <img src="/favicon.svg" width="32" height="32" alt="" aria-hidden="true">
+        <div>
+          <span class="site-foot-brand-name">Crypto Research Notes</span>
+          <p class="site-foot-desc">A research publication focused on crypto methodology and on-chain data, providing analytical frameworks and metric verification to help readers systematically evaluate crypto protocols.</p>
+        </div>
+      </div>
+      <div class="site-foot-col site-foot-col--topics">
+        <h3>Featured Topics</h3>
+        <ul>
+          <li><a href="/en/articles.html?topic=basics">Research Fundamentals</a></li>
+          <li><a href="/en/articles.html?topic=protocol">Protocol &amp; Infrastructure Risk</a></li>
+          <li><a href="/en/articles.html?topic=market">Market Structure &amp; Liquidity</a></li>
+          <li><a href="/en/articles.html?topic=governance">Governance &amp; Asset Verification</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col">
+        <h3>Site</h3>
+        <ul>
+          <li><a href="/en/articles.html">All Articles</a></li>
+          <li><a href="/en/about.html">About</a></li>
+          <li><a href="/en/methodology.html">Methodology</a></li>
+          <li><a href="/en/feed.xml">RSS Feed</a></li>
+          <li><a href="https://github.com/alive-worker/docs-coin" target="_blank" rel="noopener">GitHub Repository</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col site-foot-col--friends">
+        <h3>Friendly Links</h3>
+        <ul>
+          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">AI System</a></li>
+          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">AI Sub</a></li>
+          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">Chain Swap</a></li>
+          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">Virtual Card</a></li>
+          <li><a href="https://chdh.me/" target="_blank" rel="noopener">Global Nav</a></li>
+          <li><a href="https://crypto-blog-phi.vercel.app/" target="_blank" rel="noopener">Crypto Blog</a></li>
+          <li><a href="https://swap.forlines.org/" target="_blank" rel="noopener">Crypto Guide</a></li>
+          <li><a href="https://www.ie9.cc/" target="_blank" rel="noopener">Crypto News</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 Crypto Research Notes · <a href="/en/about.html">About and Disclaimer</a></p>
+      <p>Content is for educational and research purposes only and does not constitute investment advice. Crypto assets carry substantial volatility risk; make decisions responsibly.</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=fac77d3f" defer></script>
+</body>
+</html>

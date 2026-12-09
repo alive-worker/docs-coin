@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AMM 做市 LVR 与 JIT 流动性核验：高 APY 资金池被动 LP 隐性亏损审计 - 加密货币研究</title>
+  <meta name="description" content="深度拆解 AMM 流动性做市中的再平衡损失(LVR)与无常损失(IL)的本质差异，揭示为何币价回归原位后被动 LP 仍在持续失血，并剖析同区块 JIT 即时流动性狙击抢走 90% 手续费的机制，提供 Markout 标价盈亏矩阵与 Foundry cast 链上取证命令。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="LVR,再平衡损失,Loss-Versus-Rebalancing,JIT流动性,即时流动性,Markout,无常损失,Uniswap V3做市,MEV套利,加密货币研究">
+  <link rel="canonical" href="https://coin.ponr.org/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="加密货币研究">
+  <meta property="og:title" content="AMM 做市 LVR 与 JIT 流动性核验：高 APY 资金池被动 LP 隐性亏损审计">
+  <meta property="og:description" content="价格回归只归零静态无常损失，LVR 逆向选择失血与同区块 JIT 狙击才是吞噬被动 LP 本金的真凶。附 Markout 核算与链上取证命令。">
+  <meta property="og:url" content="https://coin.ponr.org/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-09T15:09:48+08:00">
+  <meta property="article:modified_time" content="2026-12-09T15:09:48+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="市场结构与流动性">
+  <meta property="article:tag" content="做市核验">
+  <meta property="article:tag" content="LVR">
+  <meta property="article:tag" content="JIT流动性">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="AMM做市LVR与JIT流动性核验 主题配图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AMM 做市 LVR 与 JIT 流动性核验：高 APY 资金池被动 LP 隐性亏损审计">
+  <meta name="twitter:description" content="拆解 LVR 波动率平方失血模型、同区块 JIT 抢费狙击与 LP Markout 盈亏核算方法。">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="加密货币研究 RSS" href="/feed.xml">
+  <meta name="theme-color" content="#d97706">
+  <link rel="dns-prefetch" href="https://allswap.io">
+  <link rel="preload" as="image" href="/img/article-amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=769d0c30">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/#org", "name": "加密货币研究", "alternateName": "Crypto Research Notes", "url": "https://coin.ponr.org/", "email": "mailto:llf.worker@gmail.com", "description": "聚焦加密货币研究方法与链上数据的中文信息站点，内容仅供学习研究、不构成投资建议。", "knowsAbout": ["加密货币研究","链上数据分析","LVR","再平衡损失","JIT流动性","Markout","AMM做市","MEV套利"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/en/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/#website", "url": "https://coin.ponr.org/", "name": "加密货币研究", "inLanguage": "zh-CN", "publisher": { "@id": "https://coin.ponr.org/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html#webpage", "url": "https://coin.ponr.org/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html", "name": "AMM 做市 LVR 与 JIT 流动性核验：高 APY 资金池被动 LP 隐性亏损审计 - 加密货币研究", "isPartOf": { "@id": "https://coin.ponr.org/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html#breadcrumb" }, "inLanguage": "zh-CN" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://coin.ponr.org/" },
+        { "@type": "ListItem", "position": 2, "name": "市场结构与流动性", "item": "https://coin.ponr.org/research/market/" },
+        { "@type": "ListItem", "position": 3, "name": "AMM 做市 LVR 与 JIT 流动性核验：高 APY 资金池被动 LP 隐性亏损审计", "item": "https://coin.ponr.org/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html#article", "headline": "AMM 做市 LVR 与 JIT 流动性核验：高 APY 资金池被动 LP 隐性亏损审计", "description": "深度拆解 AMM 流动性做市中的再平衡损失(LVR)与无常损失(IL)的本质差异，揭示为何币价回归原位后被动 LP 仍在持续失血，并剖析同区块 JIT 即时流动性狙击抢走 90% 手续费的机制，提供 Markout 标价盈亏矩阵与 Foundry cast 链上取证命令。不构成投资建议。", "image": { "@id": "https://coin.ponr.org/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html#primaryimage" }, "articleSection": "市场结构与流动性", "isAccessibleForFree": true, "keywords": ["LVR","再平衡损失","JIT流动性","Markout","无常损失","Uniswap V3做市"], "wordCount": 2650, "author": { "@id": "https://coin.ponr.org/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/#org" }, "datePublished": "2026-12-09T15:09:48+08:00", "dateModified": "2026-12-09T15:09:48+08:00", "inLanguage": "zh-CN", "mainEntityOfPage": { "@id": "https://coin.ponr.org/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "为什么币价最终回到入场价（无常损失为 0），被动 LP 依然可能处于深度亏损？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "无常损失（IL）是路径无关的静态持仓差值，但再平衡损失（LVR）是路径依赖且不可逆的持续套利失血。只要币价在周期内发生剧烈往返波动，套利者在每个区块顶部都会用 CEX 最新价收割 AMM 的过期报价，LP 被迫持续低卖高买。若累计手续费低于累计 LVR，即便币价回到原点，LP 相对动态对冲策略仍处于净亏损。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "什么是 JIT（Just-In-Time）即时流动性攻击？它会如何稀释被动 LP 的收益？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "JIT 指 MEV Searcher 在内存池发现大额 Swap 订单后，通过私有区块打包在同一区块内紧贴该交易前后插入 Mint（在当前 1 个 tick 内注入十倍于池子深度的巨额流动性）与 Burn（成交后立刻撤出）。JIT 机器人零隔夜持仓风险却抢走了该笔大单 85%–98% 的手续费，把毒流与波动风险留给全天候驻留的被动 LP。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如何量化评估一个 DEX 流动性池的真实做市盈利能力？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不能只看前端 24h 手续费 APY，必须计算交易的 Markout（标价盈亏）：将每笔 Swap 成交价与 5 分钟或 1 小时后的 CEX 现货中间价对比，加上该笔交易分得的手续费。若长期累计 Markout 为负，说明该池子以套利毒流为主，被动做市期望收益为负。"
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="加密货币研究首页">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">加密货币研究</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles.html">全部文章</a>
+        <a href="/methodology.html">方法论</a>
+        <a href="/about.html">关于</a>
+        <a class="lang-switch" href="/en/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html" hreflang="en" lang="en">EN</a>
+        <button type="button" class="theme-toggle" aria-label="切换深色模式" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/research/market/">市场结构与流动性</a> / <span class="side-tag archive-tag archive-tag--amber">做市核验</span></p>
+          <h1>AMM 做市 LVR 与 JIT 流动性核验：高 APY 资金池被动 LP 隐性亏损审计</h1>
+          <p class="article-summary">在 Uniswap V3 等集中流动性 DEX 中，“24 小时手续费 APY 高达 50%”常吸引大量被动 LP 将窄区间资金投入高波动主币池。绝大多数参与者仅用“无常损失（Impermanent Loss）”评估风险，误以为只要币价最终回到入场价，无常损失归零，自己便稳赚全部手续费。然而，微观市场结构实证揭示了两大隐形收割机制：一是与波动率平方成正比、路径依赖且不可逆的<strong>再平衡损失（LVR）</strong>，二是 MEV 机器人在同一区块内精准插队抢走 90% 大单手续费的<strong>JIT 即时流动性狙击</strong>。本文拆解 LVR 数学失血公式、Markout 标价盈亏诊断矩阵，并提供 Foundry cast 同区块 JIT 事件链上取证命令。</p>
+          <p class="article-meta"><span><a href="/about.html#author">ipfsWeb</a></span> · 加密货币研究编辑部 · 发布于 <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-09T15:09:48+08:00">2026-12-09 15:09:48</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.svg" alt="AMM做市LVR与JIT流动性核验 主题配图" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">核验清单：高 APY 资金池做市真实盈亏审计要点</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>区分 LVR 与静态无常损失</strong>：不要用“币价回到原位无常损失为 0”自我安慰；必须按资产实现波动率 <code>σ</code> 与集中区间杠杆倍数估算年化 LVR 失血率，并与池子实得费率对比。</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>排查同区块 JIT 抢费占比</strong>：检索池子近 7 天大额 Swap 所在区块的 <code>Mint</code> / <code>Burn</code> 事件；若超过 15% 的大单手续费被同区块 JIT 机器人切走，面板展示的名义 APY 将严重虚高。</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>计算 5 分钟与 1 小时 Markout</strong>：对池子成交流水计算 <code>Markout = Fee + (CEX_Price(t+Δt) - Fill_Price) × Qty</code>；长期负 Markout 意味着该池子充斥毒流（Toxic Flow）。</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>费率档位与波动率匹配核验</strong>：在 0.05% 低费率池中为高波动币种做窄区间 LP，极易出现单日套利失血远超手续费收入的倒挂局面。</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. LVR vs. 无常损失（IL）：为什么价格回到原点，LP 依然在永久失血？</h2>
+              <p>传统 DeFi 教程习惯将 LP 持仓价值与“简单持有现货（HODL）”对比，得到所谓的<strong>无常损失（Impermanent Loss, IL）</strong>。IL 有一个极具迷惑性的特性：它是<strong>路径无关（Path-Independent）</strong>的——只要 ETH 从 $3,000 涨到 $3,600 再跌回 $3,000，静态计算出的 IL 就会归零。</p>
+              <p>然而，哥伦比亚大学与 a16z 研究团队提出的<strong>再平衡损失（Loss-Versus-Rebalancing, LVR）</strong>指出了 AMM 做市的真实成本：AMM 被迫在离散的区块间隔（如以太坊 12 秒）内挂出静态曲线报价，而 CEX（如 Binance）的价格在毫秒级连续变动。每当 CEX 价格偏离 AMM 报价超过手续费门槛，区块顶部的 CEX-DEX 套利者就会以“过期低价”买走 AMM 里的上涨资产，或以“过期高价”把下跌资产砸给 AMM。</p>
+              <p>对于经典的恒定乘积池（x·y = k），其瞬时年化 LVR 失血率遵循严密的随机微积分公式：</p>
+              <pre><code>全区间恒定乘积池年化 LVR 速率 ≈ (1 / 8) × σ²
+集中流动性池（区间 [Pa, Pb]）LVR 放大倍数 ≈ 1 / (1 - √(Pa / Pb))</code></pre>
+              <p>代入真实数字即可看清其杀伤力：假设 ETH 年化波动率 <code>σ = 70% (0.70)</code>，全区间池子的基础年化 LVR 约为 <code>0.125 × 0.49 = 6.125%</code>。但如果 LP 为了追求高 APY，在 Uniswap V3 中将流动性集中在 <code>±10%</code> 的窄区间（放大倍数约 10.5 倍），只要价格留在区间内，LP 承受的瞬时年化 LVR 失血率就会飙升至 <strong>64% 以上</strong>！哪怕一年后 ETH 价格原封不动回到起点，只要该窄区间池子实际分到手的年化手续费低于 64%，这名被动 LP 相对等风险动态对冲策略（Delta-Neutral Rebalancing）已经产生了不可逆的净亏损。</p>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. JIT（Just-In-Time）即时流动性狙击：被动 LP 为何只挨打不吃肉？</h2>
+              <p>如果说 LVR 是套利者从价格波动中抽走的“逆向选择税”，那么 <strong>JIT（即时流动性）</strong>则是 MEV 机器人直接从被动 LP 嘴里夺走的“无毒散户手续费”。</p>
+              <p>在以太坊主网的 0.05% 或 0.30% 高流动性资金池中，当一笔价值 $500 万的良性大额 Swap 进入内存池（或经由路由广播）时，JIT Searcher 会通过 Flashbots / Builder 构造一个原子化的同区块三明治包（Block N）：</p>
+              <ol>
+                <li><strong>Tx 1（Mint）</strong>：在用户交易之前，在当前成交所在的单个 Tick 区间内瞬间注入 $5,000 万级别的超巨额集中流动性；</li>
+                <li><strong>Tx 2（User Swap）</strong>：用户的大额订单成交，由于 JIT 流动性占据了该 Tick 总深度的 90% 以上，该笔订单产生的大部分手续费按流动性权重被 JIT 机器人直接划走；</li>
+                <li><strong>Tx 3（Burn + Collect）</strong>：在同一区块的下一笔交易中，JIT 机器人立刻撤出全部本金与手续费，并在 CEX 瞬间完成 Delta 对冲，<strong>承担 0 秒隔夜波动风险</strong>。</li>
+              </ol>
+              <p>这对普通被动 LP 构成了极其不对称的收割：<strong>良性大额交易的肥肉手续费被 JIT 瞬间切走 85%–98%，而缺乏大单护航的日常小幅套利毒流（LVR）却 100% 由全天候滞留在池子里的被动 LP 承担。</strong></p>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. Markout 标价盈亏诊断矩阵：识别“毒流池”与“真收益池”</h2>
+              <p>专业做市商从不看 DEX 前端展示的“昨日手续费 / 当前 TVL”名义 APY，而是统计资金池逐笔交易的 <strong>Markout（标价盈亏）</strong>。其核心逻辑是检验池子在与交易者成交后，在 <code>Δt</code>（通常取 5 分钟或 1 小时）后按 CEX 公允价估值是赚了还是亏了：</p>
+              <pre><code>单笔 Swap 的 LP Markout = 手续费收入 + (成交方向符号) × 成交数量 × (CEX_Mid(t + Δt) - AMM_Fill_Price)</code></pre>
+              <table>
+                <thead>
+                  <tr>
+                    <th>池子特征组合</th>
+                    <th>5m / 1h Markout 表现</th>
+                    <th>被动 LP 真实做市结论</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>低费率（0.01%–0.05%）+ 高波动主币 + 高 MEV</td>
+                    <td class="neg">长期深度为负</td>
+                    <td>毒流套利主导，手续费无法覆盖 LVR，被动 LP 持续失血</td>
+                  </tr>
+                  <tr>
+                    <td>中高费率（0.30%–1.00%）+ 散户刚需长尾币</td>
+                    <td class="pos">稳定为正</td>
+                    <td>非知情散户订单（Uninformed Flow）占比高，手续费足以覆盖波动损失</td>
+                  </tr>
+                  <tr>
+                    <td>同类锚定资产池（如 wstETH/ETH、USDC/USDT）</td>
+                    <td class="pos">微幅稳定为正</td>
+                    <td>极低波动率（σ 极小）使 LVR 趋近于零，核心风险转为脱锚尾部事件</td>
+                  </tr>
+                  <tr>
+                    <td>高名义 APY + 高频同区块 Mint/Burn 集群</td>
+                    <td class="flat">名义高、实得极低</td>
+                    <td>JIT 严重稀释被动 LP 份额，前端 APY 存在严重误导</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. 链上取证实战：用 Foundry cast 识别同区块 JIT 狙击事件</h2>
+              <p>在向某个高 APY 池子注入资金前，研究员可以直接拉取该 Uniswap V3 池子最近 1,000 个区块的 <code>Mint</code> 与 <code>Burn</code> 事件，检查是否存在<strong>同一区块号（blockNumber）且同一发起者（owner）连续触发 Mint 与 Burn</strong> 的典型 JIT 特征：</p>
+              <pre><code># 设定以太坊主网 RPC 与目标 Uniswap V3 池子地址（示例：USDC/WETH 0.05% 池）
+RPC=https://eth.llamarpc.com
+POOL=0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640
+
+# 获取最近 1,000 个区块范围
+BLOCK_NOW=$(cast block-number --rpc-url $RPC)
+BLOCK_FROM=$((BLOCK_NOW - 1000))
+
+# 1. 拉取区间内所有 Mint 事件日志（含 blockNumber、txIndex、owner、amount）
+cast logs --from-block $BLOCK_FROM --to-block $BLOCK_NOW \
+  --address $POOL \
+  "Mint(address sender, address indexed owner, int24 indexed tickLower, int24 indexed tickUpper, uint128 amount, uint256 amount0, uint256 amount1)" \
+  --rpc-url $RPC
+
+# 2. 拉取同一区间内所有 Burn 事件日志，并与 Mint 的 blockNumber + owner + tick 交叉比对
+cast logs --from-block $BLOCK_FROM --to-block $BLOCK_NOW \
+  --address $POOL \
+  "Burn(address indexed owner, int24 indexed tickLower, int24 indexed tickUpper, uint128 amount, uint256 amount0, uint256 amount1)" \
+  --rpc-url $RPC</code></pre>
+              <p>核验判据非常直观：只要在同一个 <code>blockNumber</code> 中，同一个 <code>owner</code> 对完全相同的 <code>(tickLower, tickUpper, amount)</code> 执行了先 <code>Mint</code> 后 <code>Burn</code>，且中间夹着一笔大额 <code>Swap</code>，即是一次确凿的 JIT 即时流动性狙击。若目标池子近千区块中大额交易频繁伴随此类同区块 JIT 特征，被动 LP 应果断降低预期收益率或转向具备 LVR 捕获机制（如动态费率 Hook 或批量拍卖）的新一代流动性协议。</p>
+            </section>
+
+            <aside class="article-aside">
+              <p>推广信息：在完成 DEX 资金池 LVR 失血测算与 JIT 抢费审计后，无论是被动 LP 调整做市仓位，还是链上交易员寻找滑点更优、免受三明治夹击的成交路径，都需要高效的跨链与聚合路由工具。若在市场微观结构研究之余需要便捷的多链现货比价与兑换服务，可体验 <a href="https://allswap.io/zh-hans" target="_blank" rel="sponsored nofollow noopener">Allswap 跨链兑换</a>。该工具仅供参考，与上述 AMM 做市数学模型无关，亦不构成任何投资建议。请审慎评估波动率与无常损失风险。</p>
+            </aside>
+          </div>
+
+          <div class="article-sidebar">
+            <nav class="toc" aria-label="本文目录">
+              <h2>本文目录</h2>
+              <ol>
+                <li><a href="#sec-1">1. LVR vs. 无常损失（IL）：为何价格回归仍在永久失血</a></li>
+                <li><a href="#sec-2">2. JIT 即时流动性狙击：被动 LP 为何只挨打不吃肉</a></li>
+                <li><a href="#sec-3">3. Markout 标价盈亏诊断矩阵：识别毒流池与真收益池</a></li>
+                <li><a href="#sec-4">4. 链上取证实战：Foundry cast 识别同区块 JIT 事件</a></li>
+              </ol>
+            </nav>
+            <aside class="references" aria-label="一手资料">
+              <h2>一手资料</h2>
+              <ul>
+                <li>LVR 开创性学术论文（Milionis, Moallemi, Roughgarden, Zhang）：<a href="https://arxiv.org/abs/2208.06046" target="_blank" rel="noopener nofollow">Automated Market Making and Loss-Versus-Rebalancing (arXiv:2208.06046)</a></li>
+                <li>Uniswap 实验室关于 JIT 流动性的实证研究：<a href="https://arxiv.org/abs/2209.07855" target="_blank" rel="noopener nofollow">Just-In-Time Liquidity on the Uniswap Protocol (arXiv:2209.07855)</a></li>
+                <li>Uniswap V3 核心池合约事件规范：<a href="https://github.com/Uniswap/v3-core/blob/main/contracts/interfaces/pool/IUniswapV3PoolEvents.sol" target="_blank" rel="noopener nofollow">Uniswap v3-core: IUniswapV3PoolEvents.sol (Mint / Burn / Swap)</a></li>
+                <li>Foundry Cast 事件日志查询文档：<a href="https://book.getfoundry.sh/reference/cast/cast-logs" target="_blank" rel="noopener nofollow">Foundry Book: cast logs CLI Reference</a></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+        <aside class="related" aria-label="相关研究">
+          <h2>相关研究</h2>
+          <ul>
+          <li><a href="/research/market/uniswap-v3-fee-tier-vs-lp-fee-verification-guide.html">手续费核验：池子上的费率，不等于流动性提供者留下的那一截</a></li>
+          <li><a href="/research/market/uniswap-v3-swap-step-target-price-fee-verification-guide.html">步进核验：打到目标价按吃进量进一，没打到按剩余量扣除</a></li>
+          <li><a href="/research/basics/defi-protocol-fees-revenue-token-incentives-earnings-verification-guide.html">DeFi 协议费用与真实收入核验：毛费用、协议留存与代币补贴净收益拆解</a></li>
+          <li><a href="/research/market/mev-private-order-flow.html">MEV 与私有订单流机制研究：三明治攻击与路由保护</a></li>
+          </ul>
+        </aside>
+        <div class="back-row"><a href="/articles.html">查看全部文章</a></div>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-foot site-foot--rich">
+    <div class="site-foot-grid">
+      <div class="site-foot-brand">
+        <img src="/favicon.svg" width="32" height="32" alt="" aria-hidden="true">
+        <div>
+          <span class="site-foot-brand-name">加密货币研究</span>
+          <p class="site-foot-desc">聚焦加密货币研究方法与链上数据的中文站点，记录研究框架、链上指标解读与资金流观察，希望帮助读者更系统、更理性地看懂一个加密项目。</p>
+        </div>
+      </div>
+      <div class="site-foot-col site-foot-col--topics">
+        <h3>热门主题</h3>
+        <ul>
+          <li><a href="/articles.html?topic=basics">研究方法基础</a></li>
+          <li><a href="/articles.html?topic=protocol">协议与基础设施风险</a></li>
+          <li><a href="/articles.html?topic=market">市场结构与流动性</a></li>
+          <li><a href="/articles.html?topic=governance">治理、资产与专项核验</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col">
+        <h3>站点</h3>
+        <ul>
+          <li><a href="/articles.html">全部文章</a></li>
+          <li><a href="/about.html">关于本站</a></li>
+          <li><a href="/methodology.html">方法论</a></li>
+          <li><a href="/feed.xml">RSS 订阅</a></li>
+          <li><a href="https://github.com/alive-worker/docs-coin" target="_blank" rel="noopener">GitHub 开源仓库</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col site-foot-col--friends">
+        <h3>友情链接</h3>
+        <ul>
+          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">AI做系统</a></li>
+          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">AI代付</a></li>
+          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">链兑换</a></li>
+          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">虚拟卡</a></li>
+          <li><a href="https://chdh.me/" target="_blank" rel="noopener">出海导航</a></li>
+          <li><a href="https://crypto-blog-phi.vercel.app/" target="_blank" rel="noopener">虚拟币</a></li>
+          <li><a href="https://swap.forlines.org/" target="_blank" rel="noopener">虚拟币指南</a></li>
+          <li><a href="https://www.ie9.cc/" target="_blank" rel="noopener">虚拟币资讯</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 加密货币研究 · <a href="/about.html">关于本站与免责声明</a></p>
+      <p>本站内容仅供学习与研究参考，不构成任何投资建议；加密资产价格波动剧烈且存在风险，请自行判断并对自己的决策负责。</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=fac77d3f" defer></script>
+</body>
+</html>
