@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DAO Treasury RFV Takeover Audit: Below-NAV Traps, Quorum Cost, and Cross-Block Borrowing - Crypto Research</title>
+  <meta name="description" content="Analyze Risk-Free Value (RFV) governance takeover attacks when a DAO's liquid treasury exceeds its token market cap. Learn why 4% quorum power plus 1-block cross-block borrowing defeats flash-loan snapshots, calculate the Governance Security Ratio (GSR), and audit via Foundry cast.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="DAO governance attack,RFV arbitrage,treasury takeover,quorum cost,cross-block borrowing,Governance Security Ratio,Guardian veto,Timelock,smart contract governance,crypto research">
+  <link rel="canonical" href="https://coin.ponr.org/en/research/governance/dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/governance/dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/governance/dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/governance/dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Crypto Research Notes">
+  <meta property="og:title" content="DAO Treasury RFV Takeover Audit: Below-NAV Traps, Quorum Cost, and Cross-Block Borrowing">
+  <meta property="og:description" content="A treasury larger than token market cap is not a safe bargain: 4% quorum acquisition plus 1-block lending can legally drain the DAO. Includes GSR matrix and RPC checks.">
+  <meta property="og:url" content="https://coin.ponr.org/en/research/governance/dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-10T10:43:36+08:00">
+  <meta property="article:modified_time" content="2026-12-10T10:43:36+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="Governance, Assets &amp; Special Checks">
+  <meta property="article:tag" content="RFV Attack">
+  <meta property="article:tag" content="DAO Governance">
+  <meta property="article:tag" content="Treasury Security">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="DAO Treasury RFV Governance Takeover and Quorum Cost Verification Diagram">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DAO Treasury RFV Takeover Audit: Below-NAV Traps, Quorum Cost, and Cross-Block Borrowing">
+  <meta name="twitter:description" content="Dissect below-NAV DAO RFV takeovers, 1-block lending bypasses, and Governance Security Ratio checks with Foundry cast.">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide-en.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Crypto Research RSS" href="/en/feed.xml">
+  <meta name="theme-color" content="#6366f1">
+  <link rel="dns-prefetch" href="https://coingoswap.com">
+  <link rel="preload" as="image" href="/img/article-dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide-en.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=769d0c30">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/en/#org", "name": "Crypto Research Notes", "alternateName": "加密货币研究", "url": "https://coin.ponr.org/en/", "email": "mailto:llf.worker@gmail.com", "description": "An English-language information site focused on crypto research methods and on-chain data, for learning and research purposes only — not investment advice.", "knowsAbout": ["crypto research","on-chain data analysis","DAO governance attack","RFV arbitrage","quorum cost","cross-block borrowing","Timelock"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/en/#website", "url": "https://coin.ponr.org/en/", "name": "Crypto Research Notes", "inLanguage": "en", "publisher": { "@id": "https://coin.ponr.org/en/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/en/research/governance/dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide-en.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/en/research/governance/dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide.html#webpage", "url": "https://coin.ponr.org/en/research/governance/dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide.html", "name": "DAO Treasury RFV Takeover Audit: Below-NAV Traps, Quorum Cost, and Cross-Block Borrowing - Crypto Research", "isPartOf": { "@id": "https://coin.ponr.org/en/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/en/research/governance/dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/en/research/governance/dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide.html#breadcrumb" }, "inLanguage": "en" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/en/research/governance/dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://coin.ponr.org/en/" },
+        { "@type": "ListItem", "position": 2, "name": "Governance, Assets & Special Checks", "item": "https://coin.ponr.org/en/research/governance/" },
+        { "@type": "ListItem", "position": 3, "name": "DAO Treasury RFV Takeover Audit: Below-NAV Traps, Quorum Cost, and Cross-Block Borrowing", "item": "https://coin.ponr.org/en/research/governance/dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/en/research/governance/dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide.html#article", "headline": "DAO Treasury RFV Takeover Audit: Below-NAV Traps, Quorum Cost, and Cross-Block Borrowing", "description": "Analyze Risk-Free Value (RFV) governance takeover attacks when a DAO's liquid treasury exceeds its token market cap. Learn why 4% quorum power plus 1-block cross-block borrowing defeats flash-loan snapshots, calculate the Governance Security Ratio (GSR), and audit via Foundry cast. Not investment advice.", "image": { "@id": "https://coin.ponr.org/en/research/governance/dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide.html#primaryimage" }, "articleSection": "Governance, Assets & Special Checks", "isAccessibleForFree": true, "keywords": ["DAO governance attack","RFV arbitrage","treasury takeover","quorum cost","cross-block borrowing","Governance Security Ratio"], "wordCount": 2120, "author": { "@id": "https://coin.ponr.org/en/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/en/#org" }, "datePublished": "2026-12-10T10:43:36+08:00", "dateModified": "2026-12-10T10:43:36+08:00", "inLanguage": "en", "mainEntityOfPage": { "@id": "https://coin.ponr.org/en/research/governance/dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/en/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/en/research/governance/dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why is a DAO treasury larger than its token market cap a critical governance vulnerability?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When liquid non-native treasury assets (USDC, ETH) exceed the cost of acquiring quorum voting power, attackers or RFV raiders can legally pass a proposal transferring treasury assets to themselves. Without a Guardian veto, trading below NAV creates a positive-expectation takeover bounty."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "If a Governor contract uses getPriorVotes snapshots to block flash loans, how do borrowing attacks still work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "getPriorVotes(account, block.number - 1) stops single-block atomic flash loans, not multi-block collateralized borrowing. An attacker borrows governance tokens from Aave or Compound one block before the snapshot, delegates to themselves, and repays one block later (~12 seconds) for minimal interest while retaining full voting power for the entire vote."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can analysts quantify whether a DAO is vulnerable to a low-cost treasury takeover?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Compute the Governance Security Ratio: GSR = (Quorum_Required_Tokens × Spot_Price) / Liquid_Non_Native_Treasury_USD. Any DAO with GSR < 1.0 lacking an independent Guardian veto or Ragequit mechanism sits in the critical RFV attack zone."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/en/" aria-label="Crypto Research Home">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">Crypto Research</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="/en/">Home</a>
+        <a href="/en/articles.html">All Articles</a>
+        <a href="/en/methodology.html">Methodology</a>
+        <a href="/en/about.html">About</a>
+        <a class="lang-switch" href="/research/governance/dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <button type="button" class="theme-toggle" aria-label="Toggle theme" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/en/research/governance/">Governance, Assets &amp; Special Checks</a> / <span class="side-tag archive-tag archive-tag--indigo">RFV Attack</span></p>
+          <h1>DAO Treasury RFV Takeover Audit: Below-NAV Traps, Quorum Cost, and Cross-Block Borrowing</h1>
+          <p class="article-summary">In traditional equities, buying a company whose net cash exceeds its market capitalization is celebrated as deep value. In permissionless on-chain DAOs, the game theory inverts completely: once liquid non-native treasury assets (USDC, ETH) surpass the cost of acquiring quorum voting power, the protocol becomes a <strong>Risk-Free Value (RFV) takeover target</strong>. Worse yet, while snapshot checkpoints stop atomic flash-loan votes, they cannot stop 1-block collateralized borrowing from lending pools. This guide introduces the Governance Security Ratio (GSR), dissects cross-block borrowing attacks, and provides executable Foundry cast RPC verification commands.</p>
+          <p class="article-meta"><span><a href="/en/about.html#author">ipfsWeb</a></span> · Crypto Research Editorial · Published <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-10T10:43:36+08:00">2026-12-10 10:43:36</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide-en.svg" alt="DAO Treasury RFV Governance Takeover and Quorum Cost Verification Diagram" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">Verification Checklist: Auditing DAO RFV Takeover Exposure</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>Compute Governance Security Ratio (GSR)</strong>: Measure <code>GSR = (Quorum Tokens × Price) / Liquid Non-Native Treasury</code>. Any <code>GSR &lt; 1.0</code> creates a direct economic incentive for hostile takeover rather than a margin of safety.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Audit Borrowable Governance Liquidity</strong>: Check available liquidity of the governance token on Aave, Compound, and Morpho. If a lending pool holds &gt;50% of <code>quorumVotes</code>, snapshot defenses can be bypassed in 12 seconds.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Inspect Timelock &amp; Guardian Veto</strong>: Verify whether the Timelock grants <code>CANCELLER_ROLE</code> to an independent Security Council and enforces a minimum delay ≥ 48 hours against obfuscated calldata.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Compare Quorum vs. Historical Turnout</strong>: Low voter apathy combined with 4% quorums shrinks hostile control costs to a tiny fraction of total market cap.</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. The Below-NAV Inversion: Why Attackers Never Need 51% of Supply</h2>
+              <p>Value investors transitioning from equities often view a DAO holding <strong>$80M</strong> in USDC and ETH at a <strong>$50M</strong> token market cap as "buying cash at a 37% discount." That analogy fails because corporate law enforces fiduciary duties against self-dealing, whereas code-enforced on-chain Governors execute any proposal that clears <strong>Quorum</strong> with a simple majority once the Timelock expires.</p>
+              <p>Crucially, hostile raiders <strong>do not need 51% of total token supply</strong>. To avoid governance gridlock from voter apathy, Compound GovernorBravo and OpenZeppelin Governor deployments routinely set <code>quorumVotes</code> at just <strong>4%–10%</strong> of total supply, while average turnout hovers below 12%.</p>
+              <pre><code>Hostile Takeover Breakeven Condition:
+Attack_Cost = Cost(max(Quorum_Tokens, Active_Voter_Resistance)) + Slippage + Borrow_Interest
+Whenever Attack_Cost &lt; Liquid_Treasury_Value (USDC + ETH + WBTC), takeover is +EV!</code></pre>
+              <p>In a $50M-cap DAO with a 4% quorum (just <strong>$2.0M</strong> of voting power), even factoring in 2x slippage and counter-vote buffers, mobilizing under $6M suffices to pass a malicious treasury transfer draining $80M—yielding over $70M in net profit.</p>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. Governance Security Ratio (GSR) Diagnostic Matrix</h2>
+              <p>To quantify takeover risk objectively, exclude the DAO's own native governance token from treasury NAV—counting only liquid non-native hard assets (stablecoins, ETH, WBTC, liquid LSTs)—and calculate the <strong>Governance Security Ratio (GSR)</strong>:</p>
+              <pre><code>GSR = (Quorum_Required_Tokens × Spot_Price) / Liquid_Non_Native_Treasury_USD</code></pre>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Governance Security Ratio (GSR)</th>
+                    <th>Security Posture</th>
+                    <th>Audit Verdict</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>GSR &gt; 2.0</code> &amp; low borrowable supply</td>
+                    <td class="pos">Economically secure</td>
+                    <td>Acquiring quorum costs far more than liquid treasury value</td>
+                  </tr>
+                  <tr>
+                    <td><code>1.0 ≤ GSR ≤ 2.0</code></td>
+                    <td class="flat">Watchlist zone</td>
+                    <td>A 40% token drawdown flips the DAO into attackable territory</td>
+                  </tr>
+                  <tr>
+                    <td><code>GSR &lt; 1.0</code> with active Guardian Veto</td>
+                    <td class="flat">Multisig backstop</td>
+                    <td>Economic defense is broken; safety relies entirely on manual veto</td>
+                  </tr>
+                  <tr>
+                    <td><code>GSR &lt; 1.0</code> without Guardian / Ragequit</td>
+                    <td class="neg">Critical RFV target</td>
+                    <td>Exposed to imminent hostile liquidation or cross-block drain</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. Cross-Block Borrowing: Why Snapshots Stop Flash Loans but Fail 12-Second Loans</h2>
+              <p>Many audits verify that a Governor calls ERC20Votes <code>getPriorVotes(voter, proposal.startBlock)</code> and declare flash-loan governance attacks impossible. That check only prevents single-block atomic flash loans—it offers zero protection against <strong>cross-block collateralized borrowing</strong> spanning just two blocks (~24 seconds on Ethereum):</p>
+              <ol>
+                <li><strong>Block N - 1 (Borrow &amp; Self-Delegate)</strong>: The attacker posts USDC/ETH collateral on Aave, Compound, or Morpho, borrows quorum-sized governance tokens, and calls <code>token.delegate(attacker)</code> to write a voting checkpoint;</li>
+                <li><strong>Block N (Snapshot Captured)</strong>: The proposal enters <code>startBlock</code>, permanently locking the attacker's borrowed voting power for the entire voting window;</li>
+                <li><strong>Block N + 1 (Repay 12 Seconds Later)</strong>: The attacker repays the loan immediately and withdraws collateral with <strong>zero directional price risk</strong>, paying only negligible interest and gas;</li>
+                <li><strong>Voting Execution (Zero-Balance Control)</strong>: Despite holding zero governance tokens afterward, the attacker legally casts millions of votes from the Block N snapshot to pass the malicious payload.</li>
+              </ol>
+              <p>Vote-rental markets (such as Paladin or Hidden Hand) compress attack capital even further, enabling raiders to rent decisive voting blocs for 1%–3% per proposal.</p>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. On-Chain Audit Commands: Query Quorum, Treasury &amp; Lending Pools via Foundry cast</h2>
+              <p>Analysts can audit any treasury-heavy DAO directly against an archive or mainnet RPC in under a minute using Foundry <code>cast</code>:</p>
+              <pre><code># Configure Ethereum mainnet RPC and target DAO contracts
+RPC=https://eth.llamarpc.com
+GOVERNOR=0xYourTargetGovernorContract
+TIMELOCK=0xYourTargetTimelockTreasury
+GOV_TOKEN=0xYourGovTokenAddress
+USDC=0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+
+# 1. Read current quorum and proposalThreshold
+BLOCK_PREV=$(($(cast block-number --rpc-url $RPC) - 1))
+cast call $GOVERNOR "quorum(uint256)(uint256)" $BLOCK_PREV --rpc-url $RPC
+cast call $GOVERNOR "proposalThreshold()(uint256)" --rpc-url $RPC
+
+# 2. Check liquid non-native treasury reserves (ETH + USDC)
+cast balance $TIMELOCK --ether --rpc-url $RPC
+cast call $USDC "balanceOf(address)(uint256)" $TIMELOCK --rpc-url $RPC
+
+# 3. Audit Timelock minimum delay and Security Council CANCELLER_ROLE
+cast call $TIMELOCK "getMinDelay()(uint256)" --rpc-url $RPC
+# OpenZeppelin TimelockController CANCELLER_ROLE = keccak256("CANCELLER_ROLE")
+cast call $TIMELOCK "hasRole(bytes32,address)(bool)" \
+  0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783 \
+  0xSecurityCouncilMultisig --rpc-url $RPC
+
+# 4. Inspect borrowable governance token balance sitting in lending pools (e.g., Aave V3 aToken)
+cast call $GOV_TOKEN "balanceOf(address)(uint256)" 0xAaveV3ATokenPoolAddress --rpc-url $RPC</code></pre>
+              <p>Structural mitigation requires mechanism design rather than community appeals: high-treasury DAOs must enforce an <strong>independent Guardian Veto</strong>, <strong>time-locked voting weight (veToken / Lock-to-Vote)</strong> to neutralize 12-second borrowing, or Moloch-style <strong>Ragequit</strong> rights allowing dissenting holders to exit with their pro-rata treasury share before any hostile proposal executes.</p>
+            </section>
+
+            <aside class="article-aside">
+              <p>Promotional Notice: After computing DAO Governance Security Ratios (GSR) and rotating capital away from vulnerable below-NAV governance tokens, researchers and self-custodied users often rebalance liquidity across multiple chains. For streamlined, transparent cross-chain swaps alongside your on-chain governance audits, explore <a href="https://coingoswap.com" target="_blank" rel="sponsored nofollow noopener">CoingoSwap Cross-Chain Swap</a>. This notice is provided for reference only, is unrelated to DAO RFV takeover models, and does not constitute investment advice. Always evaluate governance and smart contract risks independently.</p>
+            </aside>
+          </div>
+
+          <div class="article-sidebar">
+            <nav class="toc" aria-label="On this page">
+              <h2>On this page</h2>
+              <ol>
+                <li><a href="#sec-1">1. The Below-NAV Inversion: Why Attackers Never Need 51%</a></li>
+                <li><a href="#sec-2">2. Governance Security Ratio (GSR) Diagnostic Matrix</a></li>
+                <li><a href="#sec-3">3. Cross-Block Borrowing: Bypassing Flash-Loan Snapshots</a></li>
+                <li><a href="#sec-4">4. On-Chain Audit Commands via Foundry cast</a></li>
+              </ol>
+            </nav>
+            <aside class="references" aria-label="Primary sources">
+              <h2>Primary sources</h2>
+              <ul>
+                <li>OpenZeppelin Governance &amp; Timelock Docs: <a href="https://docs.openzeppelin.com/contracts/5.x/governance" target="_blank" rel="noopener nofollow">OpenZeppelin Contracts: On-Chain Governance &amp; Timelock</a></li>
+                <li>Compound GovernorBravo Reference Code: <a href="https://github.com/compound-finance/compound-protocol/blob/master/contracts/Governance/GovernorBravoDelegate.sol" target="_blank" rel="noopener nofollow">Compound Protocol: GovernorBravoDelegate.sol</a></li>
+                <li>Vitalik Buterin on Coin-Voting Vulnerabilities: <a href="https://vitalik.eth.limo/general/2021/08/16/voting3.html" target="_blank" rel="noopener nofollow">Moving beyond coin voting governance (Vitalik Buterin)</a></li>
+                <li>Foundry Cast CLI Reference: <a href="https://book.getfoundry.sh/reference/cast/cast-call" target="_blank" rel="noopener nofollow">Foundry Book: cast call Documentation</a></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+        <aside class="related" aria-label="Related research">
+          <h2>Related research</h2>
+          <ul>
+          <li><a href="/en/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html">Safe Multisig Module &amp; Guard Audit: Threshold Bypass &amp; Fallback Spoofing</a></li>
+          <li><a href="/en/research/governance/dao-proposer-threshold-drop-cancel-verification-guide.html">Proposal Threshold Check: Drops Trigger Open Cancel</a></li>
+          <li><a href="/en/research/governance/dao-proposal-quorum-threshold-verification-guide.html">DAO Proposal Quorum &amp; Threshold Verification Guide</a></li>
+          <li><a href="/en/research/governance/dao-emergency-proposal-timelock-bypass-verification-guide.html">DAO Emergency Proposal &amp; Timelock Bypass Verification Guide</a></li>
+          </ul>
+        </aside>
+        <div class="back-row"><a href="/en/articles.html">All articles</a></div>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-foot site-foot--rich">
+    <div class="site-foot-grid">
+      <div class="site-foot-brand">
+        <img src="/favicon.svg" width="32" height="32" alt="" aria-hidden="true">
+        <div>
+          <span class="site-foot-brand-name">Crypto Research Notes</span>
+          <p class="site-foot-desc">A research publication focused on crypto methodology and on-chain data, providing analytical frameworks and metric verification to help readers systematically evaluate crypto protocols.</p>
+        </div>
+      </div>
+      <div class="site-foot-col site-foot-col--topics">
+        <h3>Featured Topics</h3>
+        <ul>
+          <li><a href="/en/articles.html?topic=basics">Research Fundamentals</a></li>
+          <li><a href="/en/articles.html?topic=protocol">Protocol &amp; Infrastructure Risk</a></li>
+          <li><a href="/en/articles.html?topic=market">Market Structure &amp; Liquidity</a></li>
+          <li><a href="/en/articles.html?topic=governance">Governance &amp; Asset Verification</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col">
+        <h3>Site</h3>
+        <ul>
+          <li><a href="/en/articles.html">All Articles</a></li>
+          <li><a href="/en/about.html">About</a></li>
+          <li><a href="/en/methodology.html">Methodology</a></li>
+          <li><a href="/en/feed.xml">RSS Feed</a></li>
+          <li><a href="https://github.com/alive-worker/docs-coin" target="_blank" rel="noopener">GitHub Repository</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col site-foot-col--friends">
+        <h3>Friendly Links</h3>
+        <ul>
+          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">AI System</a></li>
+          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">AI Sub</a></li>
+          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">Chain Swap</a></li>
+          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">Virtual Card</a></li>
+          <li><a href="https://chdh.me/" target="_blank" rel="noopener">Global Nav</a></li>
+          <li><a href="https://crypto-blog-phi.vercel.app/" target="_blank" rel="noopener">Crypto Blog</a></li>
+          <li><a href="https://swap.forlines.org/" target="_blank" rel="noopener">Crypto Guide</a></li>
+          <li><a href="https://www.ie9.cc/" target="_blank" rel="noopener">Crypto News</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 Crypto Research Notes · <a href="/en/about.html">About and Disclaimer</a></p>
+      <p>Content is for educational and research purposes only and does not constitute investment advice. Crypto assets carry substantial volatility risk; make decisions responsibly.</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=504c82d2" defer></script>
+</body>
+</html>

@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'amm-lvr-jit-liquidity-passive-lp-markout-verification-guide',
-  publishedISO: '2026-12-09T15:09:48+08:00',
-  tagColor: 'amber',
-  topic: 'market',
+  slug: 'dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide',
+  publishedISO: '2026-12-10T10:43:36+08:00',
+  tagColor: 'indigo',
+  topic: 'governance',
 
   zh: {
-    h1: "AMM 做市 LVR 与 JIT 流动性核验：高 APY 资金池被动 LP 隐性亏损审计",
-    tagLabel: "做市核验",
-    cardDesc: "深度拆解 AMM 流动性做市中的再平衡损失(LVR)与无常损失(IL)的本质差异，揭示为何币价回归原位后被动 LP 仍在持续失血，并剖析同区块 JIT 即时流动性狙击抢走 90% 手续费的机制，提供 Markout 标价盈亏矩阵与 Foundry cast 链上取证命令。",
+    h1: "DAO 国库 RFV 治理接管核验：跌破净值陷阱、Quorum 成本与跨区块借币审计",
+    tagLabel: "国库接管",
+    cardDesc: "深度拆解 DAO 国库流动资产高于代币市值时的无风险价值(RFV)治理接管博弈：揭示为何仅需 4% 法定人数与 1 区块跨区块借币即可绕过闪电贷快照合法清空国库，建立治理安全比率(GSR)量化矩阵并提供 Foundry cast 链上审计命令。",
   },
   en: {
-    h1: "AMM LVR & JIT Liquidity Audit: Why Passive LPs Lose Money in High-APY Pools",
-    tagLabel: "LVR & JIT",
-    cardDesc: "Dissect Loss-Versus-Rebalancing (LVR) vs. static Impermanent Loss in concentrated liquidity AMMs, explain how same-block JIT liquidity bots siphon up to 90% of whale swap fees, and verify pool toxicity using Markout formulas and Foundry cast logs.",
+    h1: "DAO Treasury RFV Takeover Audit: Below-NAV Traps, Quorum Cost, and Cross-Block Borrowing",
+    tagLabel: "RFV Attack",
+    cardDesc: "Analyze Risk-Free Value (RFV) governance takeover attacks when a DAO's liquid treasury exceeds its token market cap. Learn why 4% quorum power plus 1-block cross-block borrowing defeats flash-loan snapshots, calculate the Governance Security Ratio (GSR), and audit via Foundry cast.",
   },
 
   existingSlugsNewestFirst: [
+    'amm-lvr-jit-liquidity-passive-lp-markout-verification-guide',
     'defi-protocol-fees-revenue-token-incentives-earnings-verification-guide',
     'safe-multisig-module-fallback-guard-bypass-verification-guide',
     'permit2-eip2612-signature-phishing-nonce-revocation-verification-guide',
