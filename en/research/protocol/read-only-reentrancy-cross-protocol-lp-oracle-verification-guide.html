@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Read-Only Reentrancy Audit: Why nonReentrant Fails Against Cross-Protocol LP Oracle Exploits - Crypto Research</title>
+  <meta name="description" content="Dissect cross-protocol Read-Only Reentrancy in DeFi: learn why nonReentrant locks on upstream Curve or Balancer pools still expose inflated get_virtual_price() values during ETH callbacks to drain downstream lending markets, with lock-probe code and Foundry cast audit commands.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="Read-Only Reentrancy,nonReentrant,get_virtual_price,Curve security,Balancer Vault,LP oracle,cross-protocol exploit,smart contract audit,crypto research">
+  <link rel="canonical" href="https://coin.ponr.org/en/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Crypto Research Notes">
+  <meta property="og:title" content="Read-Only Reentrancy Audit: Why nonReentrant Fails Against Cross-Protocol LP Oracle Exploits">
+  <meta property="og:description" content="Upstream nonReentrant locks never protect downstream consumers: view functions expose torn LP states mid-callback to drain lending protocols. Includes lock-probe patterns and RPC checks.">
+  <meta property="og:url" content="https://coin.ponr.org/en/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-11T16:36:16+08:00">
+  <meta property="article:modified_time" content="2026-12-11T16:36:16+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="Protocol &amp; Infrastructure Risk">
+  <meta property="article:tag" content="Read-Only">
+  <meta property="article:tag" content="LP Oracle">
+  <meta property="article:tag" content="Smart Contract Security">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-read-only-reentrancy-cross-protocol-lp-oracle-verification-guide-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="Smart Contract Read-Only Reentrancy and Cross-Protocol LP Oracle Audit Diagram">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Read-Only Reentrancy Audit: Why nonReentrant Fails Against Cross-Protocol LP Oracle Exploits">
+  <meta name="twitter:description" content="Technical breakdown of Read-Only Reentrancy, torn LP states, and lock-probe defenses with Foundry cast commands.">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-read-only-reentrancy-cross-protocol-lp-oracle-verification-guide-en.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Crypto Research RSS" href="/en/feed.xml">
+  <meta name="theme-color" content="#0d9488">
+  <link rel="dns-prefetch" href="https://allswap.io">
+  <link rel="preload" as="image" href="/img/article-read-only-reentrancy-cross-protocol-lp-oracle-verification-guide-en.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=769d0c30">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/en/#org", "name": "Crypto Research Notes", "alternateName": "加密货币研究", "url": "https://coin.ponr.org/en/", "email": "mailto:llf.worker@gmail.com", "description": "An English-language information site focused on crypto research methods and on-chain data, for learning and research purposes only — not investment advice.", "knowsAbout": ["crypto research","on-chain data analysis","Read-Only Reentrancy","nonReentrant","LP oracle","smart contract security"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/en/#website", "url": "https://coin.ponr.org/en/", "name": "Crypto Research Notes", "inLanguage": "en", "publisher": { "@id": "https://coin.ponr.org/en/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/en/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-read-only-reentrancy-cross-protocol-lp-oracle-verification-guide-en.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/en/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html#webpage", "url": "https://coin.ponr.org/en/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html", "name": "Read-Only Reentrancy Audit: Why nonReentrant Fails Against Cross-Protocol LP Oracle Exploits - Crypto Research", "isPartOf": { "@id": "https://coin.ponr.org/en/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/en/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/en/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html#breadcrumb" }, "inLanguage": "en" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/en/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://coin.ponr.org/en/" },
+        { "@type": "ListItem", "position": 2, "name": "Protocol & Infrastructure Risk", "item": "https://coin.ponr.org/en/research/protocol/" },
+        { "@type": "ListItem", "position": 3, "name": "Read-Only Reentrancy Audit: Why nonReentrant Fails Against Cross-Protocol LP Oracle Exploits", "item": "https://coin.ponr.org/en/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/en/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html#article", "headline": "Read-Only Reentrancy Audit: Why nonReentrant Fails Against Cross-Protocol LP Oracle Exploits", "description": "Dissect cross-protocol Read-Only Reentrancy in DeFi: learn why nonReentrant locks on upstream Curve or Balancer pools still expose inflated get_virtual_price() values during ETH callbacks to drain downstream lending markets, with lock-probe code and Foundry cast audit commands. Not investment advice.", "image": { "@id": "https://coin.ponr.org/en/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html#primaryimage" }, "articleSection": "Protocol & Infrastructure Risk", "isAccessibleForFree": true, "keywords": ["Read-Only Reentrancy","nonReentrant","get_virtual_price","LP oracle","smart contract audit"], "wordCount": 2110, "author": { "@id": "https://coin.ponr.org/en/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/en/#org" }, "datePublished": "2026-12-11T16:36:16+08:00", "dateModified": "2026-12-11T16:36:16+08:00", "inLanguage": "en", "mainEntityOfPage": { "@id": "https://coin.ponr.org/en/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/en/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/en/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why can Read-Only Reentrancy still succeed when the upstream pool protects all state writes with nonReentrant?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "nonReentrant only blocks re-entering state-mutating functions on the same contract. It cannot prevent a separate downstream lending protocol from calling unlocked view functions like get_virtual_price() or getRate() while the upstream pool is mid-callback with inconsistent reserves and supply."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which execution hooks beyond native ETH transfers can trigger Read-Only Reentrancy?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Any external transfer or callback occurring before internal accounting finishes—including native ETH call{value}, ERC-777 tokensReceived hooks, ERC-721/ERC-1155 safeTransferFrom callbacks, and custom flash-loan callbacks—can hand execution control to an attacker during a torn state."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can downstream lending or oracle contracts defend against Read-Only Reentrancy?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Probe the upstream contract's reentrancy lock before reading its view price—for example, calling a zero-amount locked function on Curve (remove_liquidity(0, [0,0])) or calling Balancer's VaultReentrancyLib.ensureNotInVaultContext(vault) so execution reverts immediately if the upstream pool is mid-mutation."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/en/" aria-label="Crypto Research Home">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">Crypto Research</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="/en/">Home</a>
+        <a href="/en/articles.html">All Articles</a>
+        <a href="/en/methodology.html">Methodology</a>
+        <a href="/en/about.html">About</a>
+        <a class="lang-switch" href="/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <button type="button" class="theme-toggle" aria-label="Toggle theme" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/en/research/protocol/">Protocol &amp; Infrastructure Risk</a> / <span class="side-tag archive-tag archive-tag--teal">Read-Only</span></p>
+          <h1>Read-Only Reentrancy Audit: Why nonReentrant Fails Against Cross-Protocol LP Oracle Exploits</h1>
+          <p class="article-summary">In smart contract security, developers routinely assume that applying OpenZeppelin's <code>nonReentrant</code> modifier to every state-changing function eliminates reentrancy risk. <strong>Read-Only Reentrancy</strong> shatters that assumption: attackers never re-enter the locked upstream pool itself. Instead, during a native ETH transfer callback (<code>receive()</code>) when the pool's reserves and LP supply are temporarily out of sync, the attacker calls a downstream lending market that reads the pool's unlocked <code>view</code> price (e.g., <code>get_virtual_price()</code>), borrowing against 2x–5x inflated collateral. This guide details torn-state mechanics, lock-probe code patterns, and Foundry cast audit commands.</p>
+          <p class="article-meta"><span><a href="/en/about.html#author">ipfsWeb</a></span> · Crypto Research Editorial · Published <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-11T16:36:16+08:00">2026-12-11 16:36:16</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-read-only-reentrancy-cross-protocol-lp-oracle-verification-guide-en.svg" alt="Smart Contract Read-Only Reentrancy and Cross-Protocol LP Oracle Audit Diagram" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">Verification Checklist: Cross-Protocol Read-Only Reentrancy Audit</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>Map Downstream <code>view</code> Dependencies</strong>: Audit every lending or CDP protocol accepting Curve/Balancer LP or Vault shares as collateral to verify whether it reads live <code>get_virtual_price()</code>, <code>getRate()</code>, or <code>convertToAssets()</code>.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Identify Callback Vectors</strong>: Check whether the upstream pool executes native ETH <code>call{value}</code> transfers, ERC-777 hooks, or ERC-1155 callbacks before completing all internal balance updates.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Verify Upstream Lock Probes</strong>: Confirm that downstream oracles invoke upstream lock checks (such as Balancer's <code>ensureNotInVaultContext</code> or a zero-amount Curve locked call) prior to pricing collateral.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Audit CEI Ordering</strong>: In custom pools, enforce strict Checks-Effects-Interactions so <code>totalSupply</code> and all reserve arrays finalize before any external ETH transfer.</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. Why Locked Upstream Pools Still Trigger Multi-Million-Dollar Downstream Drains</h2>
+              <p>Classic reentrancy re-enters the same contract's <code>withdraw()</code> function. Adding <code>nonReentrant</code> blocks that path, yet <code>view</code> functions remain unlocked because EVM <code>STATICCALL</code> forbids storage writes and upstream authors rarely account for third-party protocols treating their <code>view</code> outputs as collateral oracles.</p>
+              <p>Consider a Curve ETH/stETH pool executing <code>remove_liquidity()</code>:</p>
+              <ol>
+                <li><strong>Flash-Loan Liquidity Entry</strong>: The attacker flash-borrows 80,000 ETH, deposits into Pool A, and mints massive LP shares;</li>
+                <li><strong>Torn-State Liquidity Exit</strong>: Calling <code>remove_liquidity()</code> burns the attacker's LP tokens first (shrinking denominator <code>totalSupply</code>) and sends native ETH via <code>raw_call</code> <strong>before</strong> the second asset (stETH) and invariant <code>D</code> finish settling;</li>
+                <li><strong>Cross-Protocol Pivot in <code>receive()</code></strong>: The ETH transfer triggers the attacker's <code>receive()</code> fallback. Rather than re-entering Pool A, the attacker calls <code>borrow()</code> or <code>liquidate()</code> on downstream Lending Protocol B;</li>
+                <li><strong>Inflated LP Valuation</strong>: Protocol B queries <code>poolA.get_virtual_price() = D / totalSupply</code>. With <code>totalSupply</code> already burned while <code>D</code> remains inflated, LP value spikes <strong>200%–500%</strong>, allowing the attacker to drain Protocol B cleanly before Pool A finishes unwinding.</li>
+              </ol>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. Four-Tier Read-Only Reentrancy Risk Matrix</h2>
+              <p>Any pool or vault that hands over execution control while numerator and denominator accounting are desynchronized acts as a potential read-only reentrancy launchpad:</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Upstream Pool / Callback Profile</th>
+                    <th>Downstream Oracle Pattern</th>
+                    <th>Risk Level</th>
+                    <th>Exploit Impact</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Native ETH payout (<code>call{value}</code>) with burn-before-settle</td>
+                    <td>Direct <code>get_virtual_price()</code> / <code>getRate()</code> without lock check</td>
+                    <td class="neg">Critical</td>
+                    <td>2x–5x inflated collateral; instant borrow drain or false liquidations</td>
+                  </tr>
+                  <tr>
+                    <td>ERC-777 / ERC-1155 callback-enabled token pools</td>
+                    <td>Live <code>balanceOf(pool) / totalSupply</code> NAV calculation</td>
+                    <td class="neg">High</td>
+                    <td>Share price manipulation inside <code>tokensReceived</code> hooks</td>
+                  </tr>
+                  <tr>
+                    <td>Pure standard ERC-20 pools (USDC/USDT, no hooks)</td>
+                    <td>Direct <code>view</code> pricing</td>
+                    <td class="flat">Low (watch upgrades)</td>
+                    <td>No callback vector unless an upgradeable token adds hooks later</td>
+                  </tr>
+                  <tr>
+                    <td>Any pool + mandatory downstream lock probe</td>
+                    <td>Calls <code>ensureNotInVaultContext()</code> before reading price</td>
+                    <td class="pos">Protected</td>
+                    <td>Immediately reverts if upstream is mid-mutation</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. Industrial Defense: Cross-Protocol Lock-Probe Implementation</h2>
+              <p>Because downstream protocols cannot patch immutable legacy pools, their oracles must explicitly probe the upstream contract's reentrancy lock before trusting its <code>view</code> output:</p>
+              <pre><code>// Pattern: Safe Curve LP Oracle with Reentrancy Lock Probe
+interface ICurvePool {
+    function get_virtual_price() external view returns (uint256);
+    // State-mutating function guarded by @nonreentrant('lock') on Curve
+    function remove_liquidity(uint256 _amount, uint256[2] calldata min_amounts) external;
+}
+
+contract SafeCurveLpOracle {
+    ICurvePool public immutable pool;
+
+    constructor(address _pool) {
+        pool = ICurvePool(_pool);
+    }
+
+    // Invoked inside state-changing borrow()/liquidate() flows
+    function getSafeVirtualPrice() external returns (uint256) {
+        // 1. Probe upstream reentrancy lock via a zero-amount locked call.
+        // Reverts immediately if currently inside Pool A's remove_liquidity() callback!
+        uint256[2] memory minAmounts;
+        pool.remove_liquidity(0, minAmounts);
+
+        // 2. Lock check passed; upstream state is consistent
+        return pool.get_virtual_price();
+    }
+}</code></pre>
+              <p>For Balancer V2 integrations, always call <code>VaultReentrancyLib.ensureNotInVaultContext(vault)</code>. In modern EIP-1153 architectures (Uniswap V4 / Curve NG), upstream pools can expose a pure <code>view</code> <code>isLocked()</code> helper via <code>TLOAD</code> (100 gas), enabling zero-overhead read-only lock verification.</p>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. On-Chain Bytecode Audit via Foundry cast</h2>
+              <p>Before depositing into any lending market accepting LP tokens as collateral, inspect the oracle contract's deployed bytecode for upstream lock-probe selectors using Foundry <code>cast</code>:</p>
+              <pre><code># Set Ethereum mainnet RPC and downstream LP oracle address
+RPC=https://eth.llamarpc.com
+ORACLE=0xTargetDownstreamLpOracle
+
+# 1. Check deployed bytecode for Curve lock-probe selectors:
+#    remove_liquidity(uint256,uint256[2]) = 0x5b36389c | claim_admin_fees() = 0x30c54085
+CODE=$(cast code $ORACLE --rpc-url $RPC)
+echo "$CODE" | grep -E "5b36389c|30c54085" &amp;&amp; echo "Found Curve lock probe selector" || echo "WARNING: No Curve lock probe detected!"
+
+# 2. Check for Balancer Vault reentrancy check selector (manageUserBalance = 0x6f2885b9)
+echo "$CODE" | grep "6f2885b9" &amp;&amp; echo "Found Balancer Vault reentrancy check" || echo "WARNING: No Balancer check detected!"
+
+# 3. Verify whether getPrice() is purely static; if staticcall-only against a legacy ETH pool
+#    without EIP-1153 TLOAD lock exposure, read-only reentrancy cannot be blocked via write probes
+cast call $ORACLE "getPrice()(uint256)" --rpc-url $RPC</code></pre>
+              <p>If an oracle relies strictly on <code>staticcall</code> against a legacy native-ETH pool without an EIP-1153 lock check, treat that collateral market as exposed to read-only reentrancy bad debt.</p>
+            </section>
+
+            <aside class="article-aside">
+              <p>Promotional Notice: After auditing cross-protocol read-only reentrancy risks and migrating capital away from vulnerable LP-collateralized markets into deeper liquidity venues, researchers and active users often rebalance across multiple EVM chains. For streamlined, transparent multi-chain swaps alongside your smart contract security research, explore <a href="https://allswap.io" target="_blank" rel="sponsored nofollow noopener">Allswap Cross-Chain Swap</a>. This notice is provided for reference only, is unrelated to smart contract reentrancy verification, and does not constitute investment advice. Always verify contract code and token approvals independently.</p>
+            </aside>
+          </div>
+
+          <div class="article-sidebar">
+            <nav class="toc" aria-label="On this page">
+              <h2>On this page</h2>
+              <ol>
+                <li><a href="#sec-1">1. Why Locked Upstream Pools Trigger Downstream Drains</a></li>
+                <li><a href="#sec-2">2. Four-Tier Read-Only Reentrancy Risk Matrix</a></li>
+                <li><a href="#sec-3">3. Industrial Defense: Cross-Protocol Lock Probes</a></li>
+                <li><a href="#sec-4">4. On-Chain Bytecode Audit via Foundry cast</a></li>
+              </ol>
+            </nav>
+            <aside class="references" aria-label="Primary sources">
+              <h2>Primary sources</h2>
+              <ul>
+                <li>ChainSecurity Original Disclosure: <a href="https://www.chainsecurity.com/blog/curve-lp-oracle-manipulation-post-mortem" target="_blank" rel="noopener nofollow">ChainSecurity: Curve LP Oracle Manipulation &amp; Read-Only Reentrancy</a></li>
+                <li>Balancer Official Vault API Docs: <a href="https://docs.balancer.fi/reference/contracts/apis/vault.html" target="_blank" rel="noopener nofollow">Balancer Docs: VaultReentrancyLib &amp; ensureNotInVaultContext</a></li>
+                <li>Ethereum Transient Storage Standard: <a href="https://eips.ethereum.org/EIPS/eip-1153" target="_blank" rel="noopener nofollow">EIP-1153: Transient Storage Opcodes (TLOAD / TSTORE)</a></li>
+                <li>Foundry Cast Bytecode Reference: <a href="https://book.getfoundry.sh/reference/cast/cast-code" target="_blank" rel="noopener nofollow">Foundry Book: cast code Documentation</a></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+        <aside class="related" aria-label="Related research">
+          <h2>Related research</h2>
+          <ul>
+          <li><a href="/en/research/protocol/eip-1153-transient-storage-reentrancy-leak-verification-guide.html">EIP-1153 Transient Storage Reentrancy Check: TSTORE Context Leak</a></li>
+          <li><a href="/en/research/protocol/erc4626-vault-yield-donation-redemption-verification.html">ERC-4626 Vault Yield Donation &amp; Redemption Verification</a></li>
+          <li><a href="/en/research/protocol/flashloan-attack-defense-defi-security.html">Flash Loan Attack Mechanics &amp; DeFi Defense Architecture</a></li>
+          <li><a href="/en/research/market/lending-bad-debt-liquidation-incentive-auction-cascade-verification-guide.html">Lending Bad Debt &amp; Liquidation Incentive Cascade Audit</a></li>
+          </ul>
+        </aside>
+        <div class="back-row"><a href="/en/articles.html">All articles</a></div>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-foot site-foot--rich">
+    <div class="site-foot-grid">
+      <div class="site-foot-brand">
+        <img src="/favicon.svg" width="32" height="32" alt="" aria-hidden="true">
+        <div>
+          <span class="site-foot-brand-name">Crypto Research Notes</span>
+          <p class="site-foot-desc">A research publication focused on crypto methodology and on-chain data, providing analytical frameworks and metric verification to help readers systematically evaluate crypto protocols.</p>
+        </div>
+      </div>
+      <div class="site-foot-col site-foot-col--topics">
+        <h3>Featured Topics</h3>
+        <ul>
+          <li><a href="/en/articles.html?topic=basics">Research Fundamentals</a></li>
+          <li><a href="/en/articles.html?topic=protocol">Protocol &amp; Infrastructure Risk</a></li>
+          <li><a href="/en/articles.html?topic=market">Market Structure &amp; Liquidity</a></li>
+          <li><a href="/en/articles.html?topic=governance">Governance &amp; Asset Verification</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col">
+        <h3>Site</h3>
+        <ul>
+          <li><a href="/en/articles.html">All Articles</a></li>
+          <li><a href="/en/about.html">About</a></li>
+          <li><a href="/en/methodology.html">Methodology</a></li>
+          <li><a href="/en/feed.xml">RSS Feed</a></li>
+          <li><a href="https://github.com/alive-worker/docs-coin" target="_blank" rel="noopener">GitHub Repository</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col site-foot-col--friends">
+        <h3>Friendly Links</h3>
+        <ul>
+          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">AI System</a></li>
+          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">AI Sub</a></li>
+          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">Chain Swap</a></li>
+          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">Virtual Card</a></li>
+          <li><a href="https://chdh.me/" target="_blank" rel="noopener">Global Nav</a></li>
+          <li><a href="https://crypto-blog-phi.vercel.app/" target="_blank" rel="noopener">Crypto Blog</a></li>
+          <li><a href="https://swap.forlines.org/" target="_blank" rel="noopener">Crypto Guide</a></li>
+          <li><a href="https://www.ie9.cc/" target="_blank" rel="noopener">Crypto News</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 Crypto Research Notes · <a href="/en/about.html">About and Disclaimer</a></p>
+      <p>Content is for educational and research purposes only and does not constitute investment advice. Crypto assets carry substantial volatility risk; make decisions responsibly.</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=448365bd" defer></script>
+</body>
+</html>

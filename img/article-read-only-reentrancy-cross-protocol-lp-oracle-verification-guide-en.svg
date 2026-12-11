@@ -1,0 +1,69 @@
+<svg viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Smart Contract Read-Only Reentrancy and Cross-Protocol LP Oracle Audit Diagram">
+  <defs>
+    <radialGradient id="glowRorEn" cx="68%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.34"/>
+      <stop offset="50%" stop-color="#0d9488" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0f766e" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="gridRorEn" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1.5" fill="#2dd4bf" fill-opacity="0.09"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="600" fill="#070d12"/>
+  <rect width="1200" height="600" fill="url(#gridRorEn)"/>
+
+  <g transform="translate(64,54)">
+    <rect x="0" y="0" width="36" height="36" rx="10" fill="#0d9488"/>
+    <text x="18" y="24" font-family="'Segoe UI',Arial,sans-serif" font-size="16" font-weight="750" fill="#ffffff" text-anchor="middle">RE</text>
+    <text x="46" y="24" font-family="'Segoe UI',Arial,sans-serif" font-size="14" font-weight="650" fill="#94a3b8">Crypto Research · Protocol &amp; Infrastructure Risk</text>
+  </g>
+
+  <circle cx="880" cy="280" r="240" fill="url(#glowRorEn)"/>
+
+  <!-- Diagram: Cross-Protocol Read-Only Reentrancy -->
+  <g transform="translate(600, 96)">
+    <rect x="20" y="10" width="500" height="365" rx="18" fill="#0c151b" stroke="#14b8a6" stroke-opacity="0.32" stroke-width="1.4"/>
+    <text x="44" y="42" font-family="'Segoe UI',sans-serif" font-size="13.5" font-weight="700" fill="#ccfbf1">Cross-Protocol Read-Only Reentrancy Execution Flow</text>
+
+    <rect x="44" y="64" width="210" height="86" rx="12" fill="#102129" stroke="#14b8a6" stroke-width="1.3"/>
+    <text x="60" y="90" font-family="'Segoe UI',sans-serif" font-size="12.5" font-weight="700" fill="#5eead4">1. Upstream Pool A (Locked)</text>
+    <text x="60" y="112" font-family="'Segoe UI',Consolas,monospace" font-size="11" fill="#94a3b8">remove_liquidity() sends ETH</text>
+    <text x="60" y="134" font-family="'Segoe UI',sans-serif" font-size="11" fill="#fbbf24">Torn State: LP burned, bal stale</text>
+
+    <path d="M 254 107 L 284 107" stroke="#f43f5e" stroke-width="2"/>
+    <polygon points="288,107 281,103 281,111" fill="#f43f5e"/>
+
+    <rect x="290" y="64" width="206" height="86" rx="12" fill="#230e17" stroke="#f43f5e" stroke-width="1.5"/>
+    <text x="306" y="90" font-family="'Segoe UI',sans-serif" font-size="12.5" font-weight="700" fill="#fda4af">2. Attacker receive()</text>
+    <text x="306" y="112" font-family="'Segoe UI',Consolas,monospace" font-size="11" fill="#fb7185">Skips Pool A lock entirely!</text>
+    <text x="306" y="134" font-family="'Segoe UI',sans-serif" font-size="11" fill="#fda4af">Calls Downstream Protocol B</text>
+
+    <path d="M 393 150 L 393 184" stroke="#f43f5e" stroke-width="2"/>
+    <polygon points="393,188 389,181 397,181" fill="#f43f5e"/>
+
+    <rect x="44" y="190" width="452" height="114" rx="12" fill="#18121f" stroke="#a855f7" stroke-width="1.4"/>
+    <text x="62" y="218" font-family="'Segoe UI',sans-serif" font-size="12.5" font-weight="700" fill="#e9d5ff">3. Downstream Lending B Reads Pool A View Price</text>
+    <text x="62" y="244" font-family="'Segoe UI',Consolas,monospace" font-size="11.5" fill="#7dd3fc">poolA.get_virtual_price()  ➔  No nonReentrant guard!</text>
+    <text x="62" y="270" font-family="'Segoe UI',sans-serif" font-size="11.5" fill="#fda4af">Reads 2x–5x inflated LP NAV ➔ Drains loans / false liquidates</text>
+    <text x="62" y="292" font-family="'Segoe UI',sans-serif" font-size="11" fill="#94a3b8">Pool A finishes cleanly; Protocol B is left with bad debt</text>
+
+    <rect x="44" y="324" width="452" height="32" rx="8" fill="#102026" stroke="#14b8a6" stroke-opacity="0.5" stroke-width="1"/>
+    <text x="270" y="345" font-family="'Segoe UI',Consolas,monospace" font-size="11.5" font-weight="700" fill="#5eead4" text-anchor="middle">Defense: Probe upstream reentrancy lock before reading view price</text>
+  </g>
+
+  <!-- Left Side Title Block -->
+  <g transform="translate(64, 200)">
+    <rect x="0" y="0" width="90" height="26" rx="6" fill="#0f2428" stroke="#14b8a6" stroke-width="1"/>
+    <text x="45" y="17" font-family="'Segoe UI',Arial,sans-serif" font-size="12" font-weight="750" fill="#2dd4bf" text-anchor="middle">Read-Only</text>
+
+    <text x="0" y="74" font-family="'Segoe UI',Arial,sans-serif" font-size="33" font-weight="800" fill="#f8fafc" letter-spacing="-0.02em">
+      <tspan x="0" dy="0">Read-Only Reentrancy Audit</tspan>
+      <tspan x="0" dy="50" font-size="24" fill="#94a3b8">Torn LP States &amp; Cross-Protocol Oracle Exploits</tspan>
+    </text>
+
+    <text x="0" y="196" font-family="'Segoe UI',Arial,sans-serif" font-size="14.5" fill="#64748b">
+      <tspan x="0" dy="0">nonReentrant locks on upstream pools never protect downstream consumers:</tspan>
+      <tspan x="0" dy="26">view functions expose inflated LP prices mid-callback. Includes RPC checks.</tspan>
+    </text>
+  </g>
+</svg>

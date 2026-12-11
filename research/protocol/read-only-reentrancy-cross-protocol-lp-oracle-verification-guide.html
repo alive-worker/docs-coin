@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>智能合约只读重入核验：为何 nonReentrant 挡不住跨协议 LP 价格操纵？ - 加密货币研究</title>
+  <meta name="description" content="深度拆解 DeFi 跨协议只读重入(Read-Only Reentrancy)漏洞原理：揭示为何上游 Curve/Balancer 池子加满 nonReentrant 锁依然会在 ETH 回调窗口暴露虚高 get_virtual_price() 击穿下游借贷协议，提供工业级重入锁探针代码与 Foundry cast 链上审计命令。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="只读重入,Read-Only Reentrancy,nonReentrant,get_virtual_price,Curve安全,Balancer Vault,LP预言机,跨协议漏洞,智能合约审计,加密货币研究">
+  <link rel="canonical" href="https://coin.ponr.org/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="加密货币研究">
+  <meta property="og:title" content="智能合约只读重入核验：为何 nonReentrant 挡不住跨协议 LP 价格操纵？">
+  <meta property="og:description" content="上游池子加满 nonReentrant 依然防不住只读重入：拆解 ETH 回调状态撕裂窗口、LP 净值虚高攻击链与跨协议重入锁探针代码。">
+  <meta property="og:url" content="https://coin.ponr.org/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-11T16:36:16+08:00">
+  <meta property="article:modified_time" content="2026-12-11T16:36:16+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="协议与基础设施风险">
+  <meta property="article:tag" content="只读重入">
+  <meta property="article:tag" content="LP预言机">
+  <meta property="article:tag" content="智能合约安全">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="智能合约只读重入核验 主题配图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="智能合约只读重入核验：为何 nonReentrant 挡不住跨协议 LP 价格操纵？">
+  <meta name="twitter:description" content="深度拆解 Read-Only Reentrancy 跨协议 LP 报价操纵与重入锁探测防线，附 Foundry cast 审计命令。">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="加密货币研究 RSS" href="/feed.xml">
+  <meta name="theme-color" content="#0d9488">
+  <link rel="dns-prefetch" href="https://allswap.io">
+  <link rel="preload" as="image" href="/img/article-read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=769d0c30">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/#org", "name": "加密货币研究", "alternateName": "Crypto Research Notes", "url": "https://coin.ponr.org/", "email": "mailto:llf.worker@gmail.com", "description": "聚焦加密货币研究方法与链上数据的中文信息站点，内容仅供学习研究、不构成投资建议。", "knowsAbout": ["加密货币研究","链上数据分析","只读重入","Read-Only Reentrancy","nonReentrant","LP预言机","智能合约安全"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/en/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/#website", "url": "https://coin.ponr.org/", "name": "加密货币研究", "inLanguage": "zh-CN", "publisher": { "@id": "https://coin.ponr.org/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html#webpage", "url": "https://coin.ponr.org/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html", "name": "智能合约只读重入核验：为何 nonReentrant 挡不住跨协议 LP 价格操纵？ - 加密货币研究", "isPartOf": { "@id": "https://coin.ponr.org/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html#breadcrumb" }, "inLanguage": "zh-CN" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://coin.ponr.org/" },
+        { "@type": "ListItem", "position": 2, "name": "协议与基础设施风险", "item": "https://coin.ponr.org/research/protocol/" },
+        { "@type": "ListItem", "position": 3, "name": "智能合约只读重入核验：为何 nonReentrant 挡不住跨协议 LP 价格操纵？", "item": "https://coin.ponr.org/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html#article", "headline": "智能合约只读重入核验：为何 nonReentrant 挡不住跨协议 LP 价格操纵？", "description": "深度拆解 DeFi 跨协议只读重入(Read-Only Reentrancy)漏洞原理：揭示为何上游 Curve/Balancer 池子加满 nonReentrant 锁依然会在 ETH 回调窗口暴露虚高 get_virtual_price() 击穿下游借贷协议，提供工业级重入锁探针代码与 Foundry cast 链上审计命令。不构成投资建议。", "image": { "@id": "https://coin.ponr.org/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html#primaryimage" }, "articleSection": "协议与基础设施风险", "isAccessibleForFree": true, "keywords": ["只读重入","Read-Only Reentrancy","nonReentrant","get_virtual_price","LP预言机","智能合约审计"], "wordCount": 2650, "author": { "@id": "https://coin.ponr.org/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/#org" }, "datePublished": "2026-12-11T16:36:16+08:00", "dateModified": "2026-12-11T16:36:16+08:00", "inLanguage": "zh-CN", "mainEntityOfPage": { "@id": "https://coin.ponr.org/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "为什么上游资金池已经加上了 nonReentrant 重入锁，依然会被只读重入攻击利用？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "nonReentrant 修饰器只能防止攻击者再次调用同一个合约的写状态函数，无法阻止下游其他协议读取该合约不带锁的 view 函数（如 get_virtual_price() 或 getRate()）。当池子在外部 ETH 转账回调期间处于状态撕裂中间态时，下游借贷协议读到的 LP 净值会瞬间虚高数倍，导致超额借贷或恶意清算。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "除了原生 ETH 转账的 receive() 回调，还有哪些操作会触发只读重入？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "任何在状态更新彻底完成之前把执行控制权交出给外部地址的操作都可能触发只读重入，包括原生 ETH 的 call{value} 转账、ERC-777 代币的 tokensReceived 钩子、ERC-721/ERC-1155 的安全转账回调，以及自定义闪电贷回调。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "下游借贷或预言机协议如何从代码层面彻底防御只读重入？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "下游协议在读取上游池子 view 报价前，必须主动探测上游合约的重入锁是否处于激活状态。例如集成 Curve 池子时先调用带锁的空操作函数（如 remove_liquidity(0, [0,0]) 或 claim_admin_fees()），集成 Balancer V2 时必须调用官方 VaultReentrancyLib.ensureNotInVaultContext(vault)，若上游正在重入窗口中则立即 Revert。"
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="加密货币研究首页">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">加密货币研究</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles.html">全部文章</a>
+        <a href="/methodology.html">方法论</a>
+        <a href="/about.html">关于</a>
+        <a class="lang-switch" href="/en/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html" hreflang="en" lang="en">EN</a>
+        <button type="button" class="theme-toggle" aria-label="切换深色模式" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/research/protocol/">协议与基础设施风险</a> / <span class="side-tag archive-tag archive-tag--teal">只读重入</span></p>
+          <h1>智能合约只读重入核验：为何 nonReentrant 挡不住跨协议 LP 价格操纵？</h1>
+          <p class="article-summary">在 DeFi 智能合约审计中，绝大多数开发者认为只要在核心资金池的所有写状态函数上挂满 OpenZeppelin <code>nonReentrant</code> 锁，协议就彻底与重入攻击绝缘。然而，<strong>只读重入（Read-Only Reentrancy）</strong>彻底颠覆了这一认知：攻击者根本不重入上游资金池本身，而是趁池子退还原生 ETH 触发 <code>receive()</code> 回调、内部账本处于“状态撕裂”的毫秒窗口，转头调用依赖该池子 <code>view</code> 报价（如 <code>get_virtual_price()</code>）的下游借贷协议，用瞬间虚高数倍的 LP 抵押品估值直接抽干国库。本文拆解跨协议状态撕裂机理、工业级重入锁探测代码与 Foundry cast 链上审计命令。</p>
+          <p class="article-meta"><span><a href="/about.html#author">ipfsWeb</a></span> · 加密货币研究编辑部 · 发布于 <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-11T16:36:16+08:00">2026-12-11 16:36:16</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.svg" alt="智能合约只读重入核验 主题配图" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">核验清单：跨协议只读重入与 LP 预言机安全要点</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>排查下游协议的实时 <code>view</code> 依赖</strong>：审计所有接受 Curve/Balancer LP 或 Vault 份额作为抵押品的借贷与稳定币协议，确认其价格预言机是否直接调用上游 <code>get_virtual_price()</code>、<code>getRate()</code> 或 <code>convertToAssets()</code>。</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>核验上游池子是否存在原生 ETH / 回调载体</strong>：检查上游池子在 <code>remove_liquidity</code> 或 <code>exitPool</code> 中是否包含原生 ETH 转账（<code>call{value}</code>）、ERC-777 或 ERC-1155 外部钩子。</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>检查重入锁探针（Lock Probe）是否落位</strong>：核验下游预言机在读取价格前，是否强制执行了上游的重入状态探测（如 Balancer <code>ensureNotInVaultContext</code> 或 Curve 带锁空调用）。</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>审查 CEI（Checks-Effects-Interactions）执行顺序</strong>：对于自研资金池，确保所有状态变量（<code>totalSupply</code> 与 <code>balances[]</code>）全部更新完毕后，才在函数最末尾发起 ETH 转账。</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. 为什么加满 nonReentrant 锁的上游池子依然会酿成千万级跨协议惨案？</h2>
+              <p>传统重入攻击（如 2016 年 The DAO 事件）发生在单一合约内部：攻击者在提款回调中再次调用同一合约的 <code>withdraw()</code>。为此，行业普及了 <code>nonReentrant</code> 互斥锁——进入写函数时将锁置为 <code>2</code>，退出时归回 <code>1</code>。但 <code>view</code>（只读）函数出于两个原因几乎从不加写锁：</p>
+              <ul>
+                <li><strong>EVM <code>STATICCALL</code> 约束</strong>：只读函数不允许修改存储槽（无法写入 <code>SSTORE</code> 或 <code>TSTORE</code>），因此无法直接使用标准 <code>nonReentrant</code> 修饰器；</li>
+                <li><strong>跨合约可组合性盲区</strong>：上游池子开发者默认“只要不让我自己的资金受损就行”，忽略了 DeFi 乐高中下游数十个借贷协议正把它的 <code>view</code> 返回值当作绝对公允的链上预言机。</li>
+              </ul>
+              <p>以经典的 Curve ETH/stETH 池 <code>remove_liquidity()</code> 为例，拆解整个<strong>状态撕裂（Inconsistent Intermediate State）</strong>的致命 4 步：</p>
+              <ol>
+                <li><strong>闪电贷注入巨额流动性</strong>：攻击者借入 80,000 ETH 注入池子 A，拿到巨额 LP 代币；</li>
+                <li><strong>调用 <code>remove_liquidity()</code> 撤出</strong>：池子 A 先执行 <code>burn()</code> 销毁攻击者的 LP 代币（此时分母 <code>totalSupply</code> 暴跌），然后按数组顺序先将 ETH 通过 <code>raw_call(msg.sender, value=eth_amount)</code> 转回给攻击者，<strong>此时第二个代币 stETH 尚未转出且内部不变量 <code>D</code> 与余额数组尚未完成同步更新</strong>；</li>
+                <li><strong>劫持 <code>receive()</code> 跨协议读取虚高价格</strong>：ETH 到账瞬间触发攻击者合约的 <code>receive()</code>。攻击者不去重入池子 A，而是直接调用下游借贷协议 B 的 <code>borrow()</code> 或 <code>liquidate()</code>；</li>
+                <li><strong>净值公式失真暴涨</strong>：借贷协议 B 调用池子 A 的 <code>get_virtual_price() = D / totalSupply</code>。由于分母 <code>totalSupply</code> 已被销毁缩小，而分子 <code>D</code> 仍按未转出完毕的余额计算，LP 单价瞬间被虚高 <strong>200%–500%</strong>！攻击者用少量真 LP 作为抵押，直接借空协议 B 的全部流动资金。等 <code>receive()</code> 结束，池子 A 正常完成后续转账并释放锁——池子 A 毫发无损，下游协议 B 却已彻底穿仓。</li>
+              </ol>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. 四档只读重入风险评估矩阵：排查隐藏的跨协议依赖</h2>
+              <p>并非只有 Curve 旧版 ETH 池存在该风险。任何“在外部交互前破坏了分子分母同步性”的池子与金库，都是潜在的只读重入发射台：</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>上游池子 / 回调特征</th>
+                    <th>下游协议读取方式</th>
+                    <th>风险等级</th>
+                    <th>典型漏洞后果</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>含原生 ETH 退还（<code>call{value}</code>）且先烧 LP 后结算</td>
+                    <td>直接读 <code>get_virtual_price()</code> / <code>getRate()</code> 无锁校验</td>
+                    <td class="neg">极高危（可单笔抽干）</td>
+                    <td>LP 抵押估值暴涨数倍，直接超额借贷或恶意清算健康仓位</td>
+                  </tr>
+                  <tr>
+                    <td>支持 ERC-777 / ERC-1155 等带接收回调的资产池</td>
+                    <td>按实时 <code>balanceOf(pool) / totalSupply</code> 算 NAV</td>
+                    <td class="neg">高危</td>
+                    <td>在 <code>tokensReceived</code> 回调窗口操纵份额净值套利</td>
+                  </tr>
+                  <tr>
+                    <td>纯标准 ERC-20 池（如 USDC/USDT，无回调钩子）</td>
+                    <td>直接读 <code>view</code> 报价</td>
+                    <td class="flat">低危（需防升级）</td>
+                    <td>无回调载体难以触发，但若代理代币未来升级为带钩子标准仍会暴露</td>
+                  </tr>
+                  <tr>
+                    <td>任意池子 + 下游强制前置重入锁探针</td>
+                    <td>读价前先调 <code>ensureNotInVaultContext()</code></td>
+                    <td class="pos">安全免疫</td>
+                    <td>一旦上游处于重入状态立刻 Revert，彻底阻断中间态读取</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. 工业级防御代码：跨协议重入锁探针（Lock Probe）规范实现</h2>
+              <p>因为下游协议无法修改上游老旧池子的源码，唯一可靠的防御是在<strong>下游预言机读取价格之前，主动触发一次上游池子的重入锁检测</strong>。以下展示两种主流生态的标准防御范式：</p>
+              <pre><code>// 范式一：集成 Curve ETH 池时的只读重入锁探针（下游预言机合约）
+interface ICurvePool {
+    function get_virtual_price() external view returns (uint256);
+    // Curve 池子带 @nonreentrant('lock') 修饰的无害写函数
+    function remove_liquidity(uint256 _amount, uint256[2] calldata min_amounts) external;
+}
+
+contract SafeCurveLpOracle {
+    ICurvePool public immutable pool;
+
+    constructor(address _pool) {
+        pool = ICurvePool(_pool);
+    }
+
+    // 注意：此处故意不为 view，或由借贷协议在 borrow()/liquidate() 状态函数中调用
+    function getSafeVirtualPrice() external returns (uint256) {
+        // 1. 主动探测上游池子重入锁：传入 0 数量调用带锁函数
+        // 若当前正处于池子 A 的 remove_liquidity() 回调窗口中，此调用会因锁冲突直接 Revert！
+        uint256[2] memory minAmounts;
+        pool.remove_liquidity(0, minAmounts);
+
+        // 2. 锁探测通过，证明上游池子不在中间撕裂态，安全读取虚拟价格
+        return pool.get_virtual_price();
+    }
+}</code></pre>
+              <p>对于 Balancer V2 生态，官方已提供标准库 <code>VaultReentrancyLib.ensureNotInVaultContext(vault)</code>，其原理是通过极低 Gas 调用 Vault 带 <code>nonReentrant</code> 修饰的内部空路径来验证 Vault 是否被锁；而在 EIP-1153 普及后的新一代协议（如 Uniswap V4 / Curve NG）中，池子可以直接暴露一个纯 <code>view</code> 函数 <code>isLocked()</code> 读取瞬态存储槽位 <code>TLOAD(LOCK_SLOT)</code>，让下游协议在仅消耗 100 Gas 且不破坏 <code>view</code> 属性的前提下实现 100% 免疫。</p>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. 链上审计实战：用 Foundry cast 核验下游预言机是否装有重入探针</h2>
+              <p>面对一个支持 Curve/Balancer LP 作为抵押品的新借贷协议，研究员可通过 Foundry <code>cast</code> 直接反查预言机合约的接口选择器与字节码，验证其是否真的部署了重入锁校验：</p>
+              <pre><code># 设定以太坊主网 RPC 与目标下游借贷预言机合约地址
+RPC=https://eth.llamarpc.com
+ORACLE=0xTargetDownstreamLpOracle
+
+# 1. 拉取预言机合约部署字节码，检查是否包含 Curve remove_liquidity(uint256,uint256[2])
+#    函数选择器 0x5b36389c 或 claim_admin_fees() 选择器 0x30c54085
+CODE=$(cast code $ORACLE --rpc-url $RPC)
+echo "$CODE" | grep -E "5b36389c|30c54085" &amp;&amp; echo "Found Curve lock probe selector" || echo "WARNING: No Curve lock probe detected!"
+
+# 2. 检查是否包含 Balancer Vault manageUserBalance 空调用锁探针选择器 0x6f2885b9
+echo "$CODE" | grep "6f2885b9" &amp;&amp; echo "Found Balancer Vault reentrancy check" || echo "WARNING: No Balancer check detected!"
+
+# 3. 检查预言机是否暴露了静态只读的 getPrice()（如果借贷协议仅 staticcall 预言机，
+#    且上游不是 EIP-1153 TLOAD 锁，则必然无法通过写锁探针防御只读重入！）
+cast call $ORACLE "getPrice()(uint256)" --rpc-url $RPC</code></pre>
+              <p>如果上述检查发现目标预言机是一个纯 <code>staticcall</code> 的 <code>view</code> 合约，且其读取的上游 ETH 资金池并未提供 <code>TLOAD</code> 只读锁查询接口，那么该借贷市场几乎必然暴露在只读重入风险之下——一旦大额流动性进出触发回调，协议坏账风险将瞬间引爆。</p>
+            </section>
+
+            <aside class="article-aside">
+              <p>推广信息：在完成跨协议只读重入审计与 LP 抵押品安全核验、将资产从高风险长尾借贷池迁移至安全主网或高流动性生态时，用户与研究员常需要高效透明的链上兑换入口。若在协议安全研究之余需要便捷的多链现货比价与跨链兑换服务，可体验 <a href="https://allswap.io/zh-hans" target="_blank" rel="sponsored nofollow noopener">Allswap 跨链兑换</a>。该工具仅供参考，与上述智能合约只读重入审计框架无关，亦不构成任何投资建议。请审慎核验合约源码与授权风险。</p>
+            </aside>
+          </div>
+
+          <div class="article-sidebar">
+            <nav class="toc" aria-label="本文目录">
+              <h2>本文目录</h2>
+              <ol>
+                <li><a href="#sec-1">1. 为何加满 nonReentrant 锁仍会酿成跨协议惨案</a></li>
+                <li><a href="#sec-2">2. 四档只读重入风险评估矩阵</a></li>
+                <li><a href="#sec-3">3. 工业级防御代码：跨协议重入锁探针实现</a></li>
+                <li><a href="#sec-4">4. 链上审计实战：Foundry cast 核验预言机字节码</a></li>
+              </ol>
+            </nav>
+            <aside class="references" aria-label="一手资料">
+              <h2>一手资料</h2>
+              <ul>
+                <li>ChainSecurity 只读重入开创性披露报告：<a href="https://www.chainsecurity.com/blog/curve-lp-oracle-manipulation-post-mortem" target="_blank" rel="noopener nofollow">ChainSecurity: Curve LP Oracle Manipulation &amp; Read-Only Reentrancy</a></li>
+                <li>Balancer 官方只读重入防御库文档：<a href="https://docs.balancer.fi/reference/contracts/apis/vault.html" target="_blank" rel="noopener nofollow">Balancer Docs: VaultReentrancyLib &amp; ensureNotInVaultContext</a></li>
+                <li>以太坊 EIP-1153 瞬态存储规范：<a href="https://eips.ethereum.org/EIPS/eip-1153" target="_blank" rel="noopener nofollow">EIP-1153: Transient Storage Opcodes (TLOAD / TSTORE)</a></li>
+                <li>Foundry Cast 字节码与接口查询参考：<a href="https://book.getfoundry.sh/reference/cast/cast-code" target="_blank" rel="noopener nofollow">Foundry Book: cast code CLI Reference</a></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+        <aside class="related" aria-label="相关研究">
+          <h2>相关研究</h2>
+          <ul>
+          <li><a href="/research/protocol/eip-1153-transient-storage-reentrancy-leak-verification-guide.html">EIP-1153 瞬态存储重入核验：Cancun 升级后 TSTORE 上下文泄漏与重入锁失效陷阱</a></li>
+          <li><a href="/research/protocol/erc4626-vault-yield-donation-redemption-verification.html">ERC-4626 金库收益捐赠与赎回核验指南</a></li>
+          <li><a href="/research/protocol/flashloan-attack-defense-defi-security.html">闪电贷攻击原理与 DeFi 智能合约防御架构</a></li>
+          <li><a href="/research/market/lending-bad-debt-liquidation-incentive-auction-cascade-verification-guide.html">借贷坏账清算核验：清算奖励倒挂、DEX 流动性悬崖与拍卖级联穿仓模型</a></li>
+          </ul>
+        </aside>
+        <div class="back-row"><a href="/articles.html">查看全部文章</a></div>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-foot site-foot--rich">
+    <div class="site-foot-grid">
+      <div class="site-foot-brand">
+        <img src="/favicon.svg" width="32" height="32" alt="" aria-hidden="true">
+        <div>
+          <span class="site-foot-brand-name">加密货币研究</span>
+          <p class="site-foot-desc">聚焦加密货币研究方法与链上数据的中文站点，记录研究框架、链上指标解读与资金流观察，希望帮助读者更系统、更理性地看懂一个加密项目。</p>
+        </div>
+      </div>
+      <div class="site-foot-col site-foot-col--topics">
+        <h3>热门主题</h3>
+        <ul>
+          <li><a href="/articles.html?topic=basics">研究方法基础</a></li>
+          <li><a href="/articles.html?topic=protocol">协议与基础设施风险</a></li>
+          <li><a href="/articles.html?topic=market">市场结构与流动性</a></li>
+          <li><a href="/articles.html?topic=governance">治理、资产与专项核验</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col">
+        <h3>站点</h3>
+        <ul>
+          <li><a href="/articles.html">全部文章</a></li>
+          <li><a href="/about.html">关于本站</a></li>
+          <li><a href="/methodology.html">方法论</a></li>
+          <li><a href="/feed.xml">RSS 订阅</a></li>
+          <li><a href="https://github.com/alive-worker/docs-coin" target="_blank" rel="noopener">GitHub 开源仓库</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col site-foot-col--friends">
+        <h3>友情链接</h3>
+        <ul>
+          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">AI做系统</a></li>
+          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">AI代付</a></li>
+          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">链兑换</a></li>
+          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">虚拟卡</a></li>
+          <li><a href="https://chdh.me/" target="_blank" rel="noopener">出海导航</a></li>
+          <li><a href="https://crypto-blog-phi.vercel.app/" target="_blank" rel="noopener">虚拟币</a></li>
+          <li><a href="https://swap.forlines.org/" target="_blank" rel="noopener">虚拟币指南</a></li>
+          <li><a href="https://www.ie9.cc/" target="_blank" rel="noopener">虚拟币资讯</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 加密货币研究 · <a href="/about.html">关于本站与免责声明</a></p>
+      <p>本站内容仅供学习与研究参考，不构成任何投资建议；加密资产价格波动剧烈且存在风险，请自行判断并对自己的决策负责。</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=448365bd" defer></script>
+</body>
+</html>

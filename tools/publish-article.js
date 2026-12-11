@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'onchain-active-addresses-tps-sybil-reverted-spam-verification-guide',
-  publishedISO: '2026-12-11T11:38:50+08:00',
-  tagColor: 'blue',
-  topic: 'basics',
+  slug: 'read-only-reentrancy-cross-protocol-lp-oracle-verification-guide',
+  publishedISO: '2026-12-11T16:36:16+08:00',
+  tagColor: 'teal',
+  topic: 'protocol',
 
   zh: {
-    h1: "链上活跃地址与 TPS 注水核验：穿透女巫机器人、零值转账与失败交易泡沫",
-    tagLabel: "活跃核验",
-    cardDesc: "深度拆解公链与 L2 宣传口径中的日活地址(DAU)与 TPS 水分结构：揭示为何高达 50% 以上交易可能为失败套利垃圾(status=0)、一次性女巫轮换号与零值投毒，建立四维链上活跃度脱水矩阵并提供 Foundry cast 单区块实时抽样审计命令。",
+    h1: "智能合约只读重入核验：为何 nonReentrant 挡不住跨协议 LP 价格操纵？",
+    tagLabel: "只读重入",
+    cardDesc: "深度拆解 DeFi 跨协议只读重入(Read-Only Reentrancy)漏洞原理：揭示为何上游 Curve/Balancer 池子加满 nonReentrant 锁依然会在 ETH 回调窗口暴露虚高 get_virtual_price() 击穿下游借贷协议，提供工业级重入锁探针代码与 Foundry cast 链上审计命令。",
   },
   en: {
-    h1: "On-Chain Active Addresses & TPS Audit: Filtering Sybil Bots, Zero-Value Dust, and Reverted Spam",
-    tagLabel: "DAU & TPS",
-    cardDesc: "Audit inflated DAU and TPS metrics across L1s and L2 rollups: learn how reverted MEV spam (status=0), disposable Sybil wallets, and zero-value address poisoning distort headline activity, and sample live block receipts directly via Foundry cast.",
+    h1: "Read-Only Reentrancy Audit: Why nonReentrant Fails Against Cross-Protocol LP Oracle Exploits",
+    tagLabel: "Read-Only",
+    cardDesc: "Dissect cross-protocol Read-Only Reentrancy in DeFi: learn why nonReentrant locks on upstream Curve or Balancer pools still expose inflated get_virtual_price() values during ETH callbacks to drain downstream lending markets, with lock-probe code and Foundry cast audit commands.",
   },
 
   existingSlugsNewestFirst: [
+    'onchain-active-addresses-tps-sybil-reverted-spam-verification-guide',
     'dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide',
     'amm-lvr-jit-liquidity-passive-lp-markout-verification-guide',
     'defi-protocol-fees-revenue-token-incentives-earnings-verification-guide',
