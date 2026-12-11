@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide',
-  publishedISO: '2026-12-10T10:43:36+08:00',
-  tagColor: 'indigo',
-  topic: 'governance',
+  slug: 'onchain-active-addresses-tps-sybil-reverted-spam-verification-guide',
+  publishedISO: '2026-12-11T11:38:50+08:00',
+  tagColor: 'blue',
+  topic: 'basics',
 
   zh: {
-    h1: "DAO 国库 RFV 治理接管核验：跌破净值陷阱、Quorum 成本与跨区块借币审计",
-    tagLabel: "国库接管",
-    cardDesc: "深度拆解 DAO 国库流动资产高于代币市值时的无风险价值(RFV)治理接管博弈：揭示为何仅需 4% 法定人数与 1 区块跨区块借币即可绕过闪电贷快照合法清空国库，建立治理安全比率(GSR)量化矩阵并提供 Foundry cast 链上审计命令。",
+    h1: "链上活跃地址与 TPS 注水核验：穿透女巫机器人、零值转账与失败交易泡沫",
+    tagLabel: "活跃核验",
+    cardDesc: "深度拆解公链与 L2 宣传口径中的日活地址(DAU)与 TPS 水分结构：揭示为何高达 50% 以上交易可能为失败套利垃圾(status=0)、一次性女巫轮换号与零值投毒，建立四维链上活跃度脱水矩阵并提供 Foundry cast 单区块实时抽样审计命令。",
   },
   en: {
-    h1: "DAO Treasury RFV Takeover Audit: Below-NAV Traps, Quorum Cost, and Cross-Block Borrowing",
-    tagLabel: "RFV Attack",
-    cardDesc: "Analyze Risk-Free Value (RFV) governance takeover attacks when a DAO's liquid treasury exceeds its token market cap. Learn why 4% quorum power plus 1-block cross-block borrowing defeats flash-loan snapshots, calculate the Governance Security Ratio (GSR), and audit via Foundry cast.",
+    h1: "On-Chain Active Addresses & TPS Audit: Filtering Sybil Bots, Zero-Value Dust, and Reverted Spam",
+    tagLabel: "DAU & TPS",
+    cardDesc: "Audit inflated DAU and TPS metrics across L1s and L2 rollups: learn how reverted MEV spam (status=0), disposable Sybil wallets, and zero-value address poisoning distort headline activity, and sample live block receipts directly via Foundry cast.",
   },
 
   existingSlugsNewestFirst: [
+    'dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide',
     'amm-lvr-jit-liquidity-passive-lp-markout-verification-guide',
     'defi-protocol-fees-revenue-token-incentives-earnings-verification-guide',
     'safe-multisig-module-fallback-guard-bypass-verification-guide',

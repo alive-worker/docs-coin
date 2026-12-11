@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>On-Chain Active Addresses &amp; TPS Audit: Filtering Sybil Bots, Zero-Value Dust, and Reverted Spam - Crypto Research</title>
+  <meta name="description" content="Audit inflated DAU and TPS metrics across L1s and L2 rollups: learn how reverted MEV spam (status=0), disposable Sybil wallets, and zero-value address poisoning distort headline activity, and sample live block receipts directly via Foundry cast.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="active addresses,DAU audit,TPS inflation,Sybil detection,reverted transactions,zero-value dust,address retention,on-chain analytics,crypto fundamentals,crypto research">
+  <link rel="canonical" href="https://coin.ponr.org/en/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Crypto Research Notes">
+  <meta property="og:title" content="On-Chain Active Addresses &amp; TPS Audit: Filtering Sybil Bots, Zero-Value Dust, and Reverted Spam">
+  <meta property="og:description" content="Headline DAU and TPS banners often hide 50%+ reverted bot spam and disposable Sybil clusters. Build a 4-tier filtering matrix and audit live blocks via RPC.">
+  <meta property="og:url" content="https://coin.ponr.org/en/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-11T11:38:50+08:00">
+  <meta property="article:modified_time" content="2026-12-11T11:38:50+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="Research Foundations">
+  <meta property="article:tag" content="DAU &amp; TPS">
+  <meta property="article:tag" content="On-Chain Analytics">
+  <meta property="article:tag" content="Sybil Audit">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-onchain-active-addresses-tps-sybil-reverted-spam-verification-guide-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="On-Chain Active Addresses and TPS Inflation Verification Diagram">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="On-Chain Active Addresses &amp; TPS Audit: Filtering Sybil Bots, Zero-Value Dust, and Reverted Spam">
+  <meta name="twitter:description" content="Strip reverted MEV spam, zero-value dust, and disposable Sybil churn from L1/L2 DAU and TPS headlines using Foundry cast.">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-onchain-active-addresses-tps-sybil-reverted-spam-verification-guide-en.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Crypto Research RSS" href="/en/feed.xml">
+  <meta name="theme-color" content="#0071e3">
+  <link rel="dns-prefetch" href="https://coingoswap.com">
+  <link rel="preload" as="image" href="/img/article-onchain-active-addresses-tps-sybil-reverted-spam-verification-guide-en.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=769d0c30">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/en/#org", "name": "Crypto Research Notes", "alternateName": "加密货币研究", "url": "https://coin.ponr.org/en/", "email": "mailto:llf.worker@gmail.com", "description": "An English-language information site focused on crypto research methods and on-chain data, for learning and research purposes only — not investment advice.", "knowsAbout": ["crypto research","on-chain data analysis","active addresses","DAU audit","TPS inflation","Sybil detection","reverted transactions"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/en/#website", "url": "https://coin.ponr.org/en/", "name": "Crypto Research Notes", "inLanguage": "en", "publisher": { "@id": "https://coin.ponr.org/en/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/en/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-onchain-active-addresses-tps-sybil-reverted-spam-verification-guide-en.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/en/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html#webpage", "url": "https://coin.ponr.org/en/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html", "name": "On-Chain Active Addresses & TPS Audit: Filtering Sybil Bots, Zero-Value Dust, and Reverted Spam - Crypto Research", "isPartOf": { "@id": "https://coin.ponr.org/en/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/en/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/en/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html#breadcrumb" }, "inLanguage": "en" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/en/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://coin.ponr.org/en/" },
+        { "@type": "ListItem", "position": 2, "name": "Research Foundations", "item": "https://coin.ponr.org/en/research/basics/" },
+        { "@type": "ListItem", "position": 3, "name": "On-Chain Active Addresses & TPS Audit: Filtering Sybil Bots, Zero-Value Dust, and Reverted Spam", "item": "https://coin.ponr.org/en/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/en/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html#article", "headline": "On-Chain Active Addresses & TPS Audit: Filtering Sybil Bots, Zero-Value Dust, and Reverted Spam", "description": "Audit inflated DAU and TPS metrics across L1s and L2 rollups: learn how reverted MEV spam (status=0), disposable Sybil wallets, and zero-value address poisoning distort headline activity, and sample live block receipts directly via Foundry cast. Not investment advice.", "image": { "@id": "https://coin.ponr.org/en/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html#primaryimage" }, "articleSection": "Research Foundations", "isAccessibleForFree": true, "keywords": ["active addresses","DAU audit","TPS inflation","Sybil detection","reverted transactions","zero-value dust"], "wordCount": 2080, "author": { "@id": "https://coin.ponr.org/en/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/en/#org" }, "datePublished": "2026-12-11T11:38:50+08:00", "dateModified": "2026-12-11T11:38:50+08:00", "inLanguage": "en", "mainEntityOfPage": { "@id": "https://coin.ponr.org/en/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/en/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/en/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why do high TPS and daily transaction counts on block explorers fail to reflect organic demand?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "On ultra-low-fee chains and L2s, MEV arbitrage bots flood blocks with competing blind bids where 50%–85% revert (status=0), yet explorers still count them in headline TPS. Zero-value address poisoning and scripted airdrop farming further inflate raw counts at near-zero cost."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can researchers separate organic DAU from disposable Sybil farming wallets?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Track 7-day returning address retention and initial gas funding-source concentration. Organic ecosystems typically retain >25% of weekly active addresses across diverse contracts; retention below 15% combined with identical micro-gas funding from shared distributor wallets signals disposable Sybil churn."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which on-chain metrics are more resistant to manipulation than raw DAU and TPS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Cross-check four high-cost metrics: total USD fee spend paid for blockspace, successful non-zero economic transactions, 30-day cohort address retention, and net stablecoin settlement volume excluding self-transfers."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/en/" aria-label="Crypto Research Home">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">Crypto Research</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="/en/">Home</a>
+        <a href="/en/articles.html">All Articles</a>
+        <a href="/en/methodology.html">Methodology</a>
+        <a href="/en/about.html">About</a>
+        <a class="lang-switch" href="/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <button type="button" class="theme-toggle" aria-label="Toggle theme" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/en/research/basics/">Research Foundations</a> / <span class="side-tag archive-tag archive-tag--blue">DAU &amp; TPS</span></p>
+          <h1>On-Chain Active Addresses &amp; TPS Audit: Filtering Sybil Bots, Zero-Value Dust, and Reverted Spam</h1>
+          <p class="article-summary">"2M Daily Active Addresses and 15M Daily Transactions" is the favorite headline for emerging L1s and L2 rollups claiming breakout adoption. Yet on networks where gas costs $0.0001 per call, generating wallets and transactions is effectively free. On-chain forensics repeatedly show that 50%–80% of raw throughput on high-TPS chains consists of reverted MEV arbitrage spam (<code>status = 0</code>), zero-value address poisoning, and disposable Sybil farming wallets. This guide breaks down the three inflation vectors, presents a four-tier filtering matrix, and provides Foundry cast commands to audit live block receipts directly.</p>
+          <p class="article-meta"><span><a href="/en/about.html#author">ipfsWeb</a></span> · Crypto Research Editorial · Published <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-11T11:38:50+08:00">2026-12-11 11:38:50</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-onchain-active-addresses-tps-sybil-reverted-spam-verification-guide-en.svg" alt="On-Chain Active Addresses and TPS Inflation Verification Diagram" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">Verification Checklist: Filtering Real On-Chain Adoption</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>Sample Live Revert Rate</strong>: Measure the percentage of block receipts with <code>status == 0</code>. Sustained revert rates &gt;40% prove headline TPS is inflated by blind bot spam.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Check 7-Day Address Retention</strong>: Compare daily active addresses against returning addresses from 7 days prior; retention below 15% flags disposable Sybil churn.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Filter Zero-Value Dust &amp; Single-Contract Dominance</strong>: Strip zero-value calls and check whether the top 3 contracts account for &gt;70% of all network calls (e.g., check-in or inscription spam).</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Anchor to Total USD Fee Spend</strong>: Verify genuine blockspace demand; 15M daily transactions generating under $5,000 in total daily gas fees signals near-zero economic density.</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. Why DAU and TPS Are the Cheapest Metrics to Forge in Crypto</h2>
+              <p>In Web2, faking a daily active user requires devices, phone verification, or anti-fraud bypasses. On permissionless blockchains, a laptop generates one million fresh EOA keypairs in under three seconds. When transaction fees drop below <strong>$0.0005</strong>, fabricating 100,000 DAU and 1,000,000 daily transactions costs less than <strong>$500</strong>.</p>
+              <p>Any report quoting explorer headlines without filtering falls prey to three systemic noise layers:</p>
+              <ul>
+                <li><strong>Reverted MEV Arbitrage Spam</strong>: On low-fee sequencers without private block-building auctions, arbitrage bots spam 10–50 blind transactions per opportunity. Most revert (<code>status = 0</code>), yet block explorers include every reverted attempt in headline TPS.</li>
+                <li><strong>Disposable Sybil Churn</strong>: Airdrop farms fund tens of thousands of fresh addresses with identical micro-gas amounts (e.g., 0.002 ETH), execute a scripted swap, sweep leftover funds, and abandon the wallets forever.</li>
+                <li><strong>Zero-Value Dust &amp; Self-Transfers</strong>: Address-poisoning bots broadcast zero-value ERC-20 transfers across active users, while wash-trading scripts bounce stablecoins between controlled wallets to inflate volume and activity.</li>
+              </ul>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. Four-Tier On-Chain Activity Filtering Matrix</h2>
+              <p>Separate genuine ecosystem traction from scripted churn using four high-cost verification metrics:</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Verification Metric</th>
+                    <th>Healthy Organic Benchmark</th>
+                    <th>Inflated / Bot-Driven Red Flag</th>
+                    <th>Diagnostic Purpose</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Transaction Revert Rate</strong></td>
+                    <td class="pos">&lt; 10%</td>
+                    <td class="neg">&gt; 40% (often 70%+ on cheap chains)</td>
+                    <td>Strips MEV spam to reveal Effective TPS</td>
+                  </tr>
+                  <tr>
+                    <td><strong>7-Day Address Retention</strong></td>
+                    <td class="pos">&gt; 25%</td>
+                    <td class="neg">&lt; 15% (3%–8% during farm waves)</td>
+                    <td>Distinguishes sticky users from disposable Sybils</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Top-3 Contract Share</strong></td>
+                    <td class="pos">&lt; 35% (diversified)</td>
+                    <td class="neg">&gt; 70% (single check-in/script)</td>
+                    <td>Detects single-campaign artificial spikes</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Daily Fee Spend per DAU</strong></td>
+                    <td class="pos">Meaningful blockspace spend</td>
+                    <td class="neg">Total daily gas &lt; $5K on millions of tx</td>
+                    <td>Measures genuine willingness to pay for execution</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p>A decisive sanity check is <strong>Fee Spend per Active Address</strong>: if a chain advertises 2 million DAU yet collects only $8,000 in 24-hour network fees ($0.004 per address), its headline adoption is overwhelmingly low-cost automation.</p>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. Detecting Sybil Clusters via Funding-Source Entropy</h2>
+              <p>Even when farming scripts stagger timestamps, they leave an unmistakable on-chain fingerprint in <strong>initial gas funding-source clustering</strong>. Organic users fund wallets from diverse exchange hot wallets, bridges, and aged addresses with naturally varied amounts. Sybil clusters exhibit three telltale patterns:</p>
+              <ol>
+                <li><strong>Uniform Micro-Funding</strong>: Thousands of wallets receive identical initial gas (e.g., <code>0.0018 ETH</code>) from a single non-exchange EOA or batch distributor contract;</li>
+                <li><strong>Ephemeral Lifespans (Nonce ≤ 5)</strong>: Over 80% of newly funded addresses execute 2–5 identical contract calls within 24 hours and never increment their nonce again;</li>
+                <li><strong>Tree-Shaped Consolidation</strong>: Remaining balances flow back into a central collection address, forming a classic fan-out / fan-in graph topology.</li>
+              </ol>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. Live Block Sampling Audit: Dissect Any EVM Chain in 30 Seconds via Foundry cast</h2>
+              <p>Skip marketing dashboards and inspect live block receipts directly via RPC using Foundry <code>cast</code> and <code>jq</code> to quantify revert rates, unique senders, and contract concentration:</p>
+              <pre><code># Set any public EVM L1 or L2 RPC endpoint (example: Base mainnet)
+RPC=https://mainnet.base.org
+
+# 1. Inspect the latest block summary (tx count, gasUsed, baseFeePerGas)
+BLOCK=$(cast block-number --rpc-url $RPC)
+cast block $BLOCK --json --rpc-url $RPC | jq '{number: .number, txCount: (.transactions | length), gasUsed: .gasUsed, baseFee: .baseFeePerGas}'
+
+# 2. Fetch all receipts for the block (requires eth_getBlockReceipts RPC support)
+# Measure total tx, succeeded (0x1), reverted (0x0), revert rate %, and unique senders
+cast rpc eth_getBlockReceipts $(cast to-hex $BLOCK) --rpc-url $RPC | jq '
+  {
+    total: length,
+    succeeded: ([.[] | select(.status == "0x1")] | length),
+    reverted: ([.[] | select(.status == "0x0")] | length),
+    revertRatePct: (([.[] | select(.status == "0x0")] | length) * 100 / length),
+    uniqueSenders: ([.[].from] | unique | length)
+  }'
+
+# 3. Rank the top 5 destination contracts in that block to spot single-contract spam
+cast rpc eth_getBlockReceipts $(cast to-hex $BLOCK) --rpc-url $RPC | jq '
+  group_by(.to) | map({contract: .[0].to, calls: length}) | sort_by(-.calls) | .[0:5]'</code></pre>
+              <p>Sampling ten blocks across different times of day instantly reveals a network's true <strong>Effective Organic TPS</strong>. Whenever <code>revertRatePct</code> persistently exceeds 40% and <code>uniqueSenders</code> is a small fraction of <code>total</code>, discount raw TPS valuation narratives accordingly.</p>
+            </section>
+
+            <aside class="article-aside">
+              <p>Promotional Notice: After auditing on-chain DAU and TPS density to separate organic L1/L2 ecosystems from bot-inflated networks, researchers and active participants frequently reallocate capital across top-tier chains. For streamlined, transparent cross-chain swaps alongside your on-chain due diligence, explore <a href="https://coingoswap.com" target="_blank" rel="sponsored nofollow noopener">CoingoSwap Cross-Chain Swap</a>. This notice is provided for reference only, is unrelated to on-chain activity forensics, and does not constitute investment advice. Always evaluate network fundamentals independently.</p>
+            </aside>
+          </div>
+
+          <div class="article-sidebar">
+            <nav class="toc" aria-label="On this page">
+              <h2>On this page</h2>
+              <ol>
+                <li><a href="#sec-1">1. Why DAU and TPS Are the Cheapest Metrics to Forge</a></li>
+                <li><a href="#sec-2">2. Four-Tier On-Chain Activity Filtering Matrix</a></li>
+                <li><a href="#sec-3">3. Detecting Sybil Clusters via Funding-Source Entropy</a></li>
+                <li><a href="#sec-4">4. Live Block Sampling Audit via Foundry cast</a></li>
+              </ol>
+            </nav>
+            <aside class="references" aria-label="Primary sources">
+              <h2>Primary sources</h2>
+              <ul>
+                <li>Ethereum JSON-RPC Specification: <a href="https://ethereum.org/en/developers/docs/apis/json-rpc/" target="_blank" rel="noopener nofollow">Ethereum JSON-RPC API: eth_getBlockReceipts &amp; Status Codes</a></li>
+                <li>growthepie L2 Economic Metrics Docs: <a href="https://docs.growthepie.xyz/metrics" target="_blank" rel="noopener nofollow">growthepie Docs: Active Addresses, Fees Paid &amp; Rent Paid</a></li>
+                <li>L2BEAT Activity Methodology: <a href="https://l2beat.com/scaling/activity" target="_blank" rel="noopener nofollow">L2BEAT Scaling Activity: TPS vs. UOPS Standard</a></li>
+                <li>Foundry Cast CLI Reference: <a href="https://book.getfoundry.sh/reference/cast/cast-rpc" target="_blank" rel="noopener nofollow">Foundry Book: cast rpc &amp; cast block Documentation</a></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+        <aside class="related" aria-label="Related research">
+          <h2>Related research</h2>
+          <ul>
+          <li><a href="/en/research/basics/defi-protocol-fees-revenue-token-incentives-earnings-verification-guide.html">DeFi Protocol Fees vs. True Revenue Check: Take Rate &amp; Token Incentives</a></li>
+          <li><a href="/en/research/basics/token-circulating-supply-fdv-vesting-escrow-verification-guide.html">Circulating Supply &amp; FDV Check: Vesting &amp; MM Loan Audit</a></li>
+          <li><a href="/en/research/governance/airdrop-sybil-detection-research-guide.html">Airdrop Sybil Detection &amp; On-Chain Clustering Research Guide</a></li>
+          <li><a href="/en/research/governance/dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide.html">DAO Treasury RFV Takeover Audit: Below-NAV Traps &amp; Quorum Cost</a></li>
+          </ul>
+        </aside>
+        <div class="back-row"><a href="/en/articles.html">All articles</a></div>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-foot site-foot--rich">
+    <div class="site-foot-grid">
+      <div class="site-foot-brand">
+        <img src="/favicon.svg" width="32" height="32" alt="" aria-hidden="true">
+        <div>
+          <span class="site-foot-brand-name">Crypto Research Notes</span>
+          <p class="site-foot-desc">A research publication focused on crypto methodology and on-chain data, providing analytical frameworks and metric verification to help readers systematically evaluate crypto protocols.</p>
+        </div>
+      </div>
+      <div class="site-foot-col site-foot-col--topics">
+        <h3>Featured Topics</h3>
+        <ul>
+          <li><a href="/en/articles.html?topic=basics">Research Fundamentals</a></li>
+          <li><a href="/en/articles.html?topic=protocol">Protocol &amp; Infrastructure Risk</a></li>
+          <li><a href="/en/articles.html?topic=market">Market Structure &amp; Liquidity</a></li>
+          <li><a href="/en/articles.html?topic=governance">Governance &amp; Asset Verification</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col">
+        <h3>Site</h3>
+        <ul>
+          <li><a href="/en/articles.html">All Articles</a></li>
+          <li><a href="/en/about.html">About</a></li>
+          <li><a href="/en/methodology.html">Methodology</a></li>
+          <li><a href="/en/feed.xml">RSS Feed</a></li>
+          <li><a href="https://github.com/alive-worker/docs-coin" target="_blank" rel="noopener">GitHub Repository</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col site-foot-col--friends">
+        <h3>Friendly Links</h3>
+        <ul>
+          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">AI System</a></li>
+          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">AI Sub</a></li>
+          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">Chain Swap</a></li>
+          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">Virtual Card</a></li>
+          <li><a href="https://chdh.me/" target="_blank" rel="noopener">Global Nav</a></li>
+          <li><a href="https://crypto-blog-phi.vercel.app/" target="_blank" rel="noopener">Crypto Blog</a></li>
+          <li><a href="https://swap.forlines.org/" target="_blank" rel="noopener">Crypto Guide</a></li>
+          <li><a href="https://www.ie9.cc/" target="_blank" rel="noopener">Crypto News</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 Crypto Research Notes · <a href="/en/about.html">About and Disclaimer</a></p>
+      <p>Content is for educational and research purposes only and does not constitute investment advice. Crypto assets carry substantial volatility risk; make decisions responsibly.</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=f24c6247" defer></script>
+</body>
+</html>

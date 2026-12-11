@@ -165,6 +165,8 @@
 
   // Publish dates keyed by article URL — single source for the sidebar time labels.
   var DATES = {
+    '/en/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html': '2026-12-11 11:38:50',
+    '/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html': '2026-12-11 11:38:50',
     '/en/research/governance/dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide.html': '2026-12-10 10:43:36',
     '/research/governance/dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide.html': '2026-12-10 10:43:36',
     '/en/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html': '2026-12-09 15:09:48',
