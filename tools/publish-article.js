@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'delta-neutral-synthetic-dollar-negative-funding-reserve-burn-verification-guide',
-  publishedISO: '2026-12-14T10:36:51+08:00',
-  tagColor: 'amber',
-  topic: 'market',
+  slug: 'rollup-security-council-stage-upgrade-exit-window-verification-guide',
+  publishedISO: '2026-12-14T14:21:04+08:00',
+  tagColor: 'indigo',
+  topic: 'governance',
 
   zh: {
-    h1: "Delta 中性合成美元核验：负资金费率失血、储备金跑道与平仓滑点压力测试",
-    tagLabel: "合成美元",
-    cardDesc: "深度拆解 Delta 中性合成美元（现货多头+永续空头）在熊市负资金费率下的真实承压极限：量化储备金跑道天数、未质押筹码收益补贴乘数、全网 OI 占比平仓滑点与 LST 基差脱锚风险，附 Foundry cast 与衍生品公开 API 独立审计命令。",
+    h1: "L2 安全委员会与可升级后门核验：为何“去中心化 Rollup”仍可能被瞬间抽干桥合约？",
+    tagLabel: "安全委员会",
+    cardDesc: "深度拆解以太坊 L2 Rollup 的安全委员会(Security Council)治理权限与 Stage 0/1/2 分级红线：揭示为何上线了零知识证明或欺诈证明的网络仍可能被 0 秒延迟多签瞬间替换 L1 桥合约，建立用户逃生退出窗口公式并提供 Foundry cast 穿透 ProxyAdmin 实操命令。",
   },
   en: {
-    h1: "Delta-Neutral Synthetic Dollar Audit: Negative Funding Burn, Reserve Runway, and Unwind Slippage",
-    tagLabel: "Synthetic USD",
-    cardDesc: "Stress-test delta-neutral synthetic dollars (long spot/LST + short perp) under bear-market negative funding: quantify reserve fund runway, unstaked supply APY subsidies, OI share caps, and unwind slippage with Foundry cast and derivatives API checks.",
+    h1: "L2 Security Council & Upgradeability Audit: Why \"Decentralized Rollups\" Can Still Be Drained Instantly",
+    tagLabel: "Security Council",
+    cardDesc: "Audit Ethereum L2 Security Councils and Stage 0/1/2 upgradeability red flags: learn why rollups with ZK or fault proofs can still be drained in one transaction via 0-second multisigs, calculate effective exit windows, and inspect L1 ProxyAdmin slots via Foundry cast.",
   },
 
   existingSlugsNewestFirst: [
+    'delta-neutral-synthetic-dollar-negative-funding-reserve-burn-verification-guide',
     'read-only-reentrancy-cross-protocol-lp-oracle-verification-guide',
     'onchain-active-addresses-tps-sybil-reverted-spam-verification-guide',
     'dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide',

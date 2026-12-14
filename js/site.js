@@ -165,6 +165,8 @@
 
   // Publish dates keyed by article URL — single source for the sidebar time labels.
   var DATES = {
+    '/en/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html': '2026-12-14 14:21:04',
+    '/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html': '2026-12-14 14:21:04',
     '/en/research/market/delta-neutral-synthetic-dollar-negative-funding-reserve-burn-verification-guide.html': '2026-12-14 10:36:51',
     '/research/market/delta-neutral-synthetic-dollar-negative-funding-reserve-burn-verification-guide.html': '2026-12-14 10:36:51',
     '/en/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html': '2026-12-11 16:36:16',

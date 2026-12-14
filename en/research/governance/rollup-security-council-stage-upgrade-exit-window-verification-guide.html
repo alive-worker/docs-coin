@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>L2 Security Council &amp; Upgradeability Audit: Why "Decentralized Rollups" Can Still Be Drained Instantly - Crypto Research</title>
+  <meta name="description" content="Audit Ethereum L2 Security Councils and Stage 0/1/2 upgradeability red flags: learn why rollups with ZK or fault proofs can still be drained in one transaction via 0-second multisigs, calculate effective exit windows, and inspect L1 ProxyAdmin slots via Foundry cast.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="L2 Security Council,rollup governance,Stage 2 rollup,exit window,ProxyAdmin,EIP-1967,TimelockController,bridge upgradeability,multisig backdoor,crypto research">
+  <link rel="canonical" href="https://coin.ponr.org/en/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Crypto Research Notes">
+  <meta property="og:title" content="L2 Security Council &amp; Upgradeability Audit: Why &quot;Decentralized Rollups&quot; Can Still Be Drained Instantly">
+  <meta property="og:description" content="Rollup security is capped by its weakest upgrade key, not its proofs. Quantify Stage 0/1/2 exit windows, 75% Security Council bars, and ProxyAdmin slots.">
+  <meta property="og:url" content="https://coin.ponr.org/en/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-14T14:21:04+08:00">
+  <meta property="article:modified_time" content="2026-12-14T14:21:04+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="Governance &amp; Asset Verification">
+  <meta property="article:tag" content="Security Council">
+  <meta property="article:tag" content="L2 Governance">
+  <meta property="article:tag" content="Exit Window">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-rollup-security-council-stage-upgrade-exit-window-verification-guide-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="L2 Security Council and Upgradeability Exit Window Audit Diagram">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="L2 Security Council &amp; Upgradeability Audit: Why &quot;Decentralized Rollups&quot; Can Still Be Drained Instantly">
+  <meta name="twitter:description" content="Verify L1 bridge ProxyAdmin ownership, effective user exit windows, and 75% Security Council independence using Foundry cast.">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-rollup-security-council-stage-upgrade-exit-window-verification-guide-en.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Crypto Research RSS" href="/en/feed.xml">
+  <meta name="theme-color" content="#6366f1">
+  <link rel="dns-prefetch" href="https://coingoswap.com">
+  <link rel="preload" as="image" href="/img/article-rollup-security-council-stage-upgrade-exit-window-verification-guide-en.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=769d0c30">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/en/#org", "name": "Crypto Research Notes", "alternateName": "加密货币研究", "url": "https://coin.ponr.org/en/", "email": "mailto:llf.worker@gmail.com", "description": "An English-language information site focused on crypto research methods and on-chain data, for learning and research purposes only — not investment advice.", "knowsAbout": ["crypto research","on-chain data analysis","L2 Security Council","rollup governance","Stage 2 rollup","exit window","ProxyAdmin","TimelockController"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/en/#website", "url": "https://coin.ponr.org/en/", "name": "Crypto Research Notes", "inLanguage": "en", "publisher": { "@id": "https://coin.ponr.org/en/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/en/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-rollup-security-council-stage-upgrade-exit-window-verification-guide-en.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/en/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html#webpage", "url": "https://coin.ponr.org/en/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html", "name": "L2 Security Council & Upgradeability Audit: Why \"Decentralized Rollups\" Can Still Be Drained Instantly - Crypto Research", "isPartOf": { "@id": "https://coin.ponr.org/en/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/en/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/en/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html#breadcrumb" }, "inLanguage": "en" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/en/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://coin.ponr.org/en/" },
+        { "@type": "ListItem", "position": 2, "name": "Governance & Asset Verification", "item": "https://coin.ponr.org/en/research/governance/" },
+        { "@type": "ListItem", "position": 3, "name": "L2 Security Council & Upgradeability Audit: Why \"Decentralized Rollups\" Can Still Be Drained Instantly", "item": "https://coin.ponr.org/en/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/en/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html#article", "headline": "L2 Security Council & Upgradeability Audit: Why \"Decentralized Rollups\" Can Still Be Drained Instantly", "description": "Audit Ethereum L2 Security Councils and Stage 0/1/2 upgradeability red flags: learn why rollups with ZK or fault proofs can still be drained in one transaction via 0-second multisigs, calculate effective exit windows, and inspect L1 ProxyAdmin slots via Foundry cast. Not investment advice.", "image": { "@id": "https://coin.ponr.org/en/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html#primaryimage" }, "articleSection": "Governance & Asset Verification", "isAccessibleForFree": true, "keywords": ["L2 Security Council","rollup governance","Stage 2 rollup","exit window","ProxyAdmin","EIP-1967"], "wordCount": 2090, "author": { "@id": "https://coin.ponr.org/en/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/en/#org" }, "datePublished": "2026-12-14T14:21:04+08:00", "dateModified": "2026-12-14T14:21:04+08:00", "inLanguage": "en", "mainEntityOfPage": { "@id": "https://coin.ponr.org/en/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/en/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/en/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why can an L2 with live ZK or fault proofs still be drained instantly by a team multisig?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because user deposits sit inside Ethereum L1 bridge proxy contracts. If the ProxyAdmin controlling that bridge is backed by a 0-second internal multisig (e.g., 3/5 or 4/6), an attacker or coerced signer never needs to break cryptography—they simply call upgradeTo() to swap in malicious bridge logic and sweep billions in one L1 transaction."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a rollup's Effective Exit Window, and why is a 5-day timelock useless on an Optimistic Rollup?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Effective Exit Window equals L1 Upgrade Timelock Delay minus L2 Canonical Withdrawal Delay. On an Optimistic Rollup with a 7-day challenge window, a 5-day upgrade timelock leaves 5 - 7 = -2 days, meaning malicious code executes before users can finish withdrawing to L1. Guaranteeing a 7-day escape window requires at least a 14-day timelock."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What are L2BEAT's Stage 1 and Stage 2 requirements for an L2 Security Council?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Stage 1 requires a Security Council with at least a 75% threshold, at least 8 members (e.g., 9/12), more than 50% external non-team signers, and at least a 7-day exit window for non-emergency upgrades. Stage 2 extends the exit window to at least 30 days, mandates permissionless proofs, and restricts Security Council intervention strictly to provable on-chain soundness bugs."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/en/" aria-label="Crypto Research Home">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">Crypto Research</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="/en/">Home</a>
+        <a href="/en/articles.html">All Articles</a>
+        <a href="/en/methodology.html">Methodology</a>
+        <a href="/en/about.html">About</a>
+        <a class="lang-switch" href="/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <button type="button" class="theme-toggle" aria-label="Toggle theme" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/en/research/governance/">Governance &amp; Asset Verification</a> / <span class="side-tag archive-tag archive-tag--indigo">Security Council</span></p>
+          <h1>L2 Security Council &amp; Upgradeability Audit: Why "Decentralized Rollups" Can Still Be Drained Instantly</h1>
+          <p class="article-summary">"Inheriting Ethereum L1 security" and "live ZK / fault proofs" headline nearly every L2 rollup launch. In reality, <strong>a rollup's true security ceiling is bounded by its weakest upgrade key, not its cryptography</strong>. As long as the Ethereum L1 bridge proxy holding billions in user deposits answers to a 0-second internal multisig, an attacker never needs to forge a proof—one <code>upgradeTo()</code> call can drain the entire bridge. This guide breaks down L2BEAT Stage 0/1/2 governance criteria, quantifies effective exit windows, and provides Foundry cast commands to trace <code>ProxyAdmin</code> control on-chain.</p>
+          <p class="article-meta"><span><a href="/en/about.html#author">ipfsWeb</a></span> · Crypto Research Editorial · Published <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-14T14:21:04+08:00">2026-12-14 14:21:04</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-rollup-security-council-stage-upgrade-exit-window-verification-guide-en.svg" alt="L2 Security Council and Upgradeability Exit Window Audit Diagram" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">Verification Checklist: Auditing L2 Bridge Upgrade Keys &amp; Security Councils</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>Compute Effective Exit Window</strong>: Subtract canonical withdrawal delay from L1 upgrade timelock delay; any result under <code>7</code> days (or <code>≤ 0</code>) traps users against malicious upgrades.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Verify Security Council Threshold &amp; Independence</strong>: Confirm the L1 council enforces <code>≥ 75%</code> quorum with <code>≥ 8</code> signers (e.g., <code>9/12</code>) and <code>&gt; 50%</code> external non-team members.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Inspect 0-Second Overrides &amp; Guardian Pauses</strong>: Check for direct <code>Upgrader</code> paths bypassing DAO timelocks and whether a low-threshold <code>Guardian</code> can pause withdrawals indefinitely.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Trace EIP-1967 Admin Slots On-Chain</strong>: Query slot <code>0xb531...6103</code> on the L1 bridge proxy and follow ownership down to the final <code>TimelockController</code> and Safe signer list.</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. Why Cutting-Edge Proofs Cannot Defend Against a 0-Second Upgrade Multisig</h2>
+              <p>Users routinely assume that bridging ETH or USDC to a ZK-Rollup or Optimistic Rollup grants Ethereum L1 security guarantees. That assumption only holds when <strong>the L1 escrow bridge is immutable, or users have guaranteed time to force-exit to L1 before any malicious code upgrade takes effect</strong>.</p>
+              <p>In practice, many high-TVL rollups remain in <strong>Stage 0 (full training wheels)</strong>. Even when sophisticated validity verifiers or fault-dispute games are deployed, the L1 escrow proxy (such as <code>OptimismPortal</code>, <code>Bridge</code>, or <code>DiamondProxy</code>) sits behind an upgradeable <code>ProxyAdmin</code> owned by a <code>3/5</code> or <code>4/6</code> team multisig with a <strong>0-second</strong> delay. From a trust perspective, that architecture is indistinguishable from a custodial multisig bridge: compromised keys, legal coercion, or insider collusion can swap in a malicious implementation and sweep 100% of bridged TVL in a single 12-second block.</p>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. Quantitative Governance Matrix: Stage 0/1/2 Criteria &amp; Exit Window Math</h2>
+              <p>Under Vitalik Buterin's training-wheels milestones and the L2BEAT Stages framework, the single most critical quantitative check is the <strong>Effective Exit Window</strong>:</p>
+              <pre><code>Effective_Exit_Window = L1_Upgrade_Timelock_Delay - L2_Canonical_Withdrawal_Delay</code></pre>
+              <p>This subtraction exposes a widespread illusion. Suppose an Optimistic Rollup enforces a <strong>7-day</strong> withdrawal challenge period and advertises a "<strong>5-day</strong> upgrade timelock." Plugging both values into the formula gives <code>5 - 7 = -2 days</code>—an effective exit window of <strong>zero</strong>. Even if every user initiates an L1 forced withdrawal the instant a malicious upgrade is queued, the hostile code executes on day 5 before withdrawals unlock on day 7. Delivering a genuine 7-day Stage 1 escape window therefore requires at least a <strong>14-day</strong> L1 timelock, while Stage 2's 30-day exit window demands <strong>37 days</strong>.</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Governance Dimension</th>
+                    <th>Stage 2 Endgame Standard</th>
+                    <th>Stage 1 Minimum Bar</th>
+                    <th>Stage 0 Custodial Red Flag</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Effective Exit Window</strong></td>
+                    <td class="pos">≥ 30 Days (net of withdrawal)</td>
+                    <td>≥ 7 Days (non-emergency)</td>
+                    <td class="neg">0 Days / Instant 0s Upgrade</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Security Council Quorum</strong></td>
+                    <td class="pos">≥ 75% &amp; ≥ 8 Signers (e.g. 9/12)</td>
+                    <td>≥ 75% &amp; ≥ 8 Signers</td>
+                    <td class="neg">&lt; 67% or Small Multisig (3/5)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>External Signer Independence</strong></td>
+                    <td class="pos">&gt; 50% Outside Team/Foundation</td>
+                    <td>&gt; 50% External Entities</td>
+                    <td class="neg">100% Internal or Anonymous Keys</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Emergency Action Scope</strong></td>
+                    <td class="pos">Strictly Provable On-Chain Bugs</td>
+                    <td>May Override Fault Proofs</td>
+                    <td class="neg">Arbitrary Bridge Swap or Root Override</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. Three Hidden Escape Hatches: Fast-Track Bypasses, Indefinite Pauses, and Whitelists</h2>
+              <p>Even when a rollup's primary DAO enforces a 14-day timelock, audit three recurring governance backdoors that quietly reintroduce custodial trust:</p>
+              <ol>
+                <li><strong>Dual-Track 0-Second Security Council Bypass</strong>: A <code>ProxyAdmin</code> often accepts calls from both a 14-day DAO timelock and a 0-second Emergency Security Council. If that council is an unrestricted internal <code>4/7</code> multisig, the 14-day timelock is purely cosmetic.</li>
+                <li><strong>Indefinite Guardian Withdrawal Pause</strong>: In OP Stack deployments, the <code>SuperchainConfig</code> <code>guardian</code> can invoke <code>pause()</code> to halt all L1 withdrawals. Without an automatic expiry or high-quorum check, a low-threshold <code>2/3</code> guardian can freeze billions indefinitely.</li>
+                <li><strong>Permissioned Proposer / Challenger Whitelists</strong>: Live fault-proof contracts provide zero censorship resistance if only a whitelisted foundation address is permitted to post or challenge state roots.</li>
+              </ol>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. Live CLI Audit: Trace Any L2 Bridge's Real Upgrade Controller in 60 Seconds</h2>
+              <p>Skip roadmap slide decks and inspect the Ethereum L1 bridge proxy directly via Foundry <code>cast</code>—reading the EIP-1967 admin storage slot, timelock delay, and final Safe Security Council threshold:</p>
+              <pre><code># Set an Ethereum mainnet RPC and target L2 bridge proxy (EIP-1967 example)
+RPC=https://eth.llamarpc.com
+L1_BRIDGE_PROXY=0xbEb5Fc579115071764c7423A4f12eDde41f106Ed  # Example: L1 OptimismPortal proxy
+
+# 1. Read the EIP-1967 admin slot: bytes32(uint256(keccak256('eip1967.proxy.admin')) - 1)
+ADMIN_SLOT=0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103
+PROXY_ADMIN=$(cast storage $L1_BRIDGE_PROXY $ADMIN_SLOT --rpc-url $RPC | cast parse-bytes32-address)
+echo "ProxyAdmin: $PROXY_ADMIN"
+
+# 2. Resolve ProxyAdmin owner (typically a TimelockController or multisig)
+OWNER=$(cast call $PROXY_ADMIN "owner()(address)" --rpc-url $RPC)
+echo "ProxyAdmin Owner: $OWNER"
+
+# 3. Query OpenZeppelin TimelockController minimum delay in seconds (7d=604800, 14d=1209600)
+cast call $OWNER "getMinDelay()(uint256)" --rpc-url $RPC
+
+# 4. If controlled by a Gnosis Safe Security Council, inspect threshold and full owner set
+SAFE_COUNCIL=$OWNER
+cast call $SAFE_COUNCIL "getThreshold()(uint256)" --rpc-url $RPC
+cast call $SAFE_COUNCIL "getOwners()(address[])" --rpc-url $RPC</code></pre>
+              <p>Whenever on-chain inspection returns <code>getMinDelay() == 0</code> or a small internal multisig (e.g., <code>3/5</code>), classify that network strictly as a <strong>high-trust custodial bridge</strong> regardless of its ZK marketing, and cap idle treasury allocations accordingly.</p>
+            </section>
+
+            <aside class="article-aside">
+              <p>Promotional Notice: After auditing an L2's Security Council threshold and effective exit window, researchers and treasury managers often rotate idle capital out of Stage 0 multisig chains back to Ethereum L1 or mature Stage 1/2 rollups. For streamlined, transparent cross-chain swaps alongside your governance due diligence, explore <a href="https://coingoswap.com" target="_blank" rel="sponsored nofollow noopener">CoingoSwap Cross-Chain Swap</a>. This notice is provided for reference only, is unrelated to rollup governance verification, and does not constitute investment advice. Always evaluate bridge and upgradeability risks independently.</p>
+            </aside>
+          </div>
+
+          <div class="article-sidebar">
+            <nav class="toc" aria-label="On this page">
+              <h2>On this page</h2>
+              <ol>
+                <li><a href="#sec-1">1. Why Proofs Cannot Stop a 0-Second Multisig</a></li>
+                <li><a href="#sec-2">2. Quantitative Matrix: Stage 0/1/2 &amp; Exit Window</a></li>
+                <li><a href="#sec-3">3. Three Hidden Escape Hatches in L2 Governance</a></li>
+                <li><a href="#sec-4">4. Live CLI Audit via Foundry cast</a></li>
+              </ol>
+            </nav>
+            <aside class="references" aria-label="Primary sources">
+              <h2>Primary sources</h2>
+              <ul>
+                <li>L2BEAT Rollup Stages Specification: <a href="https://l2beat.com/stages" target="_blank" rel="noopener nofollow">L2BEAT Rollup Stages Framework &amp; Security Council Criteria</a></li>
+                <li>Vitalik Buterin's Rollup Milestones Proposal: <a href="https://ethereum-magicians.org/t/proposed-milestones-for-rollups-taking-off-training-wheels/11571" target="_blank" rel="noopener nofollow">Ethereum Magicians: Proposed Milestones for Rollups Taking Off Training Wheels</a></li>
+                <li>EIP-1967 Proxy Storage Slots Standard: <a href="https://eips.ethereum.org/EIPS/eip-1967" target="_blank" rel="noopener nofollow">EIP-1967: Standard Proxy Storage Slots (Admin Slot)</a></li>
+                <li>Foundry Cast CLI Reference: <a href="https://book.getfoundry.sh/reference/cast/cast-storage" target="_blank" rel="noopener nofollow">Foundry Book: cast storage &amp; cast call Documentation</a></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+        <aside class="related" aria-label="Related research">
+          <h2>Related research</h2>
+          <ul>
+          <li><a href="/en/research/governance/safe-multisig-module-fallback-guard-bypass-verification-guide.html">Safe Multisig Hidden Backdoors Audit: Module, Fallback Handler &amp; Guard Bypass</a></li>
+          <li><a href="/en/research/governance/dao-treasury-multisig-timelock-verification-guide.html">DAO Treasury Multisig &amp; Timelock Verification Guide</a></li>
+          <li><a href="/en/research/governance/dao-emergency-proposal-timelock-bypass-verification-guide.html">DAO Emergency Proposal Timelock Bypass Verification Guide</a></li>
+          <li><a href="/en/research/protocol/rollup-forced-exit-sequencer-censorship-guide.html">Rollup Forced Exit &amp; Sequencer Censorship Verification Guide</a></li>
+          </ul>
+        </aside>
+        <div class="back-row"><a href="/en/articles.html">All articles</a></div>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-foot site-foot--rich">
+    <div class="site-foot-grid">
+      <div class="site-foot-brand">
+        <img src="/favicon.svg" width="32" height="32" alt="" aria-hidden="true">
+        <div>
+          <span class="site-foot-brand-name">Crypto Research Notes</span>
+          <p class="site-foot-desc">A research publication focused on crypto methodology and on-chain data, providing analytical frameworks and metric verification to help readers systematically evaluate crypto protocols.</p>
+        </div>
+      </div>
+      <div class="site-foot-col site-foot-col--topics">
+        <h3>Featured Topics</h3>
+        <ul>
+          <li><a href="/en/articles.html?topic=basics">Research Fundamentals</a></li>
+          <li><a href="/en/articles.html?topic=protocol">Protocol &amp; Infrastructure Risk</a></li>
+          <li><a href="/en/articles.html?topic=market">Market Structure &amp; Liquidity</a></li>
+          <li><a href="/en/articles.html?topic=governance">Governance &amp; Asset Verification</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col">
+        <h3>Site</h3>
+        <ul>
+          <li><a href="/en/articles.html">All Articles</a></li>
+          <li><a href="/en/about.html">About</a></li>
+          <li><a href="/en/methodology.html">Methodology</a></li>
+          <li><a href="/en/feed.xml">RSS Feed</a></li>
+          <li><a href="https://github.com/alive-worker/docs-coin" target="_blank" rel="noopener">GitHub Repository</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col site-foot-col--friends">
+        <h3>Friendly Links</h3>
+        <ul>
+          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">AI System</a></li>
+          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">AI Sub</a></li>
+          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">Chain Swap</a></li>
+          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">Virtual Card</a></li>
+          <li><a href="https://chdh.me/" target="_blank" rel="noopener">Global Nav</a></li>
+          <li><a href="https://crypto-blog-phi.vercel.app/" target="_blank" rel="noopener">Crypto Blog</a></li>
+          <li><a href="https://swap.forlines.org/" target="_blank" rel="noopener">Crypto Guide</a></li>
+          <li><a href="https://www.ie9.cc/" target="_blank" rel="noopener">Crypto News</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 Crypto Research Notes · <a href="/en/about.html">About and Disclaimer</a></p>
+      <p>Content is for educational and research purposes only and does not constitute investment advice. Crypto assets carry substantial volatility risk; make decisions responsibly.</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=79499a93" defer></script>
+</body>
+</html>
