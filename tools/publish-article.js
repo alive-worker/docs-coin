@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'read-only-reentrancy-cross-protocol-lp-oracle-verification-guide',
-  publishedISO: '2026-12-11T16:36:16+08:00',
-  tagColor: 'teal',
-  topic: 'protocol',
+  slug: 'delta-neutral-synthetic-dollar-negative-funding-reserve-burn-verification-guide',
+  publishedISO: '2026-12-14T10:36:51+08:00',
+  tagColor: 'amber',
+  topic: 'market',
 
   zh: {
-    h1: "智能合约只读重入核验：为何 nonReentrant 挡不住跨协议 LP 价格操纵？",
-    tagLabel: "只读重入",
-    cardDesc: "深度拆解 DeFi 跨协议只读重入(Read-Only Reentrancy)漏洞原理：揭示为何上游 Curve/Balancer 池子加满 nonReentrant 锁依然会在 ETH 回调窗口暴露虚高 get_virtual_price() 击穿下游借贷协议，提供工业级重入锁探针代码与 Foundry cast 链上审计命令。",
+    h1: "Delta 中性合成美元核验：负资金费率失血、储备金跑道与平仓滑点压力测试",
+    tagLabel: "合成美元",
+    cardDesc: "深度拆解 Delta 中性合成美元（现货多头+永续空头）在熊市负资金费率下的真实承压极限：量化储备金跑道天数、未质押筹码收益补贴乘数、全网 OI 占比平仓滑点与 LST 基差脱锚风险，附 Foundry cast 与衍生品公开 API 独立审计命令。",
   },
   en: {
-    h1: "Read-Only Reentrancy Audit: Why nonReentrant Fails Against Cross-Protocol LP Oracle Exploits",
-    tagLabel: "Read-Only",
-    cardDesc: "Dissect cross-protocol Read-Only Reentrancy in DeFi: learn why nonReentrant locks on upstream Curve or Balancer pools still expose inflated get_virtual_price() values during ETH callbacks to drain downstream lending markets, with lock-probe code and Foundry cast audit commands.",
+    h1: "Delta-Neutral Synthetic Dollar Audit: Negative Funding Burn, Reserve Runway, and Unwind Slippage",
+    tagLabel: "Synthetic USD",
+    cardDesc: "Stress-test delta-neutral synthetic dollars (long spot/LST + short perp) under bear-market negative funding: quantify reserve fund runway, unstaked supply APY subsidies, OI share caps, and unwind slippage with Foundry cast and derivatives API checks.",
   },
 
   existingSlugsNewestFirst: [
+    'read-only-reentrancy-cross-protocol-lp-oracle-verification-guide',
     'onchain-active-addresses-tps-sybil-reverted-spam-verification-guide',
     'dao-treasury-rfv-governance-takeover-quorum-cost-verification-guide',
     'amm-lvr-jit-liquidity-passive-lp-markout-verification-guide',
