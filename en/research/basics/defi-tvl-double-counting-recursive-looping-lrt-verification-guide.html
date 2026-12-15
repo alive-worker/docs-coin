@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DeFi TVL Double-Counting Audit: Stripping LST/LRT Rehypothecation and Recursive Looping Inflation - Crypto Research</title>
+  <meta name="description" content="Audit inflated DeFi and L2 TVL headlines: learn how one ETH staked into LST, restaked into LRT, wrapped into Pendle, and looped at 93% E-Mode LTV inflates TVL 4x–14x, and verify real net equity via DeFiLlama API and Foundry cast.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="DeFi TVL audit,TVL double counting,LRT rehypothecation,recursive looping,E-Mode LTV,Pool2 staking,stablecoin net inflows,DeFiLlama API,on-chain fundamentals,crypto research">
+  <link rel="canonical" href="https://coin.ponr.org/en/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Crypto Research Notes">
+  <meta property="og:title" content="DeFi TVL Double-Counting Audit: Stripping LST/LRT Rehypothecation and Recursive Looping Inflation">
+  <meta property="og:description" content="One ETH staked, restaked, and looped at 93% LTV can inflate headline TVL 14x. Use our four-tier filtering matrix and CLI commands to measure real net inflows.">
+  <meta property="og:url" content="https://coin.ponr.org/en/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-15T10:31:08+08:00">
+  <meta property="article:modified_time" content="2026-12-15T10:31:08+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="Research Foundations">
+  <meta property="article:tag" content="TVL Audit">
+  <meta property="article:tag" content="Double Counting">
+  <meta property="article:tag" content="Recursive Looping">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-defi-tvl-double-counting-recursive-looping-lrt-verification-guide-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="DeFi TVL Double-Counting and Recursive Looping Inflation Audit Diagram">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DeFi TVL Double-Counting Audit: Stripping LST/LRT Rehypothecation and Recursive Looping Inflation">
+  <meta name="twitter:description" content="Strip LST/LRT rehypothecation, 1/(1-LTV) lending loops, and governance-token staking from DeFi TVL headlines using DeFiLlama API and Foundry cast.">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-defi-tvl-double-counting-recursive-looping-lrt-verification-guide-en.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Crypto Research RSS" href="/en/feed.xml">
+  <meta name="theme-color" content="#0071e3">
+  <link rel="dns-prefetch" href="https://coingoswap.com">
+  <link rel="preload" as="image" href="/img/article-defi-tvl-double-counting-recursive-looping-lrt-verification-guide-en.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=769d0c30">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/en/#org", "name": "Crypto Research Notes", "alternateName": "加密货币研究", "url": "https://coin.ponr.org/en/", "email": "mailto:llf.worker@gmail.com", "description": "An English-language information site focused on crypto research methods and on-chain data, for learning and research purposes only — not investment advice.", "knowsAbout": ["crypto research","on-chain data analysis","DeFi TVL audit","TVL double counting","LRT rehypothecation","recursive looping","stablecoin net inflows"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/en/#website", "url": "https://coin.ponr.org/en/", "name": "Crypto Research Notes", "inLanguage": "en", "publisher": { "@id": "https://coin.ponr.org/en/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/en/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-defi-tvl-double-counting-recursive-looping-lrt-verification-guide-en.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/en/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html#webpage", "url": "https://coin.ponr.org/en/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html", "name": "DeFi TVL Double-Counting Audit: Stripping LST/LRT Rehypothecation and Recursive Looping Inflation - Crypto Research", "isPartOf": { "@id": "https://coin.ponr.org/en/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/en/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/en/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html#breadcrumb" }, "inLanguage": "en" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/en/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://coin.ponr.org/en/" },
+        { "@type": "ListItem", "position": 2, "name": "Research Foundations", "item": "https://coin.ponr.org/en/research/basics/" },
+        { "@type": "ListItem", "position": 3, "name": "DeFi TVL Double-Counting Audit: Stripping LST/LRT Rehypothecation and Recursive Looping Inflation", "item": "https://coin.ponr.org/en/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/en/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html#article", "headline": "DeFi TVL Double-Counting Audit: Stripping LST/LRT Rehypothecation and Recursive Looping Inflation", "description": "Audit inflated DeFi and L2 TVL headlines: learn how one ETH staked into LST, restaked into LRT, wrapped into Pendle, and looped at 93% E-Mode LTV inflates TVL 4x–14x, and verify real net equity via DeFiLlama API and Foundry cast. Not investment advice.", "image": { "@id": "https://coin.ponr.org/en/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html#primaryimage" }, "articleSection": "Research Foundations", "isAccessibleForFree": true, "keywords": ["DeFi TVL audit","TVL double counting","LRT rehypothecation","recursive looping","E-Mode LTV","stablecoin net inflows"], "wordCount": 2090, "author": { "@id": "https://coin.ponr.org/en/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/en/#org" }, "datePublished": "2026-12-15T10:31:08+08:00", "dateModified": "2026-12-15T10:31:08+08:00", "inLanguage": "en", "mainEntityOfPage": { "@id": "https://coin.ponr.org/en/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/en/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/en/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why is headline DeFi TVL often far higher than actual external capital entering an ecosystem?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because of derivative receipt double-counting and recursive lending loops. A single native ETH staked into an LST, restaked into an LRT, deposited into a yield-splitting pool, and looped in a high-LTV lending market remains 1 ETH of base collateral, yet inflates aggregated headline TVL by 4x to 14x."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much can a 93% E-Mode LTV lending loop inflate gross supplied TVL?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Using the geometric series formula 1 / (1 - LTV), an 80% LTV loop multiplies principal up to 5.0x in gross deposits, while a 93% E-Mode LTV loop turns $1 of true equity into $14.29 of headline supplied TVL—even though net unborrowed equity remains strictly $1."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can researchers quickly test whether an L2 or DeFi chain's TVL surge is organic capital?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Cross-check three manipulation-resistant metrics: disable Staking, Pool2, and Borrows toggles to isolate core deduplicated TVL; compare against net minting of canonical stablecoins (USDC/USDT); and subtract on-chain debtToken supply from aToken supply to verify real unborrowed liquidity."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/en/" aria-label="Crypto Research Home">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">Crypto Research</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="/en/">Home</a>
+        <a href="/en/articles.html">All Articles</a>
+        <a href="/en/methodology.html">Methodology</a>
+        <a href="/en/about.html">About</a>
+        <a class="lang-switch" href="/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <button type="button" class="theme-toggle" aria-label="Toggle theme" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/en/research/basics/">Research Foundations</a> / <span class="side-tag archive-tag archive-tag--blue">TVL Audit</span></p>
+          <h1>DeFi TVL Double-Counting Audit: Stripping LST/LRT Rehypothecation and Recursive Looping Inflation</h1>
+          <p class="article-summary">"$3B Ecosystem TVL — Up 180% in 30 Days" is the go-to headline for emerging L2s and DeFi protocols seeking liquidity and valuation premiums. Yet in an era of composable liquid staking (LSTs), liquid restaking (LRTs), yield-splitting (PT/YT), and high-LTV recursive borrowing, <strong>headline TVL no longer equals net external capital inflows</strong>. A single $3,000 ETH routed through four layers plus a flash-loan loop can fabricate $12,000–$40,000 in gross deposits. This guide maps the four-layer rehypothecation stack, derives the <code>1 / (1 - LTV)</code> looping multiplier, and provides DeFiLlama API and Foundry cast commands to recover true net equity.</p>
+          <p class="article-meta"><span><a href="/en/about.html#author">ipfsWeb</a></span> · Crypto Research Editorial · Published <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-15T10:31:08+08:00">2026-12-15 10:31:08</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-defi-tvl-double-counting-recursive-looping-lrt-verification-guide-en.svg" alt="DeFi TVL Double-Counting and Recursive Looping Inflation Audit Diagram" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">Verification Checklist: Filtering Real Capital from Inflated TVL</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>Strip Derivative Receipt Double-Counting</strong>: Measure native ETH/stablecoin share versus wrapped receipts (LST/LRT/LP/PT); multi-layer stacking routinely counts the same collateral <code>3x–4x</code>.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Deduct Recursive Borrowing Loops</strong>: On E-Mode markets (e.g., <code>93% LTV</code>), compute <code>aToken.totalSupply() - debtToken.totalSupply()</code> rather than trusting gross supplied deposits.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Disable Staking &amp; Pool2 Toggles</strong>: Check whether marketing banners include self-issued governance token staking; if removing native tokens cuts TVL by <code>&gt;45%</code>, external demand is weak.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Anchor to Canonical Stablecoin Net Flows</strong>: Compare TVL growth against net minting of native USDC/USDT; a <code>150%</code> TVL jump with flat stablecoin supply signals internal looping or price drift.</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. How One ETH Fabricates $12,000+ in Headline TVL: The Four-Layer Stack</h2>
+              <p>Unlike consolidated corporate balance sheets that eliminate intercompany entries, smart contracts simply sum ERC-20 balances held at their own addresses. Every time a user deposits a receipt token from Protocol A into Protocol B, aggregate ecosystem TVL swells without a single new dollar entering crypto. Trace <strong>1 native ETH ($3,000)</strong> through four common layers:</p>
+              <ol>
+                <li><strong>Layer 1 (Liquid Staking — LST)</strong>: Stake 1 ETH to mint 1 stETH — adds <strong>$3,000</strong> of real base collateral;</li>
+                <li><strong>Layer 2 (Liquid Restaking — LRT)</strong>: Deposit 1 stETH into an LRT protocol to mint 1 eETH/ezETH — adds <strong>+$3,000</strong> to LRT TVL ($6,000 cumulative);</li>
+                <li><strong>Layer 3 (Yield Tokenization / DEX LP)</strong>: Deposit 1 LRT into Pendle or a DEX pool for PT/LP receipts — adds <strong>+$3,000</strong> ($9,000 cumulative);</li>
+                <li><strong>Layer 4 (Recursive Lending Loop)</strong>: Supply the receipt into an E-Mode money market at <code>90% LTV</code>, borrow ETH, restake, and loop four times — inflating gross supplied TVL by another <strong>+$10,000+</strong>.</li>
+              </ol>
+              <p>Across all four layers, actual base economic collateral never exceeded <strong>1 ETH ($3,000)</strong>. Summing unadjusted protocol TVLs overstates real capital inflows by <strong>4x to 10x</strong>.</p>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. Quantitative Filtering Matrix: The 1 / (1 - LTV) Multiplier &amp; Four Red Flags</h2>
+              <p>During points-farming campaigns, one-click flash-loan loopers recursively supply LRTs and borrow ETH to farm multiplied points. The theoretical ceiling on gross supplied TVL follows a simple geometric series:</p>
+              <pre><code>Max_Gross_Supplied_TVL = Real_Principal / (1 - LTV)</code></pre>
+              <p>At a standard <code>80% LTV</code>, $1 of principal inflates to <strong>$5.00</strong> in gross deposits; under correlated ETH/LST <code>E-Mode 93% LTV</code>, $1 of real equity manufactures up to <strong>$14.29</strong> of headline supplied TVL (of which $13.29 is recursive debt). Audit any chain or protocol against four filtering benchmarks:</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>TVL Filtering Metric</th>
+                    <th>Healthy Organic Benchmark</th>
+                    <th>Inflated / Looped Red Flag</th>
+                    <th>Diagnostic Purpose</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Total TVL / Canonical Stablecoins</strong></td>
+                    <td class="pos">&lt; 3.5x (aligned inflows)</td>
+                    <td class="neg">&gt; 8.0x with flat stables</td>
+                    <td>Verifies genuine external USD liquidity rather than token recursion</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Wrapped Receipt Share (LST/LRT/LP)</strong></td>
+                    <td class="pos">&lt; 35%</td>
+                    <td class="neg">&gt; 70% (deeply stacked)</td>
+                    <td>Quantifies double-counting and correlated depeg contagion</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Lending Loop Ratio (Supplied / Net Equity)</strong></td>
+                    <td class="pos">&lt; 2.0x</td>
+                    <td class="neg">&gt; 4.5x (8x+ in E-Mode)</td>
+                    <td>Separates points-farming debt from withdrawable net reserves</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Native Token Share (Staking + Pool2)</strong></td>
+                    <td class="pos">&lt; 15%</td>
+                    <td class="neg">&gt; 45% (self-referential)</td>
+                    <td>Strips self-issued governance tokens from collateral valuation</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. Why Looped TVL Triggers Non-Linear Deleveraging Cascades</h2>
+              <p>Double-counted TVL is not just a vanity distortion—it is a <strong>fragility amplifier</strong>. When points campaigns end, borrow rates exceed staking yields, or an LRT trades at a 2%–3% discount, 10x recursive loops unwind simultaneously. Because every $1 of real equity supports $10 of gross TVL, a 10% exit by leveraged farmers can wipe out over 50% of headline TVL overnight and spike money-market utilization to <code>100%</code>, trapping even unleveraged passive depositors behind illiquid pools.</p>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. Independent CLI Audit: Recover Net TVL via DeFiLlama API &amp; Foundry cast</h2>
+              <p>Break down any protocol's core deduplicated TVL versus borrowed and self-staked components via DeFiLlama's public API, and verify exact on-chain net unborrowed liquidity via Foundry <code>cast</code>:</p>
+              <pre><code># 1. Inspect core deduplicated TVL vs borrowed, staking, and pool2 via DeFiLlama API
+# Computes InflationMultiplier = (coreTVL + borrowed + staking + pool2) / coreTVL
+PROTOCOL=aave-v3
+curl -s "https://api.llama.fi/protocol/$PROTOCOL" | jq '
+  .currentChainTvls as $c |
+  {
+    coreTVL_USD: ([$c | to_entries[] | select(.key | test("borrowed|staking|pool2|doublecounted") | not) | .value] | add // 0),
+    borrowed_USD: ($c.borrowed // 0),
+    staking_USD: ($c.staking // 0),
+    pool2_USD: ($c.pool2 // 0)
+  } | . + {
+    grossHeadline_USD: (.coreTVL_USD + .borrowed_USD + .staking_USD + .pool2_USD),
+    inflationMultiplier: ((.coreTVL_USD + .borrowed_USD + .staking_USD + .pool2_USD) / (.coreTVL_USD + 1))
+  }'
+
+# 2. Query on-chain aToken vs variableDebtToken supply (Example: Aave V3 Ethereum WETH)
+# True Unborrowed Net Liquidity = aToken.totalSupply() - variableDebtToken.totalSupply()
+RPC=https://eth.llamarpc.com
+AWETH=0x4d5F47FA6A74757f35C14fD3a6Ef8E3C9BC514E8
+DEBT_WETH=0xeA51d7853EEFb32b6ee06b1C12E6dcCA88Be0fFE
+
+cast call $AWETH "totalSupply()(uint256)" --rpc-url $RPC
+cast call $DEBT_WETH "totalSupply()(uint256)" --rpc-url $RPC</code></pre>
+              <p>Subtracting <code>variableDebtToken.totalSupply()</code> from <code>aToken.totalSupply()</code> reveals the true withdrawable liquidity buffer. Whenever a protocol's <code>inflationMultiplier</code> exceeds <code>2.5x</code> while canonical stablecoin supply stagnates, apply a steep discount to headline MCap/TVL valuation ratios.</p>
+            </section>
+
+            <aside class="article-aside">
+              <p>Promotional Notice: After auditing DeFi and L2 TVL inflation to separate recursively looped ecosystems from chains with real canonical stablecoin inflows, active participants often rotate capital across networks. For streamlined, transparent cross-chain swaps alongside your on-chain due diligence, explore <a href="https://coingoswap.com" target="_blank" rel="sponsored nofollow noopener">CoingoSwap Cross-Chain Swap</a>. This notice is provided for reference only, is unrelated to TVL accounting forensics, and does not constitute investment advice. Always evaluate liquidity and deleveraging risks independently.</p>
+            </aside>
+          </div>
+
+          <div class="article-sidebar">
+            <nav class="toc" aria-label="On this page">
+              <h2>On this page</h2>
+              <ol>
+                <li><a href="#sec-1">1. How 1 ETH Fabricates 4x+ Headline TVL</a></li>
+                <li><a href="#sec-2">2. Quantitative Matrix: 1/(1-LTV) &amp; Red Flags</a></li>
+                <li><a href="#sec-3">3. Why Looped TVL Triggers Deleveraging Cascades</a></li>
+                <li><a href="#sec-4">4. Live CLI Audit via DeFiLlama API &amp; cast</a></li>
+              </ol>
+            </nav>
+            <aside class="references" aria-label="Primary sources">
+              <h2>Primary sources</h2>
+              <ul>
+                <li>DeFiLlama TVL Methodology &amp; Double Counting: <a href="https://docs.llama.fi/list-your-project/what-to-include-as-tvl" target="_blank" rel="noopener nofollow">DeFiLlama Docs: What to Include as TVL &amp; Double Counting Rules</a></li>
+                <li>DeFiLlama Public REST API Docs: <a href="https://defillama.com/docs/api" target="_blank" rel="noopener nofollow">DeFiLlama API Reference: /protocol/{slug} Breakdown</a></li>
+                <li>Aave V3 Efficiency Mode Specification: <a href="https://aave.com/docs/concepts/efficiency-mode" target="_blank" rel="noopener nofollow">Aave V3 Documentation: Efficiency Mode (E-Mode) &amp; Debt Accounting</a></li>
+                <li>Foundry Cast CLI Reference: <a href="https://book.getfoundry.sh/reference/cast/cast-call" target="_blank" rel="noopener nofollow">Foundry Book: cast call Documentation</a></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+        <aside class="related" aria-label="Related research">
+          <h2>Related research</h2>
+          <ul>
+          <li><a href="/en/research/basics/defi-protocol-mcap-tvl-ratio-verification-guide.html">DeFi Protocol MCap/TVL Ratio Verification Guide</a></li>
+          <li><a href="/en/research/basics/defi-protocol-fees-revenue-token-incentives-earnings-verification-guide.html">DeFi Protocol Fees vs. True Revenue Check: Take Rate &amp; Token Incentives</a></li>
+          <li><a href="/en/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html">On-Chain Active Addresses &amp; TPS Audit: Filtering Sybil Bots, Zero-Value Dust, and Reverted Spam</a></li>
+          <li><a href="/en/research/governance/chain-tvl-concentration-verification-guide.html">Chain TVL Concentration &amp; Single-Protocol Dependency Verification Guide</a></li>
+          </ul>
+        </aside>
+        <div class="back-row"><a href="/en/articles.html">All articles</a></div>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-foot site-foot--rich">
+    <div class="site-foot-grid">
+      <div class="site-foot-brand">
+        <img src="/favicon.svg" width="32" height="32" alt="" aria-hidden="true">
+        <div>
+          <span class="site-foot-brand-name">Crypto Research Notes</span>
+          <p class="site-foot-desc">A research publication focused on crypto methodology and on-chain data, providing analytical frameworks and metric verification to help readers systematically evaluate crypto protocols.</p>
+        </div>
+      </div>
+      <div class="site-foot-col site-foot-col--topics">
+        <h3>Featured Topics</h3>
+        <ul>
+          <li><a href="/en/articles.html?topic=basics">Research Fundamentals</a></li>
+          <li><a href="/en/articles.html?topic=protocol">Protocol &amp; Infrastructure Risk</a></li>
+          <li><a href="/en/articles.html?topic=market">Market Structure &amp; Liquidity</a></li>
+          <li><a href="/en/articles.html?topic=governance">Governance &amp; Asset Verification</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col">
+        <h3>Site</h3>
+        <ul>
+          <li><a href="/en/articles.html">All Articles</a></li>
+          <li><a href="/en/about.html">About</a></li>
+          <li><a href="/en/methodology.html">Methodology</a></li>
+          <li><a href="/en/feed.xml">RSS Feed</a></li>
+          <li><a href="https://github.com/alive-worker/docs-coin" target="_blank" rel="noopener">GitHub Repository</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col site-foot-col--friends">
+        <h3>Friendly Links</h3>
+        <ul>
+          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">AI System</a></li>
+          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">AI Sub</a></li>
+          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">Chain Swap</a></li>
+          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">Virtual Card</a></li>
+          <li><a href="https://chdh.me/" target="_blank" rel="noopener">Global Nav</a></li>
+          <li><a href="https://crypto-blog-phi.vercel.app/" target="_blank" rel="noopener">Crypto Blog</a></li>
+          <li><a href="https://swap.forlines.org/" target="_blank" rel="noopener">Crypto Guide</a></li>
+          <li><a href="https://www.ie9.cc/" target="_blank" rel="noopener">Crypto News</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 Crypto Research Notes · <a href="/en/about.html">About and Disclaimer</a></p>
+      <p>Content is for educational and research purposes only and does not constitute investment advice. Crypto assets carry substantial volatility risk; make decisions responsibly.</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=b81d19d6" defer></script>
+</body>
+</html>

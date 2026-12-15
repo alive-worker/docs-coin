@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'rollup-security-council-stage-upgrade-exit-window-verification-guide',
-  publishedISO: '2026-12-14T14:21:04+08:00',
-  tagColor: 'indigo',
-  topic: 'governance',
+  slug: 'defi-tvl-double-counting-recursive-looping-lrt-verification-guide',
+  publishedISO: '2026-12-15T10:31:08+08:00',
+  tagColor: 'blue',
+  topic: 'basics',
 
   zh: {
-    h1: "L2 安全委员会与可升级后门核验：为何“去中心化 Rollup”仍可能被瞬间抽干桥合约？",
-    tagLabel: "安全委员会",
-    cardDesc: "深度拆解以太坊 L2 Rollup 的安全委员会(Security Council)治理权限与 Stage 0/1/2 分级红线：揭示为何上线了零知识证明或欺诈证明的网络仍可能被 0 秒延迟多签瞬间替换 L1 桥合约，建立用户逃生退出窗口公式并提供 Foundry cast 穿透 ProxyAdmin 实操命令。",
+    h1: "DeFi TVL 虚胖与递归套娃核验：剥离 LST/LRT 重复计数与循环借贷杠杆泡沫",
+    tagLabel: "TVL 核验",
+    cardDesc: "深度拆解 DeFi 协议与公链生态总锁仓量(TVL)的虚胖水分：揭示同一枚 ETH 经 LST、LRT、Pendle 与 E-Mode 93% LTV 循环借贷后如何被放大 4–14 倍记账，建立四维 TVL 脱水矩阵并提供 DeFiLlama API 与 Foundry cast 独立还原净资产命令。",
   },
   en: {
-    h1: "L2 Security Council & Upgradeability Audit: Why \"Decentralized Rollups\" Can Still Be Drained Instantly",
-    tagLabel: "Security Council",
-    cardDesc: "Audit Ethereum L2 Security Councils and Stage 0/1/2 upgradeability red flags: learn why rollups with ZK or fault proofs can still be drained in one transaction via 0-second multisigs, calculate effective exit windows, and inspect L1 ProxyAdmin slots via Foundry cast.",
+    h1: "DeFi TVL Double-Counting Audit: Stripping LST/LRT Rehypothecation and Recursive Looping Inflation",
+    tagLabel: "TVL Audit",
+    cardDesc: "Audit inflated DeFi and L2 TVL headlines: learn how one ETH staked into LST, restaked into LRT, wrapped into Pendle, and looped at 93% E-Mode LTV inflates TVL 4x–14x, and verify real net equity via DeFiLlama API and Foundry cast.",
   },
 
   existingSlugsNewestFirst: [
+    'rollup-security-council-stage-upgrade-exit-window-verification-guide',
     'delta-neutral-synthetic-dollar-negative-funding-reserve-burn-verification-guide',
     'read-only-reentrancy-cross-protocol-lp-oracle-verification-guide',
     'onchain-active-addresses-tps-sybil-reverted-spam-verification-guide',
