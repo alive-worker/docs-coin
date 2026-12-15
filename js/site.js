@@ -165,6 +165,8 @@
 
   // Publish dates keyed by article URL — single source for the sidebar time labels.
   var DATES = {
+    '/en/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html': '2026-12-15 13:45:50',
+    '/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html': '2026-12-15 13:45:50',
     '/en/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html': '2026-12-15 10:31:08',
     '/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html': '2026-12-15 10:31:08',
     '/en/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html': '2026-12-14 14:21:04',

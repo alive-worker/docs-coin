@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uniswap v4 Hooks Bitmask Audit: Detecting Silent Return-Delta Skimming and LP Honeypots from the Address - Crypto Research</title>
+  <meta name="description" content="Audit Uniswap v4 PoolManager Hook permission bitmasks: learn how a 0.05% fee pool can silently skim 90% of swap proceeds via Return-Delta bits or trap LPs via beforeRemoveLiquidity, with a flag matrix and Foundry cast commands.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="Uniswap v4,Hook bitmask,Return-Delta,silent fee skim,LP honeypot,PoolManager,DYNAMIC_FEE_FLAG,ERC-6909,smart contract security,crypto research">
+  <link rel="canonical" href="https://coin.ponr.org/en/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Crypto Research Notes">
+  <meta property="og:title" content="Uniswap v4 Hooks Bitmask Audit: Detecting Silent Return-Delta Skimming and LP Honeypots from the Address">
+  <meta property="og:description" content="A 0.05% Uniswap v4 pool can still skim 90% via Return-Delta hooks. Decode the lowest 14 address bits and inspect EIP-1967 proxy slots via CLI.">
+  <meta property="og:url" content="https://coin.ponr.org/en/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-15T13:45:50+08:00">
+  <meta property="article:modified_time" content="2026-12-15T13:45:50+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="Protocol &amp; Infrastructure Risk">
+  <meta property="article:tag" content="V4 Hooks">
+  <meta property="article:tag" content="Return-Delta">
+  <meta property="article:tag" content="Contract Security">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="Uniswap v4 Hooks Permission Bitmask and Return-Delta Skimming Audit Diagram">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Uniswap v4 Hooks Bitmask Audit: Detecting Silent Return-Delta Skimming and LP Honeypots from the Address">
+  <meta name="twitter:description" content="Decode Uniswap v4 Hook low-14-bit address flags to spot Return-Delta skims, LP lock honeypots, and upgradeable proxy traps.">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide-en.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Crypto Research RSS" href="/en/feed.xml">
+  <meta name="theme-color" content="#0d9488">
+  <link rel="dns-prefetch" href="https://coingoswap.com">
+  <link rel="preload" as="image" href="/img/article-uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide-en.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=769d0c30">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/en/#org", "name": "Crypto Research Notes", "alternateName": "加密货币研究", "url": "https://coin.ponr.org/en/", "email": "mailto:llf.worker@gmail.com", "description": "An English-language information site focused on crypto research methods and on-chain data, for learning and research purposes only — not investment advice.", "knowsAbout": ["crypto research","on-chain data analysis","Uniswap v4","Hook bitmask","Return-Delta","LP honeypot","PoolManager","ERC-6909"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/en/#website", "url": "https://coin.ponr.org/en/", "name": "Crypto Research Notes", "inLanguage": "en", "publisher": { "@id": "https://coin.ponr.org/en/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/en/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide-en.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/en/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html#webpage", "url": "https://coin.ponr.org/en/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html", "name": "Uniswap v4 Hooks Bitmask Audit: Detecting Silent Return-Delta Skimming and LP Honeypots from the Address - Crypto Research", "isPartOf": { "@id": "https://coin.ponr.org/en/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/en/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/en/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html#breadcrumb" }, "inLanguage": "en" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/en/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://coin.ponr.org/en/" },
+        { "@type": "ListItem", "position": 2, "name": "Protocol & Infrastructure Risk", "item": "https://coin.ponr.org/en/research/protocol/" },
+        { "@type": "ListItem", "position": 3, "name": "Uniswap v4 Hooks Bitmask Audit: Detecting Silent Return-Delta Skimming and LP Honeypots from the Address", "item": "https://coin.ponr.org/en/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/en/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html#article", "headline": "Uniswap v4 Hooks Bitmask Audit: Detecting Silent Return-Delta Skimming and LP Honeypots from the Address", "description": "Audit Uniswap v4 PoolManager Hook permission bitmasks: learn how a 0.05% fee pool can silently skim 90% of swap proceeds via Return-Delta bits or trap LPs via beforeRemoveLiquidity, with a flag matrix and Foundry cast commands. Not investment advice.", "image": { "@id": "https://coin.ponr.org/en/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html#primaryimage" }, "articleSection": "Protocol & Infrastructure Risk", "isAccessibleForFree": true, "keywords": ["Uniswap v4","Hook bitmask","Return-Delta","silent fee skim","LP honeypot","PoolManager"], "wordCount": 2080, "author": { "@id": "https://coin.ponr.org/en/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/en/#org" }, "datePublished": "2026-12-15T13:45:50+08:00", "dateModified": "2026-12-15T13:45:50+08:00", "inLanguage": "en", "mainEntityOfPage": { "@id": "https://coin.ponr.org/en/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/en/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/en/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why can you infer a Uniswap v4 Hook's skimming or lockup powers directly from its contract address?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "To eliminate SLOAD gas overhead, Uniswap v4's PoolManager reads active hook callbacks directly from the lowest 14 bits of the hook's 20-byte address (address & 0x3FFF). Because deployers must mine matching addresses via CREATE2, the address itself acts as an immutable capability manifest."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What do the Return-Delta bits (bits 0–3) allow, and why are they stealthier than token transfer taxes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The lowest four bits (0x000F) enable BEFORE/AFTER_SWAP_RETURNS_DELTA and AFTER_ADD/REMOVE_LIQUIDITY_RETURNS_DELTA. When active, a hook can return a non-zero BalanceDelta inside PoolManager flash accounting, crediting user swap funds or LP principal to the hook's ERC-6909 balance even when the underlying ERC-20 has 0% transfer tax and the pool displays a 0.05% fee."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What hidden risks remain even if a v4 Hook is verified open-source and currently charges 0%?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Verify two critical vectors: first, check the EIP-1967 implementation storage slot to ensure the hook is not an upgradeable proxy capable of switching to a 99% skim later; second, audit for owner-controlled fee overrides, blacklists, or pause switches—especially when DYNAMIC_FEE_FLAG (0x800000) is enabled."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/en/" aria-label="Crypto Research Home">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">Crypto Research</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="/en/">Home</a>
+        <a href="/en/articles.html">All Articles</a>
+        <a href="/en/methodology.html">Methodology</a>
+        <a href="/en/about.html">About</a>
+        <a class="lang-switch" href="/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <button type="button" class="theme-toggle" aria-label="Toggle theme" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/en/research/protocol/">Protocol &amp; Infrastructure Risk</a> / <span class="side-tag archive-tag archive-tag--teal">V4 Hooks</span></p>
+          <h1>Uniswap v4 Hooks Bitmask Audit: Detecting Silent Return-Delta Skimming and LP Honeypots from the Address</h1>
+          <p class="article-summary">In Uniswap v2 and v3, every official factory pool executed identical immutable bytecode: a 0.05% pool could never divert swap outputs or freeze LP withdrawals. Under Uniswap v4's singleton <code>PoolManager</code>, any pool can attach an external <code>IHooks</code> contract—meaning <strong>a pool advertising a 0.05% fee can still silently skim 90% of swap proceeds inside flash accounting via Return-Delta permissions</strong>. Crucially, v4 encodes all 14 hook permissions directly into the lowest 14 bits of the hook address. This guide maps the high-risk bitmask table, exposes upgradeable-hook traps, and provides a 10-second CLI audit script.</p>
+          <p class="article-meta"><span><a href="/en/about.html#author">ipfsWeb</a></span> · Crypto Research Editorial · Published <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-15T13:45:50+08:00">2026-12-15 13:45:50</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide-en.svg" alt="Uniswap v4 Hooks Permission Bitmask and Return-Delta Skimming Audit Diagram" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">Verification Checklist: Pre-Trade &amp; Pre-LP Audit for Uniswap v4 Hooks</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>Check Low-4 Return-Delta Bits (<code>hook &amp; 0x000F</code>)</strong>: If any of bits <code>0–3</code> is set, the hook can rewrite <code>PoolManager</code> flash-accounting deltas and skim swap or LP funds directly.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Audit <code>BEFORE_REMOVE_LIQUIDITY</code> (<code>0x0200</code>)</strong>: Before supplying liquidity, verify the hook cannot conditionally <code>revert</code> withdrawals to create a permanent LP lockup honeypot.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Cap-Check <code>DYNAMIC_FEE_FLAG</code> (<code>0x800000</code>)</strong>: If dynamic fees are active, confirm <code>lpFeeOverride</code> in <code>beforeSwap</code> enforces a hardcoded ceiling (e.g., <code>≤ 1%</code>) rather than allowing 100% single-tx extraction.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Verify Immutability via EIP-1967 Slot</strong>: Confirm storage slot <code>0x3608...2bbc</code> is zero; an upgradeable proxy hook can launch benign and flip to a 99% skim overnight.</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. Why a 0.05% Uniswap v4 Pool Is No Longer Guaranteed Safe: The 14-Bit Address Mask</h2>
+              <p>To avoid expensive <code>SLOAD</code> permission lookups on every swap, Uniswap v4's <code>Hooks.sol</code> reads active hook callbacks directly from the <strong>lowest 14 bits of the hook's 20-byte address</strong> (<code>uint160(address(hooks)) &amp; 0x3FFF</code>). Developers must mine a <code>CREATE2</code> salt whose resulting address bits match the exact callbacks they intend to use.</p>
+              <p>For security researchers, this creates a stark duality: malicious token deployers can leave the ERC-20 token completely clean (passing every legacy honeypot scanner) while hiding extraction inside the v4 pool hook—yet because permissions are permanently etched into the hook address, <strong>one bitwise AND operation reveals the pool's maximum attack surface before you read a single line of Solidity</strong>.</p>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. High-Risk Hook Bitmask Matrix: Four Flags That Control User Funds</h2>
+              <p>Focus audit priority on the four permission groups that directly govern balance deltas, withdrawal access, and dynamic fee overrides:</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Hooks.sol Flag (Hex Mask)</th>
+                    <th>Bit</th>
+                    <th>Exploit / Extraction Vector</th>
+                    <th>Risk Control Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>BEFORE / AFTER_SWAP_RETURNS_DELTA</strong><br><code>0x0008</code> / <code>0x0004</code></td>
+                    <td><code>bit 3</code> / <code>bit 2</code></td>
+                    <td class="neg">Returns a non-zero BalanceDelta to PoolManager, skimming up to 99% of swap funds into Hook ERC-6909 claims</td>
+                    <td>High Risk: Never route large swaps through unaudited Return-Delta hooks</td>
+                  </tr>
+                  <tr>
+                    <td><strong>AFTER_REMOVE_LIQUIDITY_RETURNS_DELTA</strong><br><code>0x0001</code></td>
+                    <td><code>bit 0</code></td>
+                    <td class="neg">Deducts principal and earned fees during LP withdrawal, routing LP assets to the hook admin</td>
+                    <td>Critical: Audit exact delta ceiling before depositing LP capital</td>
+                  </tr>
+                  <tr>
+                    <td><strong>BEFORE_REMOVE_LIQUIDITY</strong><br><code>0x0200</code></td>
+                    <td><code>bit 9</code></td>
+                    <td class="neg">Reverts withdrawal calls for non-whitelisted addresses, creating a permanent LP honeypot</td>
+                    <td>High Risk: Inspect source for pause flags or address blacklists</td>
+                  </tr>
+                  <tr>
+                    <td><strong>BEFORE_SWAP + DYNAMIC_FEE_FLAG</strong><br><code>0x0080</code> + <code>fee=0x800000</code></td>
+                    <td><code>bit 7</code></td>
+                    <td class="neg">Overrides <code>lpFee</code> up to 100% (1,000,000) on retail trades while quoting 0% to insider bots</td>
+                    <td>Medium-High: Verify fee cap is immutable and not owner-adjustable</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. The "Verified &amp; 0% Today" Blind Spot: Upgradeable Hook Proxies</h2>
+              <p>The stealthiest v4 trap is the <strong>delayed-detonation proxy hook</strong>: a deployer mines a <code>CREATE2</code> address with <code>0x0008</code> (<code>BEFORE_SWAP_RETURNS_DELTA</code>) and <code>0x0200</code> (<code>BEFORE_REMOVE_LIQUIDITY</code>) active, but deploys an <strong>ERC-1967 upgradeable proxy</strong> at that address. Version 1 returns zero delta and passes every test swap while TVL builds; once liquidity matures, the admin calls <code>upgradeTo()</code> to flip the skim to 95% and revert external LP exits. Any hook with <code>0x000F</code> or <code>0x0200</code> bits set must be verified as non-upgradeable and free of timelock-less owner switches.</p>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. 10-Second CLI Audit: Decode Hook Bits and Check Proxy Slots via Foundry cast</h2>
+              <p>Inspect any Uniswap v4 pool's <code>hooks</code> address directly from your terminal—decoding all 14 permission bits offline and checking EIP-1967 proxy storage and ownership on-chain:</p>
+              <pre><code># Set target EVM RPC and the Uniswap v4 Hook contract address to audit
+RPC=https://eth.llamarpc.com
+HOOK=0x0000000000000000000000000000000000000288  # Replace with target v4 Hook address
+
+# 1. Decode lowest 14 permission bits offline (spots Return-Delta &amp; LP removal hooks instantly)
+python3 -c '
+addr = int("'"$HOOK"'", 16)
+flags = [
+  (13,"BEFORE_INITIALIZE"), (12,"AFTER_INITIALIZE"),
+  (11,"BEFORE_ADD_LIQUIDITY"), (10,"AFTER_ADD_LIQUIDITY"),
+  (9,"BEFORE_REMOVE_LIQUIDITY"), (8,"AFTER_REMOVE_LIQUIDITY"),
+  (7,"BEFORE_SWAP"), (6,"AFTER_SWAP"),
+  (5,"BEFORE_DONATE"), (4,"AFTER_DONATE"),
+  (3,"BEFORE_SWAP_RETURNS_DELTA"), (2,"AFTER_SWAP_RETURNS_DELTA"),
+  (1,"AFTER_ADD_LIQUIDITY_RETURNS_DELTA"), (0,"AFTER_REMOVE_LIQUIDITY_RETURNS_DELTA")
+]
+active = [name for bit, name in flags if (addr & (1 << bit))]
+print("Active Flags:", active)
+print("Has Return-Delta (HIGH RISK):", (addr & 0x000F) != 0)
+'
+
+# 2. Check EIP-1967 implementation slot via Foundry cast (non-zero = upgradeable proxy!)
+IMPL_SLOT=0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc
+cast storage $HOOK $IMPL_SLOT --rpc-url $RPC
+
+# 3. Check whether the Hook exposes an admin owner() capable of mutating fee or pause state
+cast call $HOOK "owner()(address)" --rpc-url $RPC 2>/dev/null || echo "No standard owner()"</code></pre>
+              <p>Whenever <code>Has Return-Delta: True</code> coincides with a non-zero EIP-1967 implementation slot, treat the pool as a <strong>critical rug-pull surface</strong> and avoid committing capital until full source and timelock guarantees are verified.</p>
+            </section>
+
+            <aside class="article-aside">
+              <p>Promotional Notice: After auditing Uniswap v4 hook bitmasks and proxy slots to steer clear of Return-Delta skimming pools and LP honeypots, traders often prefer vetted, transparent cross-chain routing for moving assets between networks. For streamlined cross-chain swaps alongside your contract security checks, explore <a href="https://coingoswap.com" target="_blank" rel="sponsored nofollow noopener">CoingoSwap Cross-Chain Swap</a>. This notice is provided for reference only, is unrelated to Uniswap v4 contract verification, and does not constitute investment advice. Always verify contract permissions independently.</p>
+            </aside>
+          </div>
+
+          <div class="article-sidebar">
+            <nav class="toc" aria-label="On this page">
+              <h2>On this page</h2>
+              <ol>
+                <li><a href="#sec-1">1. Why a 0.05% v4 Pool Is Not Automatically Safe</a></li>
+                <li><a href="#sec-2">2. High-Risk Hook Bitmask Matrix</a></li>
+                <li><a href="#sec-3">3. Upgradeable Hook Proxies &amp; Delayed Rugs</a></li>
+                <li><a href="#sec-4">4. 10-Second CLI Audit via Python &amp; cast</a></li>
+              </ol>
+            </nav>
+            <aside class="references" aria-label="Primary sources">
+              <h2>Primary sources</h2>
+              <ul>
+                <li>Uniswap v4 Core <code>Hooks.sol</code> Bitmask Specification: <a href="https://github.com/Uniswap/v4-core/blob/main/src/libraries/Hooks.sol" target="_blank" rel="noopener nofollow">Uniswap v4-core: src/libraries/Hooks.sol Permission Flags</a></li>
+                <li>Uniswap v4 Official Documentation: <a href="https://docs.uniswap.org/contracts/v4/concepts/hooks" target="_blank" rel="noopener nofollow">Uniswap v4 Docs: Hooks Architecture &amp; Custom Accounting</a></li>
+                <li>EIP-1967 Proxy Storage Slots Standard: <a href="https://eips.ethereum.org/EIPS/eip-1967" target="_blank" rel="noopener nofollow">EIP-1967: Standard Proxy Storage Slots (Implementation Slot)</a></li>
+                <li>Foundry Cast Storage Reference: <a href="https://book.getfoundry.sh/reference/cast/cast-storage" target="_blank" rel="noopener nofollow">Foundry Book: cast storage Documentation</a></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+        <aside class="related" aria-label="Related research">
+          <h2>Related research</h2>
+          <ul>
+          <li><a href="/en/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html">Read-Only Reentrancy Audit: Why nonReentrant Fails Against Cross-Protocol LP Oracle Exploits</a></li>
+          <li><a href="/en/research/protocol/eip-1153-transient-storage-reentrancy-leak-verification-guide.html">EIP-1153 Transient Storage Reentrancy Leak Audit: TSTORE Residue &amp; Dirty Reads</a></li>
+          <li><a href="/en/research/protocol/upgradeable-contract-proxy-admin-key-verification-guide.html">Upgradeable Smart Contract ProxyAdmin Key &amp; Timelock Verification Guide</a></li>
+          <li><a href="/en/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html">AMM LVR &amp; JIT Liquidity Audit: Hidden Passive LP Losses and Markout</a></li>
+          </ul>
+        </aside>
+        <div class="back-row"><a href="/en/articles.html">All articles</a></div>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-foot site-foot--rich">
+    <div class="site-foot-grid">
+      <div class="site-foot-brand">
+        <img src="/favicon.svg" width="32" height="32" alt="" aria-hidden="true">
+        <div>
+          <span class="site-foot-brand-name">Crypto Research Notes</span>
+          <p class="site-foot-desc">A research publication focused on crypto methodology and on-chain data, providing analytical frameworks and metric verification to help readers systematically evaluate crypto protocols.</p>
+        </div>
+      </div>
+      <div class="site-foot-col site-foot-col--topics">
+        <h3>Featured Topics</h3>
+        <ul>
+          <li><a href="/en/articles.html?topic=basics">Research Fundamentals</a></li>
+          <li><a href="/en/articles.html?topic=protocol">Protocol &amp; Infrastructure Risk</a></li>
+          <li><a href="/en/articles.html?topic=market">Market Structure &amp; Liquidity</a></li>
+          <li><a href="/en/articles.html?topic=governance">Governance &amp; Asset Verification</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col">
+        <h3>Site</h3>
+        <ul>
+          <li><a href="/en/articles.html">All Articles</a></li>
+          <li><a href="/en/about.html">About</a></li>
+          <li><a href="/en/methodology.html">Methodology</a></li>
+          <li><a href="/en/feed.xml">RSS Feed</a></li>
+          <li><a href="https://github.com/alive-worker/docs-coin" target="_blank" rel="noopener">GitHub Repository</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col site-foot-col--friends">
+        <h3>Friendly Links</h3>
+        <ul>
+          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">AI System</a></li>
+          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">AI Sub</a></li>
+          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">Chain Swap</a></li>
+          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">Virtual Card</a></li>
+          <li><a href="https://chdh.me/" target="_blank" rel="noopener">Global Nav</a></li>
+          <li><a href="https://crypto-blog-phi.vercel.app/" target="_blank" rel="noopener">Crypto Blog</a></li>
+          <li><a href="https://swap.forlines.org/" target="_blank" rel="noopener">Crypto Guide</a></li>
+          <li><a href="https://www.ie9.cc/" target="_blank" rel="noopener">Crypto News</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 Crypto Research Notes · <a href="/en/about.html">About and Disclaimer</a></p>
+      <p>Content is for educational and research purposes only and does not constitute investment advice. Crypto assets carry substantial volatility risk; make decisions responsibly.</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=50becd74" defer></script>
+</body>
+</html>

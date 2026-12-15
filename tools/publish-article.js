@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'defi-tvl-double-counting-recursive-looping-lrt-verification-guide',
-  publishedISO: '2026-12-15T10:31:08+08:00',
-  tagColor: 'blue',
-  topic: 'basics',
+  slug: 'uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide',
+  publishedISO: '2026-12-15T13:45:50+08:00',
+  tagColor: 'teal',
+  topic: 'protocol',
 
   zh: {
-    h1: "DeFi TVL 虚胖与递归套娃核验：剥离 LST/LRT 重复计数与循环借贷杠杆泡沫",
-    tagLabel: "TVL 核验",
-    cardDesc: "深度拆解 DeFi 协议与公链生态总锁仓量(TVL)的虚胖水分：揭示同一枚 ETH 经 LST、LRT、Pendle 与 E-Mode 93% LTV 循环借贷后如何被放大 4–14 倍记账，建立四维 TVL 脱水矩阵并提供 DeFiLlama API 与 Foundry cast 独立还原净资产命令。",
+    h1: "Uniswap v4 Hook 权限掩码核验：如何仅凭地址末 14 位识别静默抽税与锁仓蜜罐后门",
+    tagLabel: "V4 Hook",
+    cardDesc: "深度拆解 Uniswap v4 单例 PoolManager 的 Hook 权限位掩码机制：揭示为何标称 0.05% 费率的资金池仍可能借 Return-Delta 位静默截留 90% 交易资金或用 beforeRemoveLiquidity 锁死 LP 本金，提供四类高危掩码对照表与 Foundry cast 链上穿透命令。",
   },
   en: {
-    h1: "DeFi TVL Double-Counting Audit: Stripping LST/LRT Rehypothecation and Recursive Looping Inflation",
-    tagLabel: "TVL Audit",
-    cardDesc: "Audit inflated DeFi and L2 TVL headlines: learn how one ETH staked into LST, restaked into LRT, wrapped into Pendle, and looped at 93% E-Mode LTV inflates TVL 4x–14x, and verify real net equity via DeFiLlama API and Foundry cast.",
+    h1: "Uniswap v4 Hooks Bitmask Audit: Detecting Silent Return-Delta Skimming and LP Honeypots from the Address",
+    tagLabel: "V4 Hooks",
+    cardDesc: "Audit Uniswap v4 PoolManager Hook permission bitmasks: learn how a 0.05% fee pool can silently skim 90% of swap proceeds via Return-Delta bits or trap LPs via beforeRemoveLiquidity, with a flag matrix and Foundry cast commands.",
   },
 
   existingSlugsNewestFirst: [
+    'defi-tvl-double-counting-recursive-looping-lrt-verification-guide',
     'rollup-security-council-stage-upgrade-exit-window-verification-guide',
     'delta-neutral-synthetic-dollar-negative-funding-reserve-burn-verification-guide',
     'read-only-reentrancy-cross-protocol-lp-oracle-verification-guide',

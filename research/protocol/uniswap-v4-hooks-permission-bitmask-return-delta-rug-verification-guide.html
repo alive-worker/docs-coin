@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uniswap v4 Hook 权限掩码核验：如何仅凭地址末 14 位识别静默抽税与锁仓蜜罐后门 - 加密货币研究</title>
+  <meta name="description" content="深度拆解 Uniswap v4 单例 PoolManager 的 Hook 权限位掩码机制：揭示为何标称 0.05% 费率的资金池仍可能借 Return-Delta 位静默截留 90% 交易资金或用 beforeRemoveLiquidity 锁死 LP 本金，提供四类高危掩码对照表与 Foundry cast 链上穿透命令。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="Uniswap v4,Hook权限掩码,Return-Delta,静默抽税,LP蜜罐,PoolManager,DYNAMIC_FEE_FLAG,ERC-6909,智能合约安全,加密货币研究">
+  <link rel="canonical" href="https://coin.ponr.org/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="加密货币研究">
+  <meta property="og:title" content="Uniswap v4 Hook 权限掩码核验：如何仅凭地址末 14 位识别静默抽税与锁仓蜜罐后门">
+  <meta property="og:description" content="标称 0.05% 费率的 Uniswap v4 资金池仍可能通过 Return-Delta 静默抽走 90% 资金：拆解末 14 位权限掩码与 Foundry cast 代理穿透命令。">
+  <meta property="og:url" content="https://coin.ponr.org/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-15T13:45:50+08:00">
+  <meta property="article:modified_time" content="2026-12-15T13:45:50+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="协议与基础设施风险">
+  <meta property="article:tag" content="V4 Hook">
+  <meta property="article:tag" content="Return-Delta">
+  <meta property="article:tag" content="合约安全">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="Uniswap v4 Hook权限掩码与静默抽税核验 主题配图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Uniswap v4 Hook 权限掩码核验：如何仅凭地址末 14 位识别静默抽税与锁仓蜜罐后门">
+  <meta name="twitter:description" content="解码 Uniswap v4 Hook 地址末 14 位权限掩码：识别 Return-Delta 抽税、LP 撤池锁死与可升级 Hook 后门。">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="加密货币研究 RSS" href="/feed.xml">
+  <meta name="theme-color" content="#0d9488">
+  <link rel="dns-prefetch" href="https://coingoswap.com">
+  <link rel="preload" as="image" href="/img/article-uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=769d0c30">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/#org", "name": "加密货币研究", "alternateName": "Crypto Research Notes", "url": "https://coin.ponr.org/", "email": "mailto:llf.worker@gmail.com", "description": "聚焦加密货币研究方法与链上数据的中文信息站点，内容仅供学习研究、不构成投资建议。", "knowsAbout": ["加密货币研究","链上数据分析","Uniswap v4","Hook权限掩码","Return-Delta","LP蜜罐","PoolManager","ERC-6909"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/en/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/#website", "url": "https://coin.ponr.org/", "name": "加密货币研究", "inLanguage": "zh-CN", "publisher": { "@id": "https://coin.ponr.org/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html#webpage", "url": "https://coin.ponr.org/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html", "name": "Uniswap v4 Hook 权限掩码核验：如何仅凭地址末 14 位识别静默抽税与锁仓蜜罐后门 - 加密货币研究", "isPartOf": { "@id": "https://coin.ponr.org/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html#breadcrumb" }, "inLanguage": "zh-CN" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://coin.ponr.org/" },
+        { "@type": "ListItem", "position": 2, "name": "协议与基础设施风险", "item": "https://coin.ponr.org/research/protocol/" },
+        { "@type": "ListItem", "position": 3, "name": "Uniswap v4 Hook 权限掩码核验：如何仅凭地址末 14 位识别静默抽税与锁仓蜜罐后门", "item": "https://coin.ponr.org/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html#article", "headline": "Uniswap v4 Hook 权限掩码核验：如何仅凭地址末 14 位识别静默抽税与锁仓蜜罐后门", "description": "深度拆解 Uniswap v4 单例 PoolManager 的 Hook 权限位掩码机制：揭示为何标称 0.05% 费率的资金池仍可能借 Return-Delta 位静默截留 90% 交易资金或用 beforeRemoveLiquidity 锁死 LP 本金，提供四类高危掩码对照表与 Foundry cast 链上穿透命令。不构成投资建议。", "image": { "@id": "https://coin.ponr.org/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html#primaryimage" }, "articleSection": "协议与基础设施风险", "isAccessibleForFree": true, "keywords": ["Uniswap v4","Hook权限掩码","Return-Delta","静默抽税","LP蜜罐","PoolManager"], "wordCount": 2710, "author": { "@id": "https://coin.ponr.org/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/#org" }, "datePublished": "2026-12-15T13:45:50+08:00", "dateModified": "2026-12-15T13:45:50+08:00", "inLanguage": "zh-CN", "mainEntityOfPage": { "@id": "https://coin.ponr.org/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "为什么仅凭 Uniswap v4 Hook 的合约地址就能判断它有没有抽税或锁仓权限？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "为了节省 SLOAD Gas 成本，Uniswap v4 的 PoolManager 合约直接从 Hook 地址的最低 14 个比特位（address & 0x3FFF）读取回调开关。每个比特位对应一个生命周期钩子（如 beforeSwap、beforeRemoveLiquidity 或四个 Return-Delta 位），开发者必须通过 CREATE2 碰撞出匹配权限的地址，因此地址本身就是不可伪造的权限清单。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "什么是 Return-Delta 权限位（bit 0–3），为何它比传统代币转账税更隐蔽？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "低 4 位（0x000F）对应 BEFORE_SWAP_RETURNS_DELTA、AFTER_SWAP_RETURNS_DELTA、AFTER_ADD_LIQUIDITY_RETURNS_DELTA 与 AFTER_REMOVE_LIQUIDITY_RETURNS_DELTA。开启后，Hook 可在 PoolManager 的闪电记账层直接返回非零 BalanceDelta，把本属于交易者或 LP 的部分代币划入 Hook 自身的 ERC-6909 余额，即便底层代币本身无转账税、池子标称费率仅为 0.05%，用户依然会被静默抽走高额资金。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如果一个 Hook 合约已经开源且当前抽税为 0%，还有哪些隐藏风险需要排查？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "必须核查两项隐患：第一，通过 EIP-1967 存储槽确认该 Hook 并非可升级代理（否则上线后可随时切换为抽税 99% 的恶意实现）；第二，审计源码中是否存在 owner 可修改的动态费率、黑名单或暂停撤池开关，尤其当 PoolKey.fee 启用了 DYNAMIC_FEE_FLAG (0x800000) 时。"
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="加密货币研究首页">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">加密货币研究</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles.html">全部文章</a>
+        <a href="/methodology.html">方法论</a>
+        <a href="/about.html">关于</a>
+        <a class="lang-switch" href="/en/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html" hreflang="en" lang="en">EN</a>
+        <button type="button" class="theme-toggle" aria-label="切换深色模式" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/research/protocol/">协议与基础设施风险</a> / <span class="side-tag archive-tag archive-tag--teal">V4 Hook</span></p>
+          <h1>Uniswap v4 Hook 权限掩码核验：如何仅凭地址末 14 位识别静默抽税与锁仓蜜罐后门</h1>
+          <p class="article-summary">在 Uniswap v2 与 v3 时代，所有官方工厂部署的资金池都共享同一份不可变字节码：只要前端显示费率为 0.05%，就没有外部合约能截留你的兑换输出或阻止你撤出流动性。但进入 Uniswap v4 单例（<code>PoolManager</code>）架构后，每个资金池均可挂载任意外部 <code>IHooks</code> 合约——<strong>一个标称 0.05% 费率的池子，完全可能通过 Return-Delta 权限位在闪电记账层静默抽走 90% 的资金</strong>。好消息是，v4 将全部 14 项回调权限直接编码在 Hook 地址的最低 14 个比特位中。本文拆解高危权限掩码对照表、可升级 Hook 陷阱，并提供 10 秒解码地址与排查代理槽的 Foundry cast 实操命令。</p>
+          <p class="article-meta"><span><a href="/about.html#author">ipfsWeb</a></span> · 加密货币研究编辑部 · 发布于 <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-15T13:45:50+08:00">2026-12-15 13:45:50</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.svg" alt="Uniswap v4 Hook权限掩码与静默抽税核验 主题配图" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">核验清单：交互或做市 Uniswap v4 Hook 资金池前必查四项</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>检查低 4 位 Return-Delta 掩码（<code>hook &amp; 0x000F</code>）</strong>：只要 <code>bit 0</code>–<code>bit 3</code> 任一位为 <code>1</code>，该 Hook 拥有在 <code>PoolManager</code> 闪电记账层直接扣减用户或 LP 资金的权限，必须强制精读源码。</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>排查 <code>BEFORE_REMOVE_LIQUIDITY</code>（<code>0x0200</code>）撤池锁仓权</strong>：LP 入池前必须确认 Hook 不会在 <code>beforeRemoveLiquidity</code> 中按白名单或时间开关 <code>revert</code>，防范“只进不出”流动性蜜罐。</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>核对 <code>DYNAMIC_FEE_FLAG</code>（<code>0x800000</code>）动态费率上限</strong>：若池子开启了动态费率，检查 <code>beforeSwap</code> 返回的 <code>lpFeeOverride</code> 是否有硬编码上限（如 <code>≤ 10000</code> 即 1%），防止针对大单瞬间拉满 100% 手续费。</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>验证 Hook 不可升级性（EIP-1967 槽位归零）</strong>：读取代理实现槽 <code>0x3608...2bbc</code>；若 Hook 本身是可升级代理，哪怕今天零抽税，明天也可一键切换为 99% 掠夺合约。</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. 为什么 Uniswap v4 的“低费率池”不再等于安全池？拆解 14 位地址掩码</h2>
+              <p>为了在单例合约中省去每次调用读取外部权限表的 <code>SLOAD</code> Gas 开销，Uniswap v4 在 <code>Hooks.sol</code> 中采用了一项极简设计：<strong>直接用 Hook 合约地址的最低 14 个比特位（<code>uint160(address(hooks)) &amp; 0x3FFF</code>）作为权限位图</strong>。开发者在部署 Hook 前，必须通过 <code>CREATE2</code> 矿机算出一个末尾二进制比特恰好与所需回调函数一一对应的地址。</p>
+              <p>这一机制对安全研究员而言是一把双刃剑：一方面，恶意的代币发行方可以挂载自定义 Hook，绕过所有传统代币合约蜜罐扫描器（因为 ERC-20 代币本身完全干净、零转账税，作恶逻辑藏在池子的 Hook 里）；另一方面，由于地址本身在部署瞬间即永久锁定了权限上限，<strong>我们在连一行 Solidity 源码都还没打开之前，仅靠一次按位与运算就能 100% 锁定该池子的最大资金攻击面</strong>。</p>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. 高危 Hook 权限位对照矩阵：锁定四类资金改写与蜜罐红线</h2>
+              <p>在 <code>Hooks.sol</code> 定义的 14 个标志位中，并非所有位都具备直接窃取本金的能力（例如纯统计型 <code>afterInitialize</code> 风险极低）。研究员应将最高警惕聚焦在以下四类直接触及资金划转与退出的高危掩码：</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Hooks.sol 标志位（十六进制掩码）</th>
+                    <th>比特位</th>
+                    <th>潜在恶意行为 / 攻击向量</th>
+                    <th>风控拦截建议</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>BEFORE / AFTER_SWAP_RETURNS_DELTA</strong><br><code>0x0008</code> / <code>0x0004</code></td>
+                    <td><code>bit 3</code> / <code>bit 2</code></td>
+                    <td class="neg">在 Swap 前后向 PoolManager 返回非零 Delta，静默截取高达 99% 的输入或输出代币至 Hook ERC-6909 账户</td>
+                    <td>高危：非知名开源审计 Hook 一律禁止直接大额 Swap</td>
+                  </tr>
+                  <tr>
+                    <td><strong>AFTER_REMOVE_LIQUIDITY_RETURNS_DELTA</strong><br><code>0x0001</code></td>
+                    <td><code>bit 0</code></td>
+                    <td class="neg">在 LP 撤出流动性时直接扣减返回的本金与手续费，将 LP 资产转移给 Hook 管理员</td>
+                    <td>极高危：LP 提供流动性前必须逐行审计 Delta 扣减上限</td>
+                  </tr>
+                  <tr>
+                    <td><strong>BEFORE_REMOVE_LIQUIDITY</strong><br><code>0x0200</code></td>
+                    <td><code>bit 9</code></td>
+                    <td class="neg">在 LP 撤池前插入条件校验或 <code>revert</code>，将外部做市商资金永久锁死在池中</td>
+                    <td>高危：排查源码是否存在 <code>paused</code> / 黑名单控制</td>
+                  </tr>
+                  <tr>
+                    <td><strong>BEFORE_SWAP + DYNAMIC_FEE_FLAG</strong><br><code>0x0080</code> + <code>fee=0x800000</code></td>
+                    <td><code>bit 7</code></td>
+                    <td class="neg">在单笔交易执行前动态覆盖 <code>lpFee</code> 至 100%（1,000,000），针对散户定向收割而对白名单 MEV 免税</td>
+                    <td>中-高危：确认费率上限是否硬编码且不可由 Owner 调高</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. “今天开源且零抽税”的盲区：可升级 Hook 代理与动态状态开关</h2>
+              <p>现实审计中最容易踩坑的场景是<strong>“延迟引爆型 Hook”</strong>：项目方在上线首周用 <code>CREATE2</code> 挖出一个同时开启了 <code>0x0008</code>（<code>BEFORE_SWAP_RETURNS_DELTA</code>）和 <code>0x0200</code>（<code>BEFORE_REMOVE_LIQUIDITY</code>）的地址，但在该地址部署的是一个 <strong>ERC-1967 可升级代理</strong>。初期 v1 实现逻辑中 <code>beforeSwap</code> 恒定返回 <code>Delta = 0</code>、一切表现完全正常，成功通过普通用户的试单测试并吸引数百万美元 TVL；待资金沉淀后，项目方调用 <code>upgradeTo()</code> 切换至 v2 实现，瞬间将 <code>beforeSwap</code> 抽税拉高至 95% 并锁死外部 LP 撤出。</p>
+              <p>因此，任何开启了 <code>0x000F</code> 或 <code>0x0200</code> 权限位的 Hook，不仅要看当前执行结果，还必须同时核验两件事：<strong>第一，合约必须是不可升级的原生字节码（非代理）；第二，合约内不得存在无时间锁的 <code>owner</code> 参数开关</strong>。</p>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. 实操 10 秒穿透：解码 Hook 14 位掩码并排查 EIP-1967 代理后门</h2>
+              <p>面对任意 Uniswap v4 资金池的 <code>hooks</code> 地址，研究员可以直接在终端用以下脚本 10 秒完成全部 14 位权限解码、代理槽核验与 <code>owner()</code> 检查：</p>
+              <pre><code># 设定以太坊/Base/Arbitrum 等目标链公开 RPC 与待核验的 Uniswap v4 Hook 合约地址
+RPC=https://eth.llamarpc.com
+HOOK=0x0000000000000000000000000000000000000288  # 替换为真实 v4 Hook 地址
+
+# 1. 本地离线解码地址最低 14 位权限掩码（无需发交易，1 秒识别 Return-Delta 与撤池拦截）
+python3 -c '
+addr = int("'"$HOOK"'", 16)
+flags = [
+  (13,"BEFORE_INITIALIZE"), (12,"AFTER_INITIALIZE"),
+  (11,"BEFORE_ADD_LIQUIDITY"), (10,"AFTER_ADD_LIQUIDITY"),
+  (9,"BEFORE_REMOVE_LIQUIDITY"), (8,"AFTER_REMOVE_LIQUIDITY"),
+  (7,"BEFORE_SWAP"), (6,"AFTER_SWAP"),
+  (5,"BEFORE_DONATE"), (4,"AFTER_DONATE"),
+  (3,"BEFORE_SWAP_RETURNS_DELTA"), (2,"AFTER_SWAP_RETURNS_DELTA"),
+  (1,"AFTER_ADD_LIQUIDITY_RETURNS_DELTA"), (0,"AFTER_REMOVE_LIQUIDITY_RETURNS_DELTA")
+]
+active = [name for bit, name in flags if (addr & (1 << bit))]
+print("Active Flags:", active)
+print("Has Return-Delta (HIGH RISK):", (addr & 0x000F) != 0)
+'
+
+# 2. 用 Foundry cast 检查 EIP-1967 实现槽（非零即说明该 Hook 是可升级代理！）
+IMPL_SLOT=0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc
+cast storage $HOOK $IMPL_SLOT --rpc-url $RPC
+
+# 3. 检查该 Hook 是否存在可修改费率/暂停开关的 Owner 管理员
+cast call $HOOK "owner()(address)" --rpc-url $RPC 2>/dev/null || echo "No standard owner()"</code></pre>
+              <p>当你看到 <code>Has Return-Delta: True</code> 且 EIP-1967 实现槽非零时，无论前端显示的流动性深度多么诱人，都应将其直接标定为<strong>最高级潜在 Rug 池</strong>，在未完成源码审计与时间锁核验前严禁投入大额本金。</p>
+            </section>
+
+            <aside class="article-aside">
+              <p>推广信息：在完成 Uniswap v4 池子 Hook 权限掩码与代理槽安全审计、避开高危 Return-Delta 抽税池与蜜罐后，若你希望在多链之间直接通过经过流动性筛选的透明入口完成资产兑换，可体验 <a href="https://coingoswap.com" target="_blank" rel="sponsored nofollow noopener">CoingoSwap 跨链兑换</a>。该工具仅供参考，与上述 Uniswap v4 合约安全核验方法无关，亦不构成任何投资建议。请独立验证合约源码与链上权限风险。</p>
+            </aside>
+          </div>
+
+          <div class="article-sidebar">
+            <nav class="toc" aria-label="本文目录">
+              <h2>本文目录</h2>
+              <ol>
+                <li><a href="#sec-1">1. 为什么 v4 低费率池不再等于安全池</a></li>
+                <li><a href="#sec-2">2. 高危 Hook 权限位对照矩阵</a></li>
+                <li><a href="#sec-3">3. 可升级 Hook 代理与延迟引爆陷阱</a></li>
+                <li><a href="#sec-4">4. 实操 10 秒解码掩码与代理槽核验</a></li>
+              </ol>
+            </nav>
+            <aside class="references" aria-label="一手资料">
+              <h2>一手资料</h2>
+              <ul>
+                <li>Uniswap v4 Core <code>Hooks.sol</code> 权限位掩码源码规范：<a href="https://github.com/Uniswap/v4-core/blob/main/src/libraries/Hooks.sol" target="_blank" rel="noopener nofollow">Uniswap v4-core: src/libraries/Hooks.sol Permission Flags</a></li>
+                <li>Uniswap v4 官方文档（Hooks 生命周期与 Return-Delta 记账）：<a href="https://docs.uniswap.org/contracts/v4/concepts/hooks" target="_blank" rel="noopener nofollow">Uniswap v4 Docs: Hooks Architecture &amp; Custom Accounting</a></li>
+                <li>EIP-1967 标准代理实现存储槽规范：<a href="https://eips.ethereum.org/EIPS/eip-1967" target="_blank" rel="noopener nofollow">EIP-1967: Standard Proxy Storage Slots (Implementation Slot)</a></li>
+                <li>Foundry Cast 存储槽读取文档：<a href="https://book.getfoundry.sh/reference/cast/cast-storage" target="_blank" rel="noopener nofollow">Foundry Book: cast storage Reference</a></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+        <aside class="related" aria-label="相关研究">
+          <h2>相关研究</h2>
+          <ul>
+          <li><a href="/research/protocol/read-only-reentrancy-cross-protocol-lp-oracle-verification-guide.html">智能合约只读重入核验：为何 nonReentrant 挡不住跨协议 LP 价格操纵？</a></li>
+          <li><a href="/research/protocol/eip-1153-transient-storage-reentrancy-leak-verification-guide.html">EIP-1153 瞬态存储重入泄露核验：TSTORE 跨调用残留与同交易脏读审计</a></li>
+          <li><a href="/research/protocol/upgradeable-contract-proxy-admin-key-verification-guide.html">可升级智能合约 ProxyAdmin 权限与密钥核验指南</a></li>
+          <li><a href="/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html">AMM 做市 LVR 与 JIT 流动性核验：高 APY 资金池被动 LP 隐性亏损审计</a></li>
+          </ul>
+        </aside>
+        <div class="back-row"><a href="/articles.html">查看全部文章</a></div>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-foot site-foot--rich">
+    <div class="site-foot-grid">
+      <div class="site-foot-brand">
+        <img src="/favicon.svg" width="32" height="32" alt="" aria-hidden="true">
+        <div>
+          <span class="site-foot-brand-name">加密货币研究</span>
+          <p class="site-foot-desc">聚焦加密货币研究方法与链上数据的中文站点，记录研究框架、链上指标解读与资金流观察，希望帮助读者更系统、更理性地看懂一个加密项目。</p>
+        </div>
+      </div>
+      <div class="site-foot-col site-foot-col--topics">
+        <h3>热门主题</h3>
+        <ul>
+          <li><a href="/articles.html?topic=basics">研究方法基础</a></li>
+          <li><a href="/articles.html?topic=protocol">协议与基础设施风险</a></li>
+          <li><a href="/articles.html?topic=market">市场结构与流动性</a></li>
+          <li><a href="/articles.html?topic=governance">治理、资产与专项核验</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col">
+        <h3>站点</h3>
+        <ul>
+          <li><a href="/articles.html">全部文章</a></li>
+          <li><a href="/about.html">关于本站</a></li>
+          <li><a href="/methodology.html">方法论</a></li>
+          <li><a href="/feed.xml">RSS 订阅</a></li>
+          <li><a href="https://github.com/alive-worker/docs-coin" target="_blank" rel="noopener">GitHub 开源仓库</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col site-foot-col--friends">
+        <h3>友情链接</h3>
+        <ul>
+          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">AI做系统</a></li>
+          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">AI代付</a></li>
+          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">链兑换</a></li>
+          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">虚拟卡</a></li>
+          <li><a href="https://chdh.me/" target="_blank" rel="noopener">出海导航</a></li>
+          <li><a href="https://crypto-blog-phi.vercel.app/" target="_blank" rel="noopener">虚拟币</a></li>
+          <li><a href="https://swap.forlines.org/" target="_blank" rel="noopener">虚拟币指南</a></li>
+          <li><a href="https://www.ie9.cc/" target="_blank" rel="noopener">虚拟币资讯</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 加密货币研究 · <a href="/about.html">关于本站与免责声明</a></p>
+      <p>本站内容仅供学习与研究参考，不构成任何投资建议；加密资产价格波动剧烈且存在风险，请自行判断并对自己的决策负责。</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=50becd74" defer></script>
+</body>
+</html>
