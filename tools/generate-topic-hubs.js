@@ -196,13 +196,17 @@ ${linkList}
         </ul>
       </div>
       <div class="site-foot-col site-foot-col--friends">
-        <h3>${isEn ? 'Friends' : '友情链接'}</h3>
+        <h3>${isEn ? 'Friendly Links' : '友情链接'}</h3>
         <ul>
-          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">${isEn ? "deskbyai" : "AI做系统"}</a></li>
-          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">AI代付</a></li>
-          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">链兑换</a></li>
-          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">虚拟卡</a></li>
-          <li><a href="https://chdh.me/" target="_blank" rel="noopener">出海导航</a></li>
+          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">${isEn ? 'AI System' : 'AI做系统'}</a></li>
+          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">${isEn ? 'AI Sub' : 'AI代付'}</a></li>
+          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">${isEn ? 'Chain Swap' : '链兑换'}</a></li>
+          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">${isEn ? 'Virtual Card' : '虚拟卡'}</a></li>
+          <li><a href="https://chdh.me/" target="_blank" rel="noopener">${isEn ? 'Global Nav' : '出海导航'}</a></li>
+          <li><a href="https://crypto-blog-phi.vercel.app/" target="_blank" rel="noopener">${isEn ? 'Crypto Blog' : '虚拟币'}</a></li>
+          <li><a href="https://swap.forlines.org/" target="_blank" rel="noopener">${isEn ? 'Crypto Guide' : '虚拟币指南'}</a></li>
+          <li><a href="https://www.ie9.cc/" target="_blank" rel="noopener">${isEn ? 'Crypto News' : '虚拟币资讯'}</a></li>
+          <li><a href="https://aipulse.vip/" target="_blank" rel="noopener">AIPulse</a></li>
         </ul>
       </div>
     </div>
