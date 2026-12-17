@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide',
-  publishedISO: '2026-12-15T13:45:50+08:00',
-  tagColor: 'teal',
-  topic: 'protocol',
+  slug: 'pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide',
+  publishedISO: '2026-12-17T10:11:21+08:00',
+  tagColor: 'amber',
+  topic: 'market',
 
   zh: {
-    h1: "Uniswap v4 Hook 权限掩码核验：如何仅凭地址末 14 位识别静默抽税与锁仓蜜罐后门",
-    tagLabel: "V4 Hook",
-    cardDesc: "深度拆解 Uniswap v4 单例 PoolManager 的 Hook 权限位掩码机制：揭示为何标称 0.05% 费率的资金池仍可能借 Return-Delta 位静默截留 90% 交易资金或用 beforeRemoveLiquidity 锁死 LP 本金，提供四类高危掩码对照表与 Foundry cast 链上穿透命令。",
+    h1: "Pendle PT/YT 隐含收益率与积分回本核验：为何高倍杠杆 YT 到期归零率极高？",
+    tagLabel: "收益拆分",
+    cardDesc: "深度拆解 Pendle 本金代币(PT)与收益代币(YT)的定价恒等式与隐含年化(Implied APY)博弈：揭示为何 8x–30x 积分杠杆 YT 在到期日强制归零且极易因积分稀释与滑点亏损，给出回本 FDV 倒推公式与 Pendle API / Foundry cast 独立核验命令。",
   },
   en: {
-    h1: "Uniswap v4 Hooks Bitmask Audit: Detecting Silent Return-Delta Skimming and LP Honeypots from the Address",
-    tagLabel: "V4 Hooks",
-    cardDesc: "Audit Uniswap v4 PoolManager Hook permission bitmasks: learn how a 0.05% fee pool can silently skim 90% of swap proceeds via Return-Delta bits or trap LPs via beforeRemoveLiquidity, with a flag matrix and Foundry cast commands.",
+    h1: "Pendle PT/YT Implied APY & Points Break-Even Audit: Why High-Leverage YT Positions Decay to Zero",
+    tagLabel: "Yield Split",
+    cardDesc: "Audit Pendle Principal Tokens (PT) and Yield Tokens (YT): understand why 8x–30x leveraged points YT decays strictly to zero at maturity, back-solve break-even airdrop FDV, and verify live Implied APY via Pendle API and Foundry cast.",
   },
 
   existingSlugsNewestFirst: [
+    'uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide',
     'defi-tvl-double-counting-recursive-looping-lrt-verification-guide',
     'rollup-security-council-stage-upgrade-exit-window-verification-guide',
     'delta-neutral-synthetic-dollar-negative-funding-reserve-burn-verification-guide',

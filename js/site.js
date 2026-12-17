@@ -165,6 +165,8 @@
 
   // Publish dates keyed by article URL — single source for the sidebar time labels.
   var DATES = {
+    '/en/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html': '2026-12-17 10:11:21',
+    '/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html': '2026-12-17 10:11:21',
     '/en/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html': '2026-12-15 13:45:50',
     '/research/protocol/uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide.html': '2026-12-15 13:45:50',
     '/en/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html': '2026-12-15 10:31:08',

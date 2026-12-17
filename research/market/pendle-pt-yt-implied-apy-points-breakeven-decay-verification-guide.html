@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pendle PT/YT 隐含收益率与积分回本核验：为何高倍杠杆 YT 到期归零率极高？ - 加密货币研究</title>
+  <meta name="description" content="深度拆解 Pendle 本金代币(PT)与收益代币(YT)的定价恒等式与隐含年化(Implied APY)博弈：揭示为何 8x–30x 积分杠杆 YT 在到期日强制归零且极易因积分稀释与滑点亏损，给出回本 FDV 倒推公式与 Pendle API / Foundry cast 独立核验命令。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="Pendle,PT YT,Implied APY,隐含收益率,积分杠杆,YT归零,空投回本FDV,固定收益DeFi,收益代币化,加密货币研究">
+  <link rel="canonical" href="https://coin.ponr.org/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="加密货币研究">
+  <meta property="og:title" content="Pendle PT/YT 隐含收益率与积分回本核验：为何高倍杠杆 YT 到期归零率极高？">
+  <meta property="og:description" content="高倍积分杠杆 YT 到期强制归零：穿透隐含 APY 溢价、积分总量无限稀释与 Theta 时间损耗，附回本 FDV 公式与链上核验命令。">
+  <meta property="og:url" content="https://coin.ponr.org/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-17T10:11:21+08:00">
+  <meta property="article:modified_time" content="2026-12-17T10:11:21+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="市场结构与流动性">
+  <meta property="article:tag" content="收益拆分">
+  <meta property="article:tag" content="PT/YT">
+  <meta property="article:tag" content="隐含收益率">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="Pendle PT/YT隐含收益率与积分回本核验 主题配图">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pendle PT/YT 隐含收益率与积分回本核验：为何高倍杠杆 YT 到期归零率极高？">
+  <meta name="twitter:description" content="拆解 Pendle PT/YT 定价恒等式、积分回本 FDV 倒推公式与 Foundry cast 链上到期日核验。">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="加密货币研究 RSS" href="/feed.xml">
+  <meta name="theme-color" content="#d97706">
+  <link rel="dns-prefetch" href="https://coingoswap.com">
+  <link rel="preload" as="image" href="/img/article-pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=769d0c30">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/#org", "name": "加密货币研究", "alternateName": "Crypto Research Notes", "url": "https://coin.ponr.org/", "email": "mailto:llf.worker@gmail.com", "description": "聚焦加密货币研究方法与链上数据的中文信息站点，内容仅供学习研究、不构成投资建议。", "knowsAbout": ["加密货币研究","链上数据分析","Pendle","PT YT","Implied APY","隐含收益率","空投回本FDV","固定收益DeFi"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/en/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/#website", "url": "https://coin.ponr.org/", "name": "加密货币研究", "inLanguage": "zh-CN", "publisher": { "@id": "https://coin.ponr.org/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html#webpage", "url": "https://coin.ponr.org/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html", "name": "Pendle PT/YT 隐含收益率与积分回本核验：为何高倍杠杆 YT 到期归零率极高？ - 加密货币研究", "isPartOf": { "@id": "https://coin.ponr.org/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html#breadcrumb" }, "inLanguage": "zh-CN" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://coin.ponr.org/" },
+        { "@type": "ListItem", "position": 2, "name": "市场结构与流动性", "item": "https://coin.ponr.org/research/market/" },
+        { "@type": "ListItem", "position": 3, "name": "Pendle PT/YT 隐含收益率与积分回本核验：为何高倍杠杆 YT 到期归零率极高？", "item": "https://coin.ponr.org/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html#article", "headline": "Pendle PT/YT 隐含收益率与积分回本核验：为何高倍杠杆 YT 到期归零率极高？", "description": "深度拆解 Pendle 本金代币(PT)与收益代币(YT)的定价恒等式与隐含年化(Implied APY)博弈：揭示为何 8x–30x 积分杠杆 YT 在到期日强制归零且极易因积分稀释与滑点亏损，给出回本 FDV 倒推公式与 Pendle API / Foundry cast 独立核验命令。不构成投资建议。", "image": { "@id": "https://coin.ponr.org/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html#primaryimage" }, "articleSection": "市场结构与流动性", "isAccessibleForFree": true, "keywords": ["Pendle","PT YT","Implied APY","隐含收益率","积分杠杆","空投回本FDV"], "wordCount": 2700, "author": { "@id": "https://coin.ponr.org/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/#org" }, "datePublished": "2026-12-17T10:11:21+08:00", "dateModified": "2026-12-17T10:11:21+08:00", "inLanguage": "zh-CN", "mainEntityOfPage": { "@id": "https://coin.ponr.org/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "为什么 Pendle 上的 YT（Yield Token）价格在到期日必然归零？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "由恒等式 1 PT + 1 YT = 1 SY 决定：到期日（Maturity）时 1 枚 PT 可 1:1 刚性赎回 1 枚底层生息资产（SY），此时 PT 价格收敛至 1.00，YT 不再享有任何未来收益与积分流，因此市场价值必然收敛至 0。买入 YT 的全部本金必须在到期前通过实收利息与空投变现赚回，否则即构成净亏损。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Implied APY（隐含年化）高于 Underlying APY（底层年化）时，买 PT 还是买 YT 更占优？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "当 Implied APY 远高于底层真实年化（例如隐含 30% vs 底层 4%）时，市场正在用极高溢价为未来积分空投定价。此时买入 PT 等同于把不确定的空投预期直接变现为 30% 确定性固定收益；而买入 YT 则必须保证“底层利息 + 空投折算年化”超过 30% 才能刚刚回本。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么积分型 YT 买家经常在项目发币前就遭遇严重亏损？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "主要受三大非对称机制拖累：一是项目方中途引入 3x–5x 新存款加成导致总积分池无限稀释；二是发币时间（TGE）延期至 Pendle 池到期日之后，YT 归零停产而他人继续挖积分；三是临近到期时薄池子滑点与时间损耗（Theta）剧烈加速。"
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="加密货币研究首页">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">加密货币研究</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles.html">全部文章</a>
+        <a href="/methodology.html">方法论</a>
+        <a href="/about.html">关于</a>
+        <a class="lang-switch" href="/en/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html" hreflang="en" lang="en">EN</a>
+        <button type="button" class="theme-toggle" aria-label="切换深色模式" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/research/market/">市场结构与流动性</a> / <span class="side-tag archive-tag archive-tag--amber">收益拆分</span></p>
+          <h1>Pendle PT/YT 隐含收益率与积分回本核验：为何高倍杠杆 YT 到期归零率极高？</h1>
+          <p class="article-summary">在链上固定收益与积分空投博弈中，Pendle 将生息资产拆分为本金代币（PT）与收益代币（YT），让交易者能够以 1 枚 ETH 的成本撬动 10–30 枚 ETH 的利息与空投积分敞口。然而，大量散户只盯着前端醒目的“25x 积分杠杆”，却忽略了一个残酷的数学事实：<strong>YT 本质上是一张在到期日强制归零的利率与空投看涨期权</strong>。只要最终实收利率叠加空投折现低于买入时的隐含年化（Implied APY），哪怕项目方从未跑路，YT 买家的本金依然会大面积亏损。本文拆解 <code>PT + YT = SY</code> 定价模型、给出积分回本 FDV 倒推公式与四维红线矩阵，并提供 Pendle API 与 Foundry cast 独立核验命令。</p>
+          <p class="article-meta"><span><a href="/about.html#author">ipfsWeb</a></span> · 加密货币研究编辑部 · 发布于 <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-17T10:11:21+08:00">2026-12-17 10:11:21</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.svg" alt="Pendle PT/YT隐含收益率与积分回本核验 主题配图" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">核验清单：交易 Pendle PT / YT 前必查四项定价红线</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>核对 Implied APY 与 Underlying APY 溢价倍数</strong>：若 <code>Implied APY / Underlying APY &gt; 3.0x</code>，意味着 YT 价格几乎全靠空投溢价支撑，PT 买家正以极低风险锁定高额固定收益。</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>倒推 YT 积分隐含回本 FDV</strong>：扣除原生利息后，将剩余 YT 成本除以预期空投份额，算出项目 TGE 最低回本估值；若回本 FDV 超过 <code>$3B–$5B</code>，胜率已极低。</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>核验到期剩余天数与入场滑点（Price Impact）</strong>：剩余到期不足 <code>21</code> 天时 YT 的 Theta 衰减与池子滑点急剧恶化；若单笔买入滑点超过 <code>5%</code>，相当于开局先交 5% 确定性亏损。</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>审计底层 SY 资产信用与脱锚风险</strong>：PT 锁定的是“底层生息资产（SY）本位”的固定收益，而非美元刚兑；若底层 LRT 或合成美元脱锚，PT 仍需承担 100% 底层违约风险。</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. 拆解 PT + YT = SY 恒等式：为什么高倍杠杆 YT 极易沦为本金绞肉机？</h2>
+              <p>Pendle 的所有定价都锚定在一条链上刚性无套利恒等式上：<strong>1 枚标准化生息资产（SY）= 1 枚本金代币（PT）+ 1 枚收益代币（YT）</strong>。由于到期日（Maturity）时 1 枚 PT 可 1:1 赎回 1 枚底层资产，PT 的价格必然向 <code>1.00</code> 收敛，而剥离了本金的 YT 在到期日当天价值强制归零（<code>0.00</code>）。</p>
+              <p>我们用一组贴近真实市场的数字算清账：假设底层 <code>1 SY = 1 ETH ($3,000)</code>，距到期日还剩 <strong>180 天</strong>（<code>0.493 年</code>），此时市场博弈出的隐含年化收益率 <code>Implied APY = 30%</code>：</p>
+              <ul>
+                <li><strong>PT 折价价格</strong>：<code>PT = 1 / (1 + 0.30)^0.493 ≈ 0.879 ETH ($2,637)</code>；PT 买家花 0.879 ETH 买入并持有到期，稳拿 1.00 ETH（年化 30% 固收）；</li>
+                <li><strong>YT 价格与名义杠杆</strong>：<code>YT = 1 - 0.879 = 0.121 ETH ($363)</code>；用 1 ETH 买 YT 可获得 <code>1 / 0.121 ≈ 8.26x</code> 的收益与积分杠杆；</li>
+                <li><strong>残酷的回本线</strong>：YT 买家付出的 <code>0.121 ETH</code> 在 180 天后一定会归零。若底层原生质押年化仅为 <code>4%</code>，叠加最终发币空投折合年化仅 <code>12%</code>（合计真实年化 <code>16%</code>），则 180 天实收总价值仅为 <code>0.064 ETH</code>——<strong>哪怕项目正常发币、ETH 币价一分未跌，YT 买家依然净亏损 47% 本金</strong>！</li>
+              </ul>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. 量化回本矩阵：积分隐含 FDV 倒推公式与四维红线</h2>
+              <p>面对主打“积分空投”的 LRT 或稳定币 YT 池子，理性交易员绝不能凭感觉赌杠杆，而必须先用以下公式倒推出<strong>让这笔 YT 刚好回本的项目 TGE 最低完全稀释估值（Break-Even FDV）</strong>：</p>
+              <pre><code>Net_Points_Cost_USD = YT_Cost_USD - Expected_Native_Yield_USD
+Break_Even_FDV = (Net_Points_Cost_USD / (My_Expected_Points / Total_Season_Points)) / Airdrop_Pct</code></pre>
+              <p>例如：你花 <code>$10,000</code> 买入 YT，预计到期前可收原生利息 <code>$1,500</code>（净积分成本 <code>$8,500</code>），预计获得全网第一季总积分的 <code>0.0005%</code>（即 5×10<sup>-6</sup>），且项目方计划首季空投总代币量的 <code>5%</code>。代入公式可得：回本所需总空投池价值为 <code>$8,500 / 0.000005 = $1.7B</code>，对应项目 TGE 最低回本 FDV 高达 <code>$1.7B / 0.05 = $34B</code>——这显然已经脱离基本面，属于纯情绪接盘。建议对照以下四维红线矩阵做交易前审查：</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>PT/YT 核验维度</th>
+                    <th>理性配置区间</th>
+                    <th>泡沫 / 高危亏损红线</th>
+                    <th>盈亏传导机制</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Implied / Underlying APY 比</strong></td>
+                    <td class="pos">0.8x–1.3x（利率回归均值）</td>
+                    <td class="neg">&gt; 3.0x（极度透支空投预期）</td>
+                    <td>PT 买家锁定超额确定收益，YT 买家承担巨额溢价回本压力</td>
+                  </tr>
+                  <tr>
+                    <td><strong>YT 隐含回本 FDV</strong></td>
+                    <td class="pos">&lt; 同赛道龙头估值 50%</td>
+                    <td class="neg">&gt; $3B–$5B 或高于龙一</td>
+                    <td>一旦 TGE 估值不及预期或盘前折价，YT 瞬间腰斩</td>
+                  </tr>
+                  <tr>
+                    <td><strong>剩余到期天数（Days Left）</strong></td>
+                    <td class="pos">&gt; 60 天（容错空间足）</td>
+                    <td class="neg">&lt; 21 天（Theta 悬崖期）</td>
+                    <td>临近到期每日时间损耗剧增，且提前止损滑点极高</td>
+                  </tr>
+                  <tr>
+                    <td><strong>YT 买入滑点（Price Impact）</strong></td>
+                    <td class="pos">&lt; 1.5%</td>
+                    <td class="neg">&gt; 5.0%（薄池子大单）</td>
+                    <td>AMM 冲击成本直接抬高隐含买入 APY，吞噬全部安全边际</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. 为何积分池 YT 比纯利率 YT 更危险？三大链下不对称杀手</h2>
+              <p>如果是基于 Aave 借贷利率或 sUSDe 资金费率的纯利率 YT，至少底层现金流完全上链、规则透明；而积分型 YT 额外叠加了三层极难对冲的链下规则风险：</p>
+              <ol>
+                <li><strong>积分总量无限通胀（Points Inflation）</strong>：由于积分记录在项目方中心化数据库中，一旦中期 TVL 暴涨 3 倍或项目方临时推出“新资金 5x 加速活动”，早期高价买 YT 的用户所占总积分分母瞬间被稀释，但买入 YT 的真金白银已不可撤回。</li>
+                <li><strong>TGE 延期跨越到期日</strong>：如果项目方宣布延长积分季至 Pendle 池子到期日之后 3 个月，YT 持有者在到期日停产归零，而后续新存款人继续无限产出积分，进一步稀释老 YT 仓位的空投权重。</li>
+                <li><strong>流动性向 PT 单边塌缩</strong>：Pendle 的时间衰减 AMM 在临近到期时会自动收窄汇率曲线，导致 YT 卖盘深度急剧枯竭；若市场情绪反转，YT 持有者往往无法以合理价格止损离场。</li>
+              </ol>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. 实操 30 秒核验：用 Pendle 公开 API 与 Foundry cast 交叉审计池子参数</h2>
+              <p>交易前，不要只看前端醒目的杠杆倍数，可直接通过 Pendle 公开 REST 接口拉取实时 <code>impliedApy</code>、<code>underlyingApy</code> 与流动性深度，并用 Foundry <code>cast</code> 核验链上不可篡改的到期时间戳与底层代币地址：</p>
+              <pre><code># 1. 调用 Pendle 公开 API 读取指定以太坊主网 Market 的隐含年化、底层年化与流动深度
+# 示例：替换为目标 Pendle Market 合约地址
+MARKET=0x0000000000000000000000000000000000000000
+curl -s "https://api-v2.pendle.finance/core/v1/1/markets/$MARKET" | jq '
+  {
+    name: .proName,
+    expiry: .expiry,
+    impliedApyPct: ((.impliedApy // 0) * 100),
+    underlyingApyPct: ((.underlyingApy // 0) * 100),
+    impliedToUnderlyingRatio: ((.impliedApy // 0) / ((.underlyingApy // 0.0001))),
+    liquidityUSD: .liquidity.usd
+  }'
+
+# 2. 用 Foundry cast 直接从以太坊主网读取 Market 链上到期时间戳与 SY/PT/YT 合约地址
+RPC=https://eth.llamarpc.com
+cast call $MARKET "expiry()(uint256)" --rpc-url $RPC
+cast call $MARKET "readTokens()(address,address,address)" --rpc-url $RPC</code></pre>
+              <p>一旦实测 <code>impliedToUnderlyingRatio &gt; 3.0</code> 且你自己用公式算出的 <code>Break_Even_FDV</code> 远超同行合理估值，逆向买入折价 PT 锁定高固定收益（同时严控底层 SY 脱锚仓位）往往比追高杠杆 YT 具备高得多的风险收益比。</p>
+            </section>
+
+            <aside class="article-aside">
+              <p>推广信息：在完成 Pendle PT/YT 隐含收益率与回本 FDV 审计、决定将资金在以太坊主网与各大 L2 固定收益或原生稳定币之间进行再平衡时，可通过 <a href="https://coingoswap.com" target="_blank" rel="sponsored nofollow noopener">CoingoSwap 跨链兑换</a> 进行多链比价与快捷流动性调度。该工具仅供参考，与上述收益拆分定价核验方法无关，亦不构成任何投资建议。请独立评估利率波动与底层资产脱锚风险。</p>
+            </aside>
+          </div>
+
+          <div class="article-sidebar">
+            <nav class="toc" aria-label="本文目录">
+              <h2>本文目录</h2>
+              <ol>
+                <li><a href="#sec-1">1. 拆解 PT + YT = SY 与到期归零本质</a></li>
+                <li><a href="#sec-2">2. 量化回本矩阵：积分 FDV 倒推与红线</a></li>
+                <li><a href="#sec-3">3. 积分池 YT 的三大链下不对称杀手</a></li>
+                <li><a href="#sec-4">4. 实操核验：Pendle API 与 Foundry cast</a></li>
+              </ol>
+            </nav>
+            <aside class="references" aria-label="一手资料">
+              <h2>一手资料</h2>
+              <ul>
+                <li>Pendle 官方白皮书与时间衰减 AMM 定价机制：<a href="https://docs.pendle.finance/ProtocolMechanics/YieldTokenization/PT" target="_blank" rel="noopener nofollow">Pendle Docs: Yield Tokenization (SY, PT, YT &amp; Implied APY)</a></li>
+                <li>Pendle V2 公开市场数据 REST API 文档：<a href="https://api-v2.pendle.finance/core/docs" target="_blank" rel="noopener nofollow">Pendle Core API v2: Market Implied &amp; Underlying APY Endpoints</a></li>
+                <li>EIP-5115 标准化生息代币接口规范（SY）：<a href="https://eips.ethereum.org/EIPS/eip-5115" target="_blank" rel="noopener nofollow">EIP-5115: SY Token Standard</a></li>
+                <li>Foundry Cast 合约只读调用参考：<a href="https://book.getfoundry.sh/reference/cast/cast-call" target="_blank" rel="noopener nofollow">Foundry Book: cast call Reference</a></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+        <aside class="related" aria-label="相关研究">
+          <h2>相关研究</h2>
+          <ul>
+          <li><a href="/research/market/delta-neutral-synthetic-dollar-negative-funding-reserve-burn-verification-guide.html">Delta 中性合成美元核验：负资金费率失血、储备金跑道与平仓滑点压力测试</a></li>
+          <li><a href="/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html">DeFi TVL 虚胖与递归套娃核验：剥离 LST/LRT 重复计数与循环借贷杠杆泡沫</a></li>
+          <li><a href="/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html">AMM 做市 LVR 与 JIT 流动性核验：高 APY 资金池被动 LP 隐性亏损审计</a></li>
+          <li><a href="/research/market/staking-apy-net-yield-verification-guide.html">质押 APY 与扣除通胀后的真实净收益率核验指南</a></li>
+          </ul>
+        </aside>
+        <div class="back-row"><a href="/articles.html">查看全部文章</a></div>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-foot site-foot--rich">
+    <div class="site-foot-grid">
+      <div class="site-foot-brand">
+        <img src="/favicon.svg" width="32" height="32" alt="" aria-hidden="true">
+        <div>
+          <span class="site-foot-brand-name">加密货币研究</span>
+          <p class="site-foot-desc">聚焦加密货币研究方法与链上数据的中文站点，记录研究框架、链上指标解读与资金流观察，希望帮助读者更系统、更理性地看懂一个加密项目。</p>
+        </div>
+      </div>
+      <div class="site-foot-col site-foot-col--topics">
+        <h3>热门主题</h3>
+        <ul>
+          <li><a href="/articles.html?topic=basics">研究方法基础</a></li>
+          <li><a href="/articles.html?topic=protocol">协议与基础设施风险</a></li>
+          <li><a href="/articles.html?topic=market">市场结构与流动性</a></li>
+          <li><a href="/articles.html?topic=governance">治理、资产与专项核验</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col">
+        <h3>站点</h3>
+        <ul>
+          <li><a href="/articles.html">全部文章</a></li>
+          <li><a href="/about.html">关于本站</a></li>
+          <li><a href="/methodology.html">方法论</a></li>
+          <li><a href="/feed.xml">RSS 订阅</a></li>
+          <li><a href="https://github.com/alive-worker/docs-coin" target="_blank" rel="noopener">GitHub 开源仓库</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col site-foot-col--friends">
+        <h3>友情链接</h3>
+        <ul>
+          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">AI做系统</a></li>
+          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">AI代付</a></li>
+          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">链兑换</a></li>
+          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">虚拟卡</a></li>
+          <li><a href="https://chdh.me/" target="_blank" rel="noopener">出海导航</a></li>
+          <li><a href="https://crypto-blog-phi.vercel.app/" target="_blank" rel="noopener">虚拟币</a></li>
+          <li><a href="https://swap.forlines.org/" target="_blank" rel="noopener">虚拟币指南</a></li>
+          <li><a href="https://www.ie9.cc/" target="_blank" rel="noopener">虚拟币资讯</a></li>
+          <li><a href="https://aipulse.vip/" target="_blank" rel="noopener">AIPulse</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 加密货币研究 · <a href="/about.html">关于本站与免责声明</a></p>
+      <p>本站内容仅供学习与研究参考，不构成任何投资建议；加密资产价格波动剧烈且存在风险，请自行判断并对自己的决策负责。</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=5b924363" defer></script>
+</body>
+</html>

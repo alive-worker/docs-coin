@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pendle PT/YT Implied APY &amp; Points Break-Even Audit: Why High-Leverage YT Positions Decay to Zero - Crypto Research</title>
+  <meta name="description" content="Audit Pendle Principal Tokens (PT) and Yield Tokens (YT): understand why 8x–30x leveraged points YT decays strictly to zero at maturity, back-solve break-even airdrop FDV, and verify live Implied APY via Pendle API and Foundry cast.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="Pendle,PT YT,Implied APY,points leverage,YT decay,break-even FDV,fixed yield DeFi,yield tokenization,EIP-5115,crypto research">
+  <link rel="canonical" href="https://coin.ponr.org/en/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Crypto Research Notes">
+  <meta property="og:title" content="Pendle PT/YT Implied APY &amp; Points Break-Even Audit: Why High-Leverage YT Positions Decay to Zero">
+  <meta property="og:description" content="Leveraged YT tokens decay strictly to zero at maturity. Back-solve break-even airdrop FDV, quantify points dilution, and inspect pools via CLI.">
+  <meta property="og:url" content="https://coin.ponr.org/en/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-17T10:11:21+08:00">
+  <meta property="article:modified_time" content="2026-12-17T10:11:21+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="Market Structure &amp; Liquidity">
+  <meta property="article:tag" content="Yield Split">
+  <meta property="article:tag" content="PT/YT">
+  <meta property="article:tag" content="Implied APY">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="Pendle PT/YT Implied APY and Points Break-Even Audit Diagram">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pendle PT/YT Implied APY &amp; Points Break-Even Audit: Why High-Leverage YT Positions Decay to Zero">
+  <meta name="twitter:description" content="Dissect Pendle PT/YT pricing math, break-even airdrop FDV formulas, and Foundry cast maturity checks.">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide-en.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Crypto Research RSS" href="/en/feed.xml">
+  <meta name="theme-color" content="#d97706">
+  <link rel="dns-prefetch" href="https://coingoswap.com">
+  <link rel="preload" as="image" href="/img/article-pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide-en.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=769d0c30">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/en/#org", "name": "Crypto Research Notes", "alternateName": "加密货币研究", "url": "https://coin.ponr.org/en/", "email": "mailto:llf.worker@gmail.com", "description": "An English-language information site focused on crypto research methods and on-chain data, for learning and research purposes only — not investment advice.", "knowsAbout": ["crypto research","on-chain data analysis","Pendle","PT YT","Implied APY","points leverage","break-even FDV","fixed yield DeFi"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/en/#website", "url": "https://coin.ponr.org/en/", "name": "Crypto Research Notes", "inLanguage": "en", "publisher": { "@id": "https://coin.ponr.org/en/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/en/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide-en.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/en/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html#webpage", "url": "https://coin.ponr.org/en/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html", "name": "Pendle PT/YT Implied APY & Points Break-Even Audit: Why High-Leverage YT Positions Decay to Zero - Crypto Research", "isPartOf": { "@id": "https://coin.ponr.org/en/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/en/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/en/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html#breadcrumb" }, "inLanguage": "en" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/en/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://coin.ponr.org/en/" },
+        { "@type": "ListItem", "position": 2, "name": "Market Structure & Liquidity", "item": "https://coin.ponr.org/en/research/market/" },
+        { "@type": "ListItem", "position": 3, "name": "Pendle PT/YT Implied APY & Points Break-Even Audit: Why High-Leverage YT Positions Decay to Zero", "item": "https://coin.ponr.org/en/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/en/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html#article", "headline": "Pendle PT/YT Implied APY & Points Break-Even Audit: Why High-Leverage YT Positions Decay to Zero", "description": "Audit Pendle Principal Tokens (PT) and Yield Tokens (YT): understand why 8x–30x leveraged points YT decays strictly to zero at maturity, back-solve break-even airdrop FDV, and verify live Implied APY via Pendle API and Foundry cast. Not investment advice.", "image": { "@id": "https://coin.ponr.org/en/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html#primaryimage" }, "articleSection": "Market Structure & Liquidity", "isAccessibleForFree": true, "keywords": ["Pendle","PT YT","Implied APY","points leverage","YT decay","break-even FDV"], "wordCount": 2080, "author": { "@id": "https://coin.ponr.org/en/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/en/#org" }, "datePublished": "2026-12-17T10:11:21+08:00", "dateModified": "2026-12-17T10:11:21+08:00", "inLanguage": "en", "mainEntityOfPage": { "@id": "https://coin.ponr.org/en/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/en/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/en/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does a Pendle Yield Token (YT) always decay to zero at maturity?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "By the arbitrage identity 1 PT + 1 YT = 1 SY, one Principal Token redeems 1:1 for the underlying asset at maturity (converging to 1.00), leaving YT with zero remaining yield or points stream (converging strictly to 0.00). The entire upfront cost of YT must be recovered from realized yield and airdrop value before expiry."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "When Implied APY far exceeds Underlying APY, is PT or YT better positioned?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When Implied APY sits far above Underlying APY (e.g., 30% implied vs. 4% native staking), the market is pricing in a rich airdrop premium. Buying PT monetizes that hype upfront into a locked 30% fixed yield, whereas YT buyers must realize over 30% combined yield and airdrop value just to break even."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do points-farming YT buyers frequently lose money even when a protocol launches cleanly?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Three asymmetric off-chain traps erode returns: mid-season points supply inflation via 3x–5x deposit boosters, TGE delays extending past the Pendle pool's maturity date, and severe exit slippage combined with accelerating theta decay in the final weeks before expiry."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/en/" aria-label="Crypto Research Home">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">Crypto Research</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="/en/">Home</a>
+        <a href="/en/articles.html">All Articles</a>
+        <a href="/en/methodology.html">Methodology</a>
+        <a href="/en/about.html">About</a>
+        <a class="lang-switch" href="/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <button type="button" class="theme-toggle" aria-label="Toggle theme" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/en/research/market/">Market Structure &amp; Liquidity</a> / <span class="side-tag archive-tag archive-tag--amber">Yield Split</span></p>
+          <h1>Pendle PT/YT Implied APY &amp; Points Break-Even Audit: Why High-Leverage YT Positions Decay to Zero</h1>
+          <p class="article-summary">Pendle splits yield-bearing assets into Principal Tokens (PT) and Yield Tokens (YT), letting traders control 10x–30x yield and airdrop-points exposure with 1 ETH. Yet retail buyers chasing headline "25x points leverage" routinely overlook a harsh mathematical constraint: <strong>YT is an expiring call option on yield and airdrops that decays strictly to zero at maturity</strong>. Whenever realized yield plus airdrop value falls short of the entry Implied APY, YT buyers lose principal even if the underlying protocol never rugs. This guide dissects <code>PT + YT = SY</code> pricing, derives the break-even airdrop FDV formula, and provides CLI commands to audit live markets.</p>
+          <p class="article-meta"><span><a href="/en/about.html#author">ipfsWeb</a></span> · Crypto Research Editorial · Published <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-17T10:11:21+08:00">2026-12-17 10:11:21</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide-en.svg" alt="Pendle PT/YT Implied APY and Points Break-Even Audit Diagram" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">Verification Checklist: Pre-Trade Audit for Pendle PT &amp; YT Markets</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>Compare Implied APY vs. Underlying APY</strong>: Whenever <code>Implied / Underlying &gt; 3.0x</code>, YT buyers are paying steep airdrop premiums while PT buyers lock in rich fixed yields.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Back-Solve Break-Even Airdrop FDV</strong>: Deduct expected native yield from YT cost and divide by expected airdrop share; break-even FDVs above <code>$3B–$5B</code> signal bubble pricing.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Check Days to Maturity &amp; Price Impact</strong>: Within <code>21</code> days of expiry, theta decay and thin AMM depth accelerate; entry slippage above <code>5%</code> destroys risk-adjusted return.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Audit Underlying SY Credit Risk</strong>: PT locks fixed yield in SY terms, not risk-free USD—if the underlying LRT or synthetic dollar depegs, PT holders absorb full credit loss.</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. Dissecting PT + YT = SY: Why High-Leverage YT Burns Principal</h2>
+              <p>Every Pendle pool obeys one on-chain arbitrage identity: <strong>1 Standardized Yield token (SY) = 1 Principal Token (PT) + 1 Yield Token (YT)</strong>. At maturity, 1 PT redeems 1:1 for the underlying asset (converging to <code>1.00</code>), forcing YT strictly to <code>0.00</code>.</p>
+              <p>Consider a concrete example: <code>1 SY = 1 ETH ($3,000)</code>, <strong>180 days</strong> (<code>0.493 years</code>) to maturity, and <code>Implied APY = 30%</code>:</p>
+              <ul>
+                <li><strong>PT Discount Price</strong>: <code>PT = 1 / (1 + 0.30)^0.493 ≈ 0.879 ETH ($2,637)</code>—locking a 30% fixed yield in ETH terms;</li>
+                <li><strong>YT Price &amp; Leverage</strong>: <code>YT = 1 - 0.879 = 0.121 ETH ($363)</code>—granting <code>1 / 0.121 ≈ 8.26x</code> yield and points leverage;</li>
+                <li><strong>The Break-Even Trap</strong>: That <code>0.121 ETH</code> decays strictly to zero in 180 days. If native staking yields <code>4%</code> and the eventual airdrop adds <code>12%</code> annualized (<code>16%</code> total realized), the YT holder collects only <code>0.064 ETH</code>—a <strong>-47% principal loss</strong> despite zero protocol exploits.</li>
+              </ul>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. Break-Even Valuation Matrix: Back-Solving Implied Airdrop FDV</h2>
+              <p>Before buying points-driven YT, back-solve the minimum TGE Fully Diluted Valuation (FDV) required just to recover your principal:</p>
+              <pre><code>Net_Points_Cost_USD = YT_Cost_USD - Expected_Native_Yield_USD
+Break_Even_FDV = (Net_Points_Cost_USD / (My_Expected_Points / Total_Season_Points)) / Airdrop_Pct</code></pre>
+              <p>If spending <code>$10,000</code> on YT yields <code>$1,500</code> in native interest (<code>$8,500</code> net points cost) for an expected <code>0.0005%</code> share of Season 1 points with a <code>5%</code> airdrop allocation, breaking even requires a <code>$1.7B</code> airdrop pool—or a <code>$34B</code> TGE FDV. Evaluate every pool against four quantitative thresholds:</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Verification Metric</th>
+                    <th>Rational Allocation Zone</th>
+                    <th>Bubble / Loss Red Flag</th>
+                    <th>PnL Transmission Mechanism</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Implied / Underlying APY</strong></td>
+                    <td class="pos">0.8x–1.3x (mean-reverting)</td>
+                    <td class="neg">&gt; 3.0x (pure hype premium)</td>
+                    <td>PT locks excess fixed yield while YT absorbs steep break-even hurdle</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Implied Break-Even FDV</strong></td>
+                    <td class="pos">&lt; 50% of sector leader FDV</td>
+                    <td class="neg">&gt; $3B–$5B or above leader</td>
+                    <td>Any TGE valuation miss triggers immediate 40%–70% YT drawdown</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Days to Maturity</strong></td>
+                    <td class="pos">&gt; 60 Days</td>
+                    <td class="neg">&lt; 21 Days (theta cliff)</td>
+                    <td>Rapid daily decay and thin YT exit liquidity trap late sellers</td>
+                  </tr>
+                  <tr>
+                    <td><strong>YT Entry Price Impact</strong></td>
+                    <td class="pos">&lt; 1.5%</td>
+                    <td class="neg">&gt; 5.0% (thin AMM depth)</td>
+                    <td>Slippage raises effective Implied APY immediately upon entry</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. Three Off-Chain Traps Unique to Points-Driven YT</h2>
+              <p>Unlike pure on-chain rate markets (e.g., Aave borrow rates), off-chain points campaigns introduce three asymmetric risks:</p>
+              <ol>
+                <li><strong>Unannounced Points Supply Inflation</strong>: Mid-season TVL surges or <code>3x–5x</code> deposit boosters dilute early YT buyers' share of a fixed airdrop pool after their capital is already sunk.</li>
+                <li><strong>TGE Delays Beyond Maturity</strong>: Extending a season past Pendle pool expiry leaves expired YT holders earning zero while new depositors keep diluting the pool.</li>
+                <li><strong>One-Sided Liquidity Collapse</strong>: Pendle's time-decaying AMM concentrates liquidity around <code>PT = 1</code> near expiry, making early YT stop-loss exits prohibitively expensive.</li>
+              </ol>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. 30-Second CLI Audit: Verify Live Implied APY &amp; On-Chain Expiry</h2>
+              <p>Fetch live <code>impliedApy</code>, <code>underlyingApy</code>, and pool depth from Pendle's public REST API, then confirm immutable on-chain expiry and token addresses directly via Foundry <code>cast</code>:</p>
+              <pre><code># 1. Query Pendle Core v2 API for live Implied APY, Underlying APY, and USD liquidity
+# Replace with target Ethereum mainnet Pendle Market address
+MARKET=0x0000000000000000000000000000000000000000
+curl -s "https://api-v2.pendle.finance/core/v1/1/markets/$MARKET" | jq '
+  {
+    name: .proName,
+    expiry: .expiry,
+    impliedApyPct: ((.impliedApy // 0) * 100),
+    underlyingApyPct: ((.underlyingApy // 0) * 100),
+    impliedToUnderlyingRatio: ((.impliedApy // 0) / ((.underlyingApy // 0.0001))),
+    liquidityUSD: .liquidity.usd
+  }'
+
+# 2. Verify immutable on-chain maturity timestamp and SY/PT/YT addresses via Foundry cast
+RPC=https://eth.llamarpc.com
+cast call $MARKET "expiry()(uint256)" --rpc-url $RPC
+cast call $MARKET "readTokens()(address,address,address)" --rpc-url $RPC</code></pre>
+              <p>Whenever <code>impliedToUnderlyingRatio</code> exceeds <code>3.0x</code> and your back-solved <code>Break_Even_FDV</code> looks stretched, taking the opposite side via discounted PT (while sizing for underlying SY credit risk) consistently delivers superior risk-adjusted returns.</p>
+            </section>
+
+            <aside class="article-aside">
+              <p>Promotional Notice: After auditing Pendle PT/YT implied yields and break-even FDVs, active DeFi participants frequently rebalance between Ethereum mainnet fixed-yield pools and cross-chain native stablecoins. For streamlined, transparent cross-chain swaps alongside your yield audits, explore <a href="https://coingoswap.com" target="_blank" rel="sponsored nofollow noopener">CoingoSwap Cross-Chain Swap</a>. This notice is provided for reference only, is unrelated to yield-tokenization pricing forensics, and does not constitute investment advice. Always evaluate rate and depeg risks independently.</p>
+            </aside>
+          </div>
+
+          <div class="article-sidebar">
+            <nav class="toc" aria-label="On this page">
+              <h2>On this page</h2>
+              <ol>
+                <li><a href="#sec-1">1. Dissecting PT + YT = SY &amp; Zero Decay</a></li>
+                <li><a href="#sec-2">2. Break-Even Matrix: Implied Airdrop FDV</a></li>
+                <li><a href="#sec-3">3. Three Off-Chain Traps in Points YT</a></li>
+                <li><a href="#sec-4">4. 30-Second CLI Audit via API &amp; cast</a></li>
+              </ol>
+            </nav>
+            <aside class="references" aria-label="Primary sources">
+              <h2>Primary sources</h2>
+              <ul>
+                <li>Pendle Yield Tokenization &amp; AMM Docs: <a href="https://docs.pendle.finance/ProtocolMechanics/YieldTokenization/PT" target="_blank" rel="noopener nofollow">Pendle Docs: Yield Tokenization (SY, PT, YT &amp; Implied APY)</a></li>
+                <li>Pendle Core v2 Public REST API: <a href="https://api-v2.pendle.finance/core/docs" target="_blank" rel="noopener nofollow">Pendle Core API v2: Market Implied &amp; Underlying APY Endpoints</a></li>
+                <li>EIP-5115 Standardized Yield Token Standard: <a href="https://eips.ethereum.org/EIPS/eip-5115" target="_blank" rel="noopener nofollow">EIP-5115: SY Token Standard</a></li>
+                <li>Foundry Cast CLI Reference: <a href="https://book.getfoundry.sh/reference/cast/cast-call" target="_blank" rel="noopener nofollow">Foundry Book: cast call Documentation</a></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+        <aside class="related" aria-label="Related research">
+          <h2>Related research</h2>
+          <ul>
+          <li><a href="/en/research/market/delta-neutral-synthetic-dollar-negative-funding-reserve-burn-verification-guide.html">Delta-Neutral Synthetic Dollar Audit: Negative Funding Burn, Reserve Runway, and Unwind Slippage</a></li>
+          <li><a href="/en/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html">DeFi TVL Double-Counting Audit: Stripping LST/LRT Rehypothecation and Recursive Looping Inflation</a></li>
+          <li><a href="/en/research/market/amm-lvr-jit-liquidity-passive-lp-markout-verification-guide.html">AMM LVR &amp; JIT Liquidity Audit: Hidden Passive LP Losses and Markout</a></li>
+          <li><a href="/en/research/market/staking-apy-net-yield-verification-guide.html">Staking APY vs. Net Real Yield After Inflation Verification Guide</a></li>
+          </ul>
+        </aside>
+        <div class="back-row"><a href="/en/articles.html">All articles</a></div>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-foot site-foot--rich">
+    <div class="site-foot-grid">
+      <div class="site-foot-brand">
+        <img src="/favicon.svg" width="32" height="32" alt="" aria-hidden="true">
+        <div>
+          <span class="site-foot-brand-name">Crypto Research Notes</span>
+          <p class="site-foot-desc">A research publication focused on crypto methodology and on-chain data, providing analytical frameworks and metric verification to help readers systematically evaluate crypto protocols.</p>
+        </div>
+      </div>
+      <div class="site-foot-col site-foot-col--topics">
+        <h3>Featured Topics</h3>
+        <ul>
+          <li><a href="/en/articles.html?topic=basics">Research Fundamentals</a></li>
+          <li><a href="/en/articles.html?topic=protocol">Protocol &amp; Infrastructure Risk</a></li>
+          <li><a href="/en/articles.html?topic=market">Market Structure &amp; Liquidity</a></li>
+          <li><a href="/en/articles.html?topic=governance">Governance &amp; Asset Verification</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col">
+        <h3>Site</h3>
+        <ul>
+          <li><a href="/en/articles.html">All Articles</a></li>
+          <li><a href="/en/about.html">About</a></li>
+          <li><a href="/en/methodology.html">Methodology</a></li>
+          <li><a href="/en/feed.xml">RSS Feed</a></li>
+          <li><a href="https://github.com/alive-worker/docs-coin" target="_blank" rel="noopener">GitHub Repository</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col site-foot-col--friends">
+        <h3>Friendly Links</h3>
+        <ul>
+          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">AI System</a></li>
+          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">AI Sub</a></li>
+          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">Chain Swap</a></li>
+          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">Virtual Card</a></li>
+          <li><a href="https://chdh.me/" target="_blank" rel="noopener">Global Nav</a></li>
+          <li><a href="https://crypto-blog-phi.vercel.app/" target="_blank" rel="noopener">Crypto Blog</a></li>
+          <li><a href="https://swap.forlines.org/" target="_blank" rel="noopener">Crypto Guide</a></li>
+          <li><a href="https://www.ie9.cc/" target="_blank" rel="noopener">Crypto News</a></li>
+          <li><a href="https://aipulse.vip/" target="_blank" rel="noopener">AIPulse</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 Crypto Research Notes · <a href="/en/about.html">About and Disclaimer</a></p>
+      <p>Content is for educational and research purposes only and does not constitute investment advice. Crypto assets carry substantial volatility risk; make decisions responsibly.</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=5b924363" defer></script>
+</body>
+</html>
