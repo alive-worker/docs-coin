@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide',
-  publishedISO: '2026-12-17T10:11:21+08:00',
-  tagColor: 'amber',
-  topic: 'market',
+  slug: 'token-buyback-burn-vs-unlock-emission-net-dilution-verification-guide',
+  publishedISO: '2026-12-18T10:59:19+08:00',
+  tagColor: 'indigo',
+  topic: 'governance',
 
   zh: {
-    h1: "Pendle PT/YT 隐含收益率与积分回本核验：为何高倍杠杆 YT 到期归零率极高？",
-    tagLabel: "收益拆分",
-    cardDesc: "深度拆解 Pendle 本金代币(PT)与收益代币(YT)的定价恒等式与隐含年化(Implied APY)博弈：揭示为何 8x–30x 积分杠杆 YT 在到期日强制归零且极易因积分稀释与滑点亏损，给出回本 FDV 倒推公式与 Pendle API / Foundry cast 独立核验命令。",
+    h1: "代币回购销毁与解锁通胀核验：为何“年回购千万美元”仍挡不住净流通量持续稀释？",
+    tagLabel: "回购核验",
+    cardDesc: "深度拆解加密协议“回购销毁（Buyback & Burn）”背后的净供给博弈：揭示为何年回购千万美元在面对团队解锁与流动性激励时仍可能处于严重净稀释，建立净回购覆盖率(BER)四维审计矩阵，区分真销毁与国库循环，并提供 Foundry cast 链上核验命令。",
   },
   en: {
-    h1: "Pendle PT/YT Implied APY & Points Break-Even Audit: Why High-Leverage YT Positions Decay to Zero",
-    tagLabel: "Yield Split",
-    cardDesc: "Audit Pendle Principal Tokens (PT) and Yield Tokens (YT): understand why 8x–30x leveraged points YT decays strictly to zero at maturity, back-solve break-even airdrop FDV, and verify live Implied APY via Pendle API and Foundry cast.",
+    h1: "Token Buyback & Burn vs. Unlock Dilution Audit: Why \"$10M Annual Buybacks\" Still Leave Supply Inflating",
+    tagLabel: "Buyback Audit",
+    cardDesc: "Audit crypto protocol token buyback-and-burn programs against vesting unlocks and incentive emissions: compute the Buyback-to-Emission Ratio (BER), expose treasury recycling and MEV sandwich leakage, and verify real burns via Foundry cast.",
   },
 
   existingSlugsNewestFirst: [
+    'pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide',
     'uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide',
     'defi-tvl-double-counting-recursive-looping-lrt-verification-guide',
     'rollup-security-council-stage-upgrade-exit-window-verification-guide',
