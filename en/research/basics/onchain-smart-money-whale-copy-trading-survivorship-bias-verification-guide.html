@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>On-Chain Smart Money &amp; Whale Copy-Trading Audit: Survivorship Bias, Multi-Wallet Hedging, and Copy-Lag Slippage - Crypto Research</title>
+  <meta name="description" content="Audit on-chain Smart Money leaderboards and whale copy-trading bots: expose survivorship bias, hidden unrealized losses, CEX perpetual short hedges, and Bait Wallet traps, with a 4-tier filtering matrix and Foundry cast forensics.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="smart money,whale copy trading,survivorship bias,Bait Wallet,copy-lag slippage,multi-wallet hedging,on-chain forensics,MEV tax,crypto research">
+  <link rel="canonical" href="https://coin.ponr.org/en/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Crypto Research Notes">
+  <meta property="og:title" content="On-Chain Smart Money &amp; Whale Copy-Trading Audit: Survivorship Bias, Multi-Wallet Hedging, and Copy-Lag Slippage">
+  <meta property="og:description" content="90% win-rate Smart Money wallets often hide dead bags, zero-cost inflows, and CEX short hedges. Quantify copy-lag decay and audit wallets via Foundry cast.">
+  <meta property="og:url" content="https://coin.ponr.org/en/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-18T12:23:59+08:00">
+  <meta property="article:modified_time" content="2026-12-18T12:23:59+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="Research Foundations">
+  <meta property="article:tag" content="Smart Money">
+  <meta property="article:tag" content="Whale Audit">
+  <meta property="article:tag" content="On-Chain Forensics">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="On-Chain Smart Money and Whale Copy-Trading Survivorship Bias Audit Diagram">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="On-Chain Smart Money &amp; Whale Copy-Trading Audit: Survivorship Bias, Multi-Wallet Hedging, and Copy-Lag Slippage">
+  <meta name="twitter:description" content="Expose Bait Wallet traps, CEX delta-neutral hedges, and copy-lag slippage behind 90% win-rate Smart Money leaderboards.">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide-en.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Crypto Research RSS" href="/en/feed.xml">
+  <meta name="theme-color" content="#0071e3">
+  <link rel="dns-prefetch" href="https://aipulse.vip">
+  <link rel="preload" as="image" href="/img/article-onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide-en.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=769d0c30">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/en/#org", "name": "Crypto Research Notes", "alternateName": "加密货币研究", "url": "https://coin.ponr.org/en/", "email": "mailto:llf.worker@gmail.com", "description": "An English-language information site focused on crypto research methods and on-chain data, for learning and research purposes only — not investment advice.", "knowsAbout": ["crypto research","on-chain data analysis","smart money","whale copy trading","survivorship bias","Bait Wallet","MEV tax"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/en/#website", "url": "https://coin.ponr.org/en/", "name": "Crypto Research Notes", "inLanguage": "en", "publisher": { "@id": "https://coin.ponr.org/en/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/en/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide-en.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/en/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html#webpage", "url": "https://coin.ponr.org/en/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html", "name": "On-Chain Smart Money & Whale Copy-Trading Audit: Survivorship Bias, Multi-Wallet Hedging, and Copy-Lag Slippage - Crypto Research", "isPartOf": { "@id": "https://coin.ponr.org/en/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/en/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/en/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html#breadcrumb" }, "inLanguage": "en" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/en/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://coin.ponr.org/en/" },
+        { "@type": "ListItem", "position": 2, "name": "Research Foundations", "item": "https://coin.ponr.org/en/research/basics/" },
+        { "@type": "ListItem", "position": 3, "name": "On-Chain Smart Money & Whale Copy-Trading Audit: Survivorship Bias, Multi-Wallet Hedging, and Copy-Lag Slippage", "item": "https://coin.ponr.org/en/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/en/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html#article", "headline": "On-Chain Smart Money & Whale Copy-Trading Audit: Survivorship Bias, Multi-Wallet Hedging, and Copy-Lag Slippage", "description": "Audit on-chain Smart Money leaderboards and whale copy-trading bots: expose survivorship bias, hidden unrealized losses, CEX perpetual short hedges, and Bait Wallet traps, with a 4-tier filtering matrix and Foundry cast forensics. Not investment advice.", "image": { "@id": "https://coin.ponr.org/en/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html#primaryimage" }, "articleSection": "Research Foundations", "isAccessibleForFree": true, "keywords": ["smart money","whale copy trading","survivorship bias","Bait Wallet","copy-lag slippage","multi-wallet hedging"], "wordCount": 2080, "author": { "@id": "https://coin.ponr.org/en/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/en/#org" }, "datePublished": "2026-12-18T12:23:59+08:00", "dateModified": "2026-12-18T12:23:59+08:00", "inLanguage": "en", "mainEntityOfPage": { "@id": "https://coin.ponr.org/en/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/en/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/en/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why do followers of 90% win-rate Smart Money wallets consistently lose money?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Four structural distortions erode copy-trading edge: realized-only win rates ignore unsold dead bags or losses transferred to burner wallets; zero-cost team transfers inflate apparent ROI; whales buying spot on-chain may be simultaneously shorting 1x perpetuals on CEXs; and 1–3 block copy-lag slippage plus MEV sandwiches wipe out thin alpha."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a Bait Wallet and how does it farm copy-trading bots?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A Bait Wallet is an address publicly labeled as Smart Money that deliberately buys an illiquid DEX token to fire alert bots. As copy-traders pile in 1–3 blocks later and push price up 15%–40%, untagged sibling wallets controlled by the same operator dump pre-accumulated supply directly into the bots' bids."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can researchers verify whether a whale wallet has genuine, repeatable alpha?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Filter for four criteria: Top-2 trades contribute under 35% of total PnL, zero-cost non-DEX inflows are under 5%, average holding period exceeds 7 days in pools deeper than $2M, and historical Transfer logs show clean buy/sell loops without dumping losing positions into burner addresses."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/en/" aria-label="Crypto Research Home">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">Crypto Research</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="/en/">Home</a>
+        <a href="/en/articles.html">All Articles</a>
+        <a href="/en/methodology.html">Methodology</a>
+        <a href="/en/about.html">About</a>
+        <a class="lang-switch" href="/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <button type="button" class="theme-toggle" aria-label="Toggle theme" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/en/research/basics/">Research Foundations</a> / <span class="side-tag archive-tag archive-tag--blue">Smart Money</span></p>
+          <h1>On-Chain Smart Money &amp; Whale Copy-Trading Audit: Survivorship Bias, Multi-Wallet Hedging, and Copy-Lag Slippage</h1>
+          <p class="article-summary">"A 90% win-rate Smart Money whale with $2M in 30-day profit just bought Token X!" — automated alert bots thrive on that headline. Yet empirical on-chain audits show that <strong>blindly copying public high-win-rate leaderboards yields negative expected value</strong>. Beyond survivorship bias and realized-only win-rate accounting, on-chain spot buys are often hedged with CEX perpetual shorts—or engineered as Bait Wallets designed specifically to farm copy-trading bots. This guide breaks down the four illusions, provides a 4-tier filtering matrix, and shares Foundry cast commands to audit closed-loop wallet flows.</p>
+          <p class="article-meta"><span><a href="/en/about.html#author">ipfsWeb</a></span> · Crypto Research Editorial · Published <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-18T12:23:59+08:00">2026-12-18 12:23:59</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide-en.svg" alt="On-Chain Smart Money and Whale Copy-Trading Survivorship Bias Audit Diagram" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">Verification Checklist: Auditing On-Chain Smart Money Wallets</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>Check Unrealized Dead Bags &amp; Burner Transfers</strong>: Verify whether reported win rates exclude unsold -95% bags or losses moved off-wallet via <code>transfer()</code>.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Filter Zero-Cost Inflows &amp; MM Rebalancing</strong>: Confirm sold tokens were purchased on open DEXs/CEXs; <code>&gt;30%</code> inflows from team multisigs fabricate artificial ROI.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Quantify 1–3 Block Copy-Lag Slippage</strong>: In pools under <code>$200K</code> liquidity, entering and exiting 2 blocks late plus MEV sandwiches erodes <code>10%–20%</code> of edge.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Audit PnL Concentration &amp; Holding Horizon</strong>: Prioritize wallets with Top-2 trade share <code>&lt;35%</code> and holding times <code>&gt;7 days</code> over minute-scale alert-farming accounts.</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. Why Copying 90% Win-Rate Whales Destroys Capital: Four Structural Illusions</h2>
+              <p>Single-wallet analytics create severe blind spots across four recurring patterns:</p>
+              <ul>
+                <li><strong>Survivorship Bias</strong>: Across 100,000 traders or 500 sub-wallets run by one fund, pure variance produces dozens of 6-win streaks that leaderboards surface strictly ex-post.</li>
+                <li><strong>Realized-Only PnL &amp; Zero-Cost Resets</strong>: Holding a -95% loser without selling—or transferring it to a fresh burner—preserves a pristine win rate, while zero-cost insider transfers create infinite apparent ROI.</li>
+                <li><strong>Cross-Venue Delta-Neutral Hedging</strong>: An on-chain $10M spot buy may simply hedge a 1x Binance/Deribit perpetual short or rebalance market-maker inventory.</li>
+                <li><strong>Copy-Lag Alpha Decay</strong>: Follower net return follows:</li>
+              </ul>
+              <pre><code>Net_Follower_Edge = Whale_Gross_Alpha - (Entry_Lag_Slippage + Exit_Lag_Slippage + Gas_MEV_Tax)</code></pre>
+              <p>Even if a skilled whale averages <strong>+18%</strong> gross per swing, a 2-block entry lag (<code>-6%</code>), 2-block exit lag (<code>-7%</code>), and priority/MEV tax (<code>-2%</code>) compress follower net edge to <strong>+3%</strong>—or deeply negative in thin pools.</p>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. Four-Tier Smart Money Filtering Matrix</h2>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Verification Metric</th>
+                    <th>Genuine Researchable Alpha</th>
+                    <th>Fake / Bait Wallet Red Flag</th>
+                    <th>Diagnostic Purpose</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Top-2 Trade PnL Share</strong></td>
+                    <td class="pos">&lt; 35% (consistent compounding)</td>
+                    <td class="neg">&gt; 80% (single insider hit)</td>
+                    <td>Separates repeatable skill from survivorship luck</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Zero-Cost Transfer Share</strong></td>
+                    <td class="pos">&lt; 5% (open DEX/CEX buys)</td>
+                    <td class="neg">&gt; 30% (multisig/airdrop inflows)</td>
+                    <td>Filters out insider distribution mislabeled as trading</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Avg Holding Time &amp; Pool Depth</strong></td>
+                    <td class="pos">&gt; 7 days &amp; pool &gt; $2M</td>
+                    <td class="neg">&lt; 15 min &amp; pool &lt; $200K</td>
+                    <td>Avoids copy-lag traps and Bait Wallet pumps</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Burner Transfer Hygiene</strong></td>
+                    <td class="pos">Clean closed-loop swaps</td>
+                    <td class="neg">Moves deep losers to fresh EOAs</td>
+                    <td>Recovers true unrealized drawdown curve</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. Reverse Copy-Trading: How Bait Wallets Farm Alert Bots</h2>
+              <ol>
+                <li><strong>Block N (Tagged Bait Buy)</strong>: A publicly labeled Smart Money wallet buys $10,000 of a thin $100K DEX pool to trigger thousands of alert bots;</li>
+                <li><strong>Block N+1 to N+2 (Bot Stampede)</strong>: Automated copy-bots pile in, pumping price <code>+20% to +40%</code> within 24 seconds;</li>
+                <li><strong>Block N+3 (Untagged Sibling Dump)</strong>: Three to five untagged wallets funded from the same exchange cluster dump pre-accumulated supply directly into the copy-traders' bids.</li>
+              </ol>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. 30-Second Forensics: Verify Closed-Loop Flows via Foundry cast</h2>
+              <p>Before adding any labeled whale to your research watchlist, inspect its account age (<code>nonce</code>) and trailing 7-day ERC-20 inflows/outflows directly via Foundry <code>cast</code>:</p>
+              <pre><code># Set an Ethereum mainnet RPC, suspected Smart Money address, and target ERC-20 token
+RPC=https://eth.llamarpc.com
+WHALE=0x0000000000000000000000000000000000000000  # Replace with target wallet
+TOKEN=0x0000000000000000000000000000000000000000  # Replace with target token
+
+# 1. Check nonce and ETH balance to rule out disposable matrix burners
+cast nonce $WHALE --rpc-url $RPC
+cast balance $WHALE --ether --rpc-url $RPC
+
+# 2. Pull trailing 7-day (~50,400 blocks) token inflows into WHALE
+# Verify whether 'from' is a real DEX pool/router or a zero-cost team multisig/EOA
+LATEST=$(cast block-number --rpc-url $RPC)
+cast logs --from-block $((LATEST - 50400)) --to-block $LATEST \
+  --address $TOKEN \
+  "Transfer(address indexed from, address indexed to, uint256 value)" \
+  "" $WHALE --rpc-url $RPC
+
+# 3. Pull trailing 7-day outflows to check for dumping into untagged burner wallets
+cast logs --from-block $((LATEST - 50400)) --to-block $LATEST \
+  --address $TOKEN \
+  "Transfer(address indexed from, address indexed to, uint256 value)" \
+  $WHALE "" --rpc-url $RPC</code></pre>
+              <p>Treat labeled whales as <strong>macro flow signals and early narrative leads</strong>—never as blind copy-trading triggers.</p>
+            </section>
+
+            <aside class="article-aside">
+              <p>Promotional Notice: After filtering out Bait Wallets and survivorship noise from on-chain whale trackers, combining independent forensics with AI-curated market intelligence can sharpen your research workflow. For streamlined AI-driven trend and signal synthesis alongside your on-chain due diligence, explore <a href="https://aipulse.vip/" target="_blank" rel="sponsored nofollow noopener">AIPulse</a>. This notice is provided for reference only, is unrelated to on-chain wallet forensics, and does not constitute investment advice. Always verify on-chain flows independently.</p>
+            </aside>
+          </div>
+
+          <div class="article-sidebar">
+            <nav class="toc" aria-label="On this page">
+              <h2>On this page</h2>
+              <ol>
+                <li><a href="#sec-1">1. Why Copying 90% Win-Rate Whales Loses Money</a></li>
+                <li><a href="#sec-2">2. Four-Tier Smart Money Filtering Matrix</a></li>
+                <li><a href="#sec-3">3. How Bait Wallets Farm Alert Bots</a></li>
+                <li><a href="#sec-4">4. 30-Second Forensics via Foundry cast</a></li>
+              </ol>
+            </nav>
+            <aside class="references" aria-label="Primary sources">
+              <h2>Primary sources</h2>
+              <ul>
+                <li>ERC-20 Transfer Event Specification: <a href="https://eips.ethereum.org/EIPS/eip-20" target="_blank" rel="noopener nofollow">EIP-20: Token Standard Transfer Log Specification</a></li>
+                <li>Flashbots MEV &amp; Slippage Documentation: <a href="https://docs.flashbots.net/" target="_blank" rel="noopener nofollow">Flashbots Docs: MEV, Frontrunning &amp; Execution Drag</a></li>
+                <li>Arkham Entity Clustering Docs: <a href="https://info.arkm.com/" target="_blank" rel="noopener nofollow">Arkham Intelligence: Entity Clustering &amp; Labeling Guide</a></li>
+                <li>Foundry Cast CLI Reference: <a href="https://book.getfoundry.sh/reference/cast/cast-logs" target="_blank" rel="noopener nofollow">Foundry Book: cast logs, cast nonce &amp; cast balance</a></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+        <aside class="related" aria-label="Related research">
+          <h2>Related research</h2>
+          <ul>
+          <li><a href="/en/research/basics/onchain-active-addresses-tps-sybil-reverted-spam-verification-guide.html">On-Chain Active Addresses &amp; TPS Audit: Filtering Sybil Bots, Zero-Value Dust, and Reverted Spam</a></li>
+          <li><a href="/en/research/basics/onchain-data-analysis.html">On-Chain Data Analysis Fundamentals &amp; Metric Verification</a></li>
+          <li><a href="/en/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html">DeFi TVL Double-Counting Audit: Stripping LST/LRT Rehypothecation and Recursive Looping Inflation</a></li>
+          <li><a href="/en/research/protocol/onchain-forensics.html">On-Chain Forensics &amp; Exploit Fund Tracing Methodology</a></li>
+          </ul>
+        </aside>
+        <div class="back-row"><a href="/en/articles.html">All articles</a></div>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-foot site-foot--rich">
+    <div class="site-foot-grid">
+      <div class="site-foot-brand">
+        <img src="/favicon.svg" width="32" height="32" alt="" aria-hidden="true">
+        <div>
+          <span class="site-foot-brand-name">Crypto Research Notes</span>
+          <p class="site-foot-desc">A research publication focused on crypto methodology and on-chain data, providing analytical frameworks and metric verification to help readers systematically evaluate crypto protocols.</p>
+        </div>
+      </div>
+      <div class="site-foot-col site-foot-col--topics">
+        <h3>Featured Topics</h3>
+        <ul>
+          <li><a href="/en/articles.html?topic=basics">Research Fundamentals</a></li>
+          <li><a href="/en/articles.html?topic=protocol">Protocol &amp; Infrastructure Risk</a></li>
+          <li><a href="/en/articles.html?topic=market">Market Structure &amp; Liquidity</a></li>
+          <li><a href="/en/articles.html?topic=governance">Governance &amp; Asset Verification</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col">
+        <h3>Site</h3>
+        <ul>
+          <li><a href="/en/articles.html">All Articles</a></li>
+          <li><a href="/en/about.html">About</a></li>
+          <li><a href="/en/methodology.html">Methodology</a></li>
+          <li><a href="/en/feed.xml">RSS Feed</a></li>
+          <li><a href="https://github.com/alive-worker/docs-coin" target="_blank" rel="noopener">GitHub Repository</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col site-foot-col--friends">
+        <h3>Friendly Links</h3>
+        <ul>
+          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">AI System</a></li>
+          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">AI Sub</a></li>
+          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">Chain Swap</a></li>
+          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">Virtual Card</a></li>
+          <li><a href="https://chdh.me/" target="_blank" rel="noopener">Global Nav</a></li>
+          <li><a href="https://crypto-blog-phi.vercel.app/" target="_blank" rel="noopener">Crypto Blog</a></li>
+          <li><a href="https://swap.forlines.org/" target="_blank" rel="noopener">Crypto Guide</a></li>
+          <li><a href="https://www.ie9.cc/" target="_blank" rel="noopener">Crypto News</a></li>
+          <li><a href="https://aipulse.vip/" target="_blank" rel="noopener">AIPulse</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 Crypto Research Notes · <a href="/en/about.html">About and Disclaimer</a></p>
+      <p>Content is for educational and research purposes only and does not constitute investment advice. Crypto assets carry substantial volatility risk; make decisions responsibly.</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=6529f6ed" defer></script>
+</body>
+</html>

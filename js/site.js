@@ -165,6 +165,8 @@
 
   // Publish dates keyed by article URL — single source for the sidebar time labels.
   var DATES = {
+    '/en/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html': '2026-12-18 12:23:59',
+    '/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html': '2026-12-18 12:23:59',
     '/en/research/governance/token-buyback-burn-vs-unlock-emission-net-dilution-verification-guide.html': '2026-12-18 10:59:19',
     '/research/governance/token-buyback-burn-vs-unlock-emission-net-dilution-verification-guide.html': '2026-12-18 10:59:19',
     '/en/research/market/pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide.html': '2026-12-17 10:11:21',

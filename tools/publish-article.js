@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'token-buyback-burn-vs-unlock-emission-net-dilution-verification-guide',
-  publishedISO: '2026-12-18T10:59:19+08:00',
-  tagColor: 'indigo',
-  topic: 'governance',
+  slug: 'onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide',
+  publishedISO: '2026-12-18T12:23:59+08:00',
+  tagColor: 'blue',
+  topic: 'basics',
 
   zh: {
-    h1: "代币回购销毁与解锁通胀核验：为何“年回购千万美元”仍挡不住净流通量持续稀释？",
-    tagLabel: "回购核验",
-    cardDesc: "深度拆解加密协议“回购销毁（Buyback & Burn）”背后的净供给博弈：揭示为何年回购千万美元在面对团队解锁与流动性激励时仍可能处于严重净稀释，建立净回购覆盖率(BER)四维审计矩阵，区分真销毁与国库循环，并提供 Foundry cast 链上核验命令。",
+    h1: "链上聪明钱与巨鲸跟单核验：穿透胜率幸存者偏差、多钱包对冲与跟单延迟滑点",
+    tagLabel: "聪明钱核验",
+    cardDesc: "深度拆解链上“聪明钱（Smart Money）”与巨鲸跟单榜单的四大结构性幻觉：揭示 90% 胜率背后的幸存者偏差、零成本转入清洗、CEX 永续空单对冲与钓鱼钱包(Bait Wallet)反向收割机制，建立四维脱水标准并提供 Foundry cast 链上取证命令。",
   },
   en: {
-    h1: "Token Buyback & Burn vs. Unlock Dilution Audit: Why \"$10M Annual Buybacks\" Still Leave Supply Inflating",
-    tagLabel: "Buyback Audit",
-    cardDesc: "Audit crypto protocol token buyback-and-burn programs against vesting unlocks and incentive emissions: compute the Buyback-to-Emission Ratio (BER), expose treasury recycling and MEV sandwich leakage, and verify real burns via Foundry cast.",
+    h1: "On-Chain Smart Money & Whale Copy-Trading Audit: Survivorship Bias, Multi-Wallet Hedging, and Copy-Lag Slippage",
+    tagLabel: "Smart Money",
+    cardDesc: "Audit on-chain Smart Money leaderboards and whale copy-trading bots: expose survivorship bias, hidden unrealized losses, CEX perpetual short hedges, and Bait Wallet traps, with a 4-tier filtering matrix and Foundry cast forensics.",
   },
 
   existingSlugsNewestFirst: [
+    'token-buyback-burn-vs-unlock-emission-net-dilution-verification-guide',
     'pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide',
     'uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide',
     'defi-tvl-double-counting-recursive-looping-lrt-verification-guide',
