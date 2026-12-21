@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bonding Curve Launchpad &amp; Sniper Audit - Crypto Research</title>
+  <meta name="description" content="Audit bonding curve launchpads and graduation liquidity: quantify Block-0 sniper bundles, Dump-to-Reserve Ratio (DRR), and Foundry cast genesis checks.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="bonding curve,launchpad audit,sniper bundle,burned LP,graduation liquidity,virtual reserves,multi-hop split,meme coin forensics,crypto research">
+  <link rel="canonical" href="https://coin.ponr.org/en/research/market/bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/market/bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/market/bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/market/bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Crypto Research Notes">
+  <meta property="og:title" content="Bonding Curve Launchpad &amp; Graduation Audit: Why 100% Burned LP Still Fails Against Same-Block Sniper Bundles">
+  <meta property="og:description" content="100% burned LP blocks rug-pulls, not cheap Block-0 bundles draining real DEX reserves. Quantify DRR and audit genesis blocks via Foundry cast.">
+  <meta property="og:url" content="https://coin.ponr.org/en/research/market/bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-21T13:59:07+08:00">
+  <meta property="article:modified_time" content="2026-12-21T13:59:07+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="Market Structure &amp; Liquidity">
+  <meta property="article:tag" content="Bonding Curve">
+  <meta property="article:tag" content="Sniper Bundle">
+  <meta property="article:tag" content="Graduation Liquidity">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="Bonding Curve Launchpad Sniper Bundle and Graduation Liquidity Audit Diagram">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Bonding Curve Launchpad &amp; Sniper Audit">
+  <meta name="twitter:description" content="Expose Block-0 sniper bundles, virtual reserve illusions, and Dump-to-Reserve Ratios (DRR) on fair-launch platforms.">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide-en.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Crypto Research RSS" href="/en/feed.xml">
+  <meta name="theme-color" content="#d97706">
+  <link rel="dns-prefetch" href="https://aipulse.vip">
+  <link rel="preload" as="image" href="/img/article-bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide-en.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=769d0c30">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/en/#org", "name": "Crypto Research Notes", "alternateName": "加密货币研究", "url": "https://coin.ponr.org/en/", "email": "mailto:llf.worker@gmail.com", "description": "An English-language information site focused on crypto research methods and on-chain data, for learning and research purposes only — not investment advice.", "knowsAbout": ["crypto research","on-chain data analysis","bonding curve","launchpad audit","sniper bundle","graduation liquidity","virtual reserves"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/en/#website", "url": "https://coin.ponr.org/en/", "name": "Crypto Research Notes", "inLanguage": "en", "publisher": { "@id": "https://coin.ponr.org/en/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/en/research/market/bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide-en.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/en/research/market/bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide.html#webpage", "url": "https://coin.ponr.org/en/research/market/bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide.html", "name": "Bonding Curve Launchpad & Sniper Audit - Crypto Research", "isPartOf": { "@id": "https://coin.ponr.org/en/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/en/research/market/bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/en/research/market/bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide.html#breadcrumb" }, "inLanguage": "en" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/en/research/market/bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://coin.ponr.org/en/" },
+        { "@type": "ListItem", "position": 2, "name": "Market Structure & Liquidity", "item": "https://coin.ponr.org/en/research/market/" },
+        { "@type": "ListItem", "position": 3, "name": "Bonding Curve Launchpad & Sniper Audit", "item": "https://coin.ponr.org/en/research/market/bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/en/research/market/bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide.html#article", "headline": "Bonding Curve Launchpad & Graduation Audit: Why 100% Burned LP Still Fails Against Same-Block Sniper Bundles", "description": "Audit bonding curve launchpads and graduation liquidity: quantify Block-0 sniper bundles, Dump-to-Reserve Ratio (DRR), and Foundry cast genesis checks. Not investment advice.", "image": { "@id": "https://coin.ponr.org/en/research/market/bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide.html#primaryimage" }, "articleSection": "Market Structure & Liquidity", "isAccessibleForFree": true, "keywords": ["bonding curve","launchpad audit","sniper bundle","graduation liquidity","virtual reserves"], "wordCount": 2050, "author": { "@id": "https://coin.ponr.org/en/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/en/#org" }, "datePublished": "2026-12-21T13:59:07+08:00", "dateModified": "2026-12-21T13:59:07+08:00", "inLanguage": "en", "mainEntityOfPage": { "@id": "https://coin.ponr.org/en/research/market/bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/en/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/en/research/market/bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why can a launchpad token with 100% burned LP still crash 80% immediately after graduation?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Burning LP prevents direct liquidity removal, but bottom-of-curve pricing is extremely cheap. An atomic Block-0 sniper bundle can acquire 30% of curve supply for ~$1,800—worth ~$16,800 at graduation, exceeding the entire ~$13,000 real quote reserve inside the DEX pool and letting insiders drain it via open-market sells."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the gap between virtual reserves and real DEX liquidity on bonding curve launchpads?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Shifted constant-product curves use (x_virtual + x_real) * (y_virtual + y_real) = k to smooth initial pricing, but virtual reserves are not real cash. A graduated token displaying $70,000 FDV typically holds only $12,000–$14,000 in real quote liquidity (~17% Liq/MCap), creating fragile exit depth."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do you catch hidden insider control when Top-10 holder percentages look dispersed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Inspect genesis Blocks 0–2 Transfer logs rather than current balances alone. Bundled snipers routinely split initial buys across 50+ fresh addresses (<0.5% each) before graduation to disguise 30%–50% coordinated control."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/en/" aria-label="Crypto Research Home">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">Crypto Research</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="/en/">Home</a>
+        <a href="/en/articles.html">All Articles</a>
+        <a href="/en/methodology.html">Methodology</a>
+        <a href="/en/about.html">About</a>
+        <a class="lang-switch" href="/research/market/bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <button type="button" class="theme-toggle" aria-label="Toggle theme" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/en/research/market/">Market Structure &amp; Liquidity</a> / <span class="side-tag archive-tag archive-tag--amber">Bonding Curve</span></p>
+          <h1>Bonding Curve Launchpad &amp; Graduation Audit: Why "100% Burned LP" Still Fails Against Same-Block Sniper Bundles</h1>
+          <p class="article-summary">"Zero presale, immutable contract, 100% burned LP at DEX graduation" eliminated classic liquidity-pull rugs, yet bonding curve launchpads introduced an equally lethal asymmetry: <strong>ultra-cheap bottom-of-curve pricing lets deployers atomically bundle 30%+ of supply in Block 0 for ~$1,800</strong>, whose mark-to-market value at graduation exceeds the entire real quote reserve inside the DEX pool. This guide models shifted virtual-reserve math, introduces the Dump-to-Reserve Ratio (DRR), and shares Foundry cast commands to audit genesis blocks.</p>
+          <p class="article-meta"><span><a href="/en/about.html#author">ipfsWeb</a></span> · Crypto Research Editorial · Published <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-21T13:59:07+08:00">2026-12-21 13:59:07</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide-en.svg" alt="Bonding Curve Launchpad Sniper Bundle and Graduation Liquidity Audit Diagram" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">Verification Checklist: Auditing Bonding Curve Launches &amp; Graduated Pools</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>Measure Block 0–2 Bundle Share</strong>: Sum tokens bought in the deployment block and next 2 blocks; bundled share above <code>25%</code> signals heavy insider control.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Compute Dump-to-Reserve Ratio (DRR)</strong>: Divide bundled supply value at graduation by real quote reserves in the DEX pool; <code>DRR &gt; 1.0x</code> lets insiders drain the pool despite burned LP.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Trace Multi-Hop Wallet Splitting</strong>: Never trust flat Top-10 charts; verify whether dozens of <code>0.5%</code> holders received transfers directly from Block-0 snipers.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Verify Post-Graduation Liq/MCap Ratio</strong>: Standard graduated pools hold only <code>15%–20%</code> real liquidity relative to FDV; thin depth below <code>8%</code> invites violent -70% wicks.</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. Shifted Constant-Product Math: Why Burned LP Cannot Stop a 9x Cost Edge</h2>
+              <p>Fair-launch bonding curves use virtual reserves to quote prices from zero capital:</p>
+              <pre><code>(x_virtual + x_real) × (y_virtual + y_real) = k</code></pre>
+              <p>With <strong>1B total supply</strong>, <code>800M</code> curve tokens, and <code>x_virtual = 30 SOL</code>, reaching graduation at <code>x_real = 85 SOL</code> (~$14,000) seeds a DEX pool with ~$13,000 in real quote liquidity at ~$70,000 FDV. Buying the first 30% (<code>240M</code> tokens) in Block 0 costs only <strong>~$1,815</strong>, yet carries a <strong>$16,800 (9.2x)</strong> value at graduation—exceeding the entire real quote reserve inside the burned-LP pool.</p>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. Four-Tier Fair-Launch &amp; Dump-to-Reserve Ratio Matrix</h2>
+              <pre><code>DRR = (Bundled_Insider_Tokens × Graduation_Price) / Graduated_Pool_Real_Quote_USD</code></pre>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Audit Dimension</th>
+                    <th>Organic Fair Launch</th>
+                    <th>Bundled Dump Red Flag</th>
+                    <th>Risk Transmission</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Block 0–2 Bundle Share</strong></td>
+                    <td class="pos">&lt; 8% (organic buys)</td>
+                    <td class="neg">&gt; 25% (atomic bundle)</td>
+                    <td>Massive cheap overhang ready to sell into graduation</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Dump-to-Reserve Ratio (DRR)</strong></td>
+                    <td class="pos">&lt; 0.35x</td>
+                    <td class="neg">&gt; 1.0x (exceeds real pool)</td>
+                    <td>Open-market dump drains real reserves even with burned LP</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Clustered Top-10 Control</strong></td>
+                    <td class="pos">&lt; 18% (ex-pool/burn)</td>
+                    <td class="neg">&gt; 40% (multi-hop split)</td>
+                    <td>Coordinated wallets disguise concentrated exit pressure</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Real Liquidity / MCap</strong></td>
+                    <td class="pos">&gt; 20% with growing LP</td>
+                    <td class="neg">&lt; 8% (thin orderbook)</td>
+                    <td>Modest sells trigger -60% to -85% slippage cascades</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. Modern Camouflage: Atomic Bundles Plus Multi-Hop Splitting</h2>
+              <ol>
+                <li><strong>Block-0 Atomic Bundles</strong>: Deployers bundle <code>createToken</code> with 10–20 funded sub-wallet buys inside one MEV bundle so external snipers cannot front-run them;</li>
+                <li><strong>Pre-Graduation Multi-Hop Splits</strong>: Those 15 wallets split tokens into 60 fresh addresses (<code>0.4%–0.6%</code> each), making naive holder dashboards display a "decentralized" float.</li>
+              </ol>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. 30-Second Genesis Audit: Inspect Block-0 Buys &amp; Pool Reserves via Foundry cast</h2>
+              <p>Inspect any EVM launchpad token's deployment block transfers and graduated DEX reserves directly via Foundry <code>cast</code>:</p>
+              <pre><code># Set target EVM RPC, token address, deployment block, and graduated DEX Pair
+RPC=https://mainnet.base.org
+TOKEN=0x0000000000000000000000000000000000000000      # Replace with launchpad token
+PAIR=0x0000000000000000000000000000000000000000       # Replace with graduated V2 Pair
+DEPLOY_BLOCK=20000000                                  # Replace with genesis block
+
+# 1. Pull all ERC-20 Transfer logs across Blocks [DEPLOY_BLOCK, DEPLOY_BLOCK + 2]
+# Spots atomic same-block bundle buys immediately
+cast logs --from-block $DEPLOY_BLOCK --to-block $((DEPLOY_BLOCK + 2)) \
+  --address $TOKEN \
+  "Transfer(address indexed from, address indexed to, uint256 value)" \
+  --rpc-url $RPC
+
+# 2. Verify totalSupply and real graduated pool reserves (reserve0, reserve1)
+cast call $TOKEN "totalSupply()(uint256)" --rpc-url $RPC
+cast call $PAIR "getReserves()(uint112,uint112,uint32)" --rpc-url $RPC</code></pre>
+              <p>Always audit Block-0 distributions, calculate DRR, and verify real pool reserves before trusting any "100% burned LP" banner.</p>
+            </section>
+
+            <aside class="article-aside">
+              <p>Promotional Notice: When tracking emerging on-chain narratives alongside genesis-block bundle and liquidity audits, AI-curated signal platforms can help separate genuine momentum from manufactured hype. For intelligent frontier tech and crypto pulse discovery alongside your on-chain due diligence, explore <a href="https://aipulse.vip/" target="_blank" rel="sponsored nofollow noopener">AIPulse</a>. This notice is provided for reference only, is unrelated to bonding-curve liquidity forensics, and does not constitute investment advice. Always evaluate high-volatility launch risks independently.</p>
+            </aside>
+          </div>
+
+          <div class="article-sidebar">
+            <nav class="toc" aria-label="On this page">
+              <h2>On this page</h2>
+              <ol>
+                <li><a href="#sec-1">1. Shifted Constant-Product Math &amp; 9x Edge</a></li>
+                <li><a href="#sec-2">2. Four-Tier Matrix &amp; Dump-to-Reserve Ratio</a></li>
+                <li><a href="#sec-3">3. Atomic Bundles &amp; Multi-Hop Splitting</a></li>
+                <li><a href="#sec-4">4. 30-Second Genesis Audit via Foundry cast</a></li>
+              </ol>
+            </nav>
+            <aside class="references" aria-label="Primary sources">
+              <h2>Primary sources</h2>
+              <ul>
+                <li>Uniswap V2 Pair Reserves Spec: <a href="https://docs.uniswap.org/contracts/v2/reference/smart-contracts/pair" target="_blank" rel="noopener nofollow">Uniswap V2 Docs: Pair getReserves() &amp; Constant Product Math</a></li>
+                <li>ERC-20 Transfer Event Standard: <a href="https://eips.ethereum.org/EIPS/eip-20" target="_blank" rel="noopener nofollow">EIP-20: Token Standard Transfer Log Specification</a></li>
+                <li>Flashbots Atomic Bundles Docs: <a href="https://docs.flashbots.net/flashbots-auction/advanced/understanding-bundles" target="_blank" rel="noopener nofollow">Flashbots Docs: Understanding Atomic MEV Bundles</a></li>
+                <li>Foundry Cast CLI Reference: <a href="https://book.getfoundry.sh/reference/cast/cast-logs" target="_blank" rel="noopener nofollow">Foundry Book: cast logs &amp; cast call Documentation</a></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+        <aside class="related" aria-label="Related research">
+          <h2>Related research</h2>
+          <ul>
+          <li><a href="/en/research/market/amm-spot-vs-execution-price-verification-guide.html">AMM Spot Price vs. Execution Price Slippage Verification Guide</a></li>
+          <li><a href="/en/research/market/orderbook-depth-verification-guide.html">Orderbook Depth &amp; Price Impact Verification Guide</a></li>
+          <li><a href="/en/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html">On-Chain Smart Money &amp; Whale Copy-Trading Audit: Survivorship Bias, Multi-Wallet Hedging, and Copy-Lag Slippage</a></li>
+          <li><a href="/en/research/protocol/longtail-token-swap-liquidity-risk-guide.html">Long-Tail Token Swap Liquidity &amp; Slippage Risk Guide</a></li>
+          </ul>
+        </aside>
+        <div class="back-row"><a href="/en/articles.html">All articles</a></div>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-foot site-foot--rich">
+    <div class="site-foot-grid">
+      <div class="site-foot-brand">
+        <img src="/favicon.svg" width="32" height="32" alt="" aria-hidden="true">
+        <div>
+          <span class="site-foot-brand-name">Crypto Research Notes</span>
+          <p class="site-foot-desc">A research publication focused on crypto methodology and on-chain data, providing analytical frameworks and metric verification to help readers systematically evaluate crypto protocols.</p>
+        </div>
+      </div>
+      <div class="site-foot-col site-foot-col--topics">
+        <h3>Featured Topics</h3>
+        <ul>
+          <li><a href="/en/articles.html?topic=basics">Research Fundamentals</a></li>
+          <li><a href="/en/articles.html?topic=protocol">Protocol &amp; Infrastructure Risk</a></li>
+          <li><a href="/en/articles.html?topic=market">Market Structure &amp; Liquidity</a></li>
+          <li><a href="/en/articles.html?topic=governance">Governance &amp; Asset Verification</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col">
+        <h3>Site</h3>
+        <ul>
+          <li><a href="/en/articles.html">All Articles</a></li>
+          <li><a href="/en/about.html">About</a></li>
+          <li><a href="/en/methodology.html">Methodology</a></li>
+          <li><a href="/en/feed.xml">RSS Feed</a></li>
+          <li><a href="https://github.com/alive-worker/docs-coin" target="_blank" rel="noopener">GitHub Repository</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col site-foot-col--friends">
+        <h3>Friendly Links</h3>
+        <ul>
+          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">AI System</a></li>
+          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">AI Sub</a></li>
+          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">Chain Swap</a></li>
+          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">Virtual Card</a></li>
+          <li><a href="https://chdh.me/" target="_blank" rel="noopener">Global Nav</a></li>
+          <li><a href="https://crypto-blog-phi.vercel.app/" target="_blank" rel="noopener">Crypto Blog</a></li>
+          <li><a href="https://swap.forlines.org/" target="_blank" rel="noopener">Crypto Guide</a></li>
+          <li><a href="https://www.ie9.cc/" target="_blank" rel="noopener">Crypto News</a></li>
+          <li><a href="https://aipulse.vip/" target="_blank" rel="noopener">AIPulse</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 Crypto Research Notes · <a href="/en/about.html">About and Disclaimer</a></p>
+      <p>Content is for educational and research purposes only and does not constitute investment advice. Crypto assets carry substantial volatility risk; make decisions responsibly.</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=76fc7306" defer></script>
+</body>
+</html>

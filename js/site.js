@@ -165,6 +165,8 @@
 
   // Publish dates keyed by article URL — single source for the sidebar time labels.
   var DATES = {
+    '/en/research/market/bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide.html': '2026-12-21 13:59:07',
+    '/research/market/bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide.html': '2026-12-21 13:59:07',
     '/en/research/protocol/eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide.html': '2026-12-21 10:27:31',
     '/research/protocol/eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide.html': '2026-12-21 10:27:31',
     '/en/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html': '2026-12-18 12:23:59',

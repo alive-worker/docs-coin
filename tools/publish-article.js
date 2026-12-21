@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide',
-  publishedISO: '2026-12-21T10:27:31+08:00',
-  tagColor: 'teal',
-  topic: 'protocol',
+  slug: 'bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide',
+  publishedISO: '2026-12-21T13:59:07+08:00',
+  tagColor: 'amber',
+  topic: 'market',
 
   zh: {
-    h1: "EIP-4844 Blob 费率与 L2 利润率核验：为何极低 Gas 下 Blob 拥堵仍会瞬间击穿排序器毛利？",
-    tagLabel: "Blob 核验",
-    cardDesc: "拆解以太坊 EIP-4844 Blob 指数级定价曲线与 L2 排序器利润率：量化满载 10 分钟暴涨 361 倍机制、L1 费率预言机滞后亏损与 Foundry cast 链上核验命令。",
+    h1: "联合曲线发射台与毕业流动性核验：为何“100% 销毁 LP”仍难挡同块狙击捆绑砸盘？",
+    tagLabel: "联合曲线",
+    cardDesc: "拆解联合曲线发射台虚拟储备定价与毕业流动性结构：量化第 0 块同块狙击捆绑成本、砸盘底仓比(DRR)红线，附 Foundry cast 创世区块核验命令。",
   },
   en: {
-    h1: "EIP-4844 Blob Fee & L2 Margin Audit: Why Exponential Blob Spikes Crush Sequencer Gross Margins",
-    tagLabel: "Blob Audit",
-    cardDesc: "Audit Ethereum EIP-4844 blob fee spikes and L2 sequencer margins: quantify the 361x 10-minute surge, L1 oracle lag losses, and Foundry cast checks.",
+    h1: "Bonding Curve Launchpad & Graduation Audit: Why \"100% Burned LP\" Still Fails Against Same-Block Sniper Bundles",
+    tagLabel: "Bonding Curve",
+    cardDesc: "Audit bonding curve launchpads and graduation liquidity: quantify Block-0 sniper bundles, Dump-to-Reserve Ratio (DRR), and Foundry cast genesis checks.",
   },
 
   existingSlugsNewestFirst: [
+    'eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide',
     'onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide',
     'token-buyback-burn-vs-unlock-emission-net-dilution-verification-guide',
     'pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide',
