@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide',
-  publishedISO: '2026-12-18T12:23:59+08:00',
-  tagColor: 'blue',
-  topic: 'basics',
+  slug: 'eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide',
+  publishedISO: '2026-12-21T10:27:31+08:00',
+  tagColor: 'teal',
+  topic: 'protocol',
 
   zh: {
-    h1: "链上聪明钱与巨鲸跟单核验：穿透胜率幸存者偏差、多钱包对冲与跟单延迟滑点",
-    tagLabel: "聪明钱核验",
-    cardDesc: "深度拆解链上“聪明钱（Smart Money）”与巨鲸跟单榜单的四大结构性幻觉：揭示 90% 胜率背后的幸存者偏差、零成本转入清洗、CEX 永续空单对冲与钓鱼钱包(Bait Wallet)反向收割机制，建立四维脱水标准并提供 Foundry cast 链上取证命令。",
+    h1: "EIP-4844 Blob 费率与 L2 利润率核验：为何极低 Gas 下 Blob 拥堵仍会瞬间击穿排序器毛利？",
+    tagLabel: "Blob 核验",
+    cardDesc: "拆解以太坊 EIP-4844 Blob 指数级定价曲线与 L2 排序器利润率：量化满载 10 分钟暴涨 361 倍机制、L1 费率预言机滞后亏损与 Foundry cast 链上核验命令。",
   },
   en: {
-    h1: "On-Chain Smart Money & Whale Copy-Trading Audit: Survivorship Bias, Multi-Wallet Hedging, and Copy-Lag Slippage",
-    tagLabel: "Smart Money",
-    cardDesc: "Audit on-chain Smart Money leaderboards and whale copy-trading bots: expose survivorship bias, hidden unrealized losses, CEX perpetual short hedges, and Bait Wallet traps, with a 4-tier filtering matrix and Foundry cast forensics.",
+    h1: "EIP-4844 Blob Fee & L2 Margin Audit: Why Exponential Blob Spikes Crush Sequencer Gross Margins",
+    tagLabel: "Blob Audit",
+    cardDesc: "Audit Ethereum EIP-4844 blob fee spikes and L2 sequencer margins: quantify the 361x 10-minute surge, L1 oracle lag losses, and Foundry cast checks.",
   },
 
   existingSlugsNewestFirst: [
+    'onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide',
     'token-buyback-burn-vs-unlock-emission-net-dilution-verification-guide',
     'pendle-pt-yt-implied-apy-points-breakeven-decay-verification-guide',
     'uniswap-v4-hooks-permission-bitmask-return-delta-rug-verification-guide',

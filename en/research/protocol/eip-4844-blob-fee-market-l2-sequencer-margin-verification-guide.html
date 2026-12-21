@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EIP-4844 Blob Fee &amp; L2 Margin Audit - Crypto Research</title>
+  <meta name="description" content="Audit Ethereum EIP-4844 blob fee spikes and L2 sequencer margins: quantify the 361x 10-minute surge, L1 oracle lag losses, and Foundry cast checks.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="EIP-4844,blob fee market,excessBlobGas,L2 sequencer margin,data availability,L1GasPriceOracle,rollup economics,Ethereum scaling,crypto research">
+  <link rel="canonical" href="https://coin.ponr.org/en/research/protocol/eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/protocol/eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/protocol/eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/protocol/eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Crypto Research Notes">
+  <meta property="og:title" content="EIP-4844 Blob Fee &amp; L2 Margin Audit: Why Exponential Blob Spikes Crush Sequencer Gross Margins">
+  <meta property="og:description" content="Quiet 1 wei margins cannot be extrapolated: 50 full blocks spike blob fees 361x. Audit excessBlobGas and L1 oracle lag via Foundry cast.">
+  <meta property="og:url" content="https://coin.ponr.org/en/research/protocol/eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-21T10:27:31+08:00">
+  <meta property="article:modified_time" content="2026-12-21T10:27:31+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="Protocol &amp; Infrastructure Risk">
+  <meta property="article:tag" content="Blob Audit">
+  <meta property="article:tag" content="EIP-4844">
+  <meta property="article:tag" content="L2 Margins">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="EIP-4844 Blob Fee Market and L2 Sequencer Margin Audit Diagram">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="EIP-4844 Blob Fee &amp; L2 Margin Audit">
+  <meta name="twitter:description" content="Audit EIP-4844 excessBlobGas exponential spikes, L1 fee oracle lag losses, and L2 sequencer margins via Foundry cast.">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide-en.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Crypto Research RSS" href="/en/feed.xml">
+  <meta name="theme-color" content="#0d9488">
+  <link rel="dns-prefetch" href="https://aipulse.vip">
+  <link rel="preload" as="image" href="/img/article-eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide-en.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=769d0c30">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/en/#org", "name": "Crypto Research Notes", "alternateName": "加密货币研究", "url": "https://coin.ponr.org/en/", "email": "mailto:llf.worker@gmail.com", "description": "An English-language information site focused on crypto research methods and on-chain data, for learning and research purposes only — not investment advice.", "knowsAbout": ["crypto research","on-chain data analysis","EIP-4844","blob fee market","excessBlobGas","L2 sequencer margin","data availability"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/en/#website", "url": "https://coin.ponr.org/en/", "name": "Crypto Research Notes", "inLanguage": "en", "publisher": { "@id": "https://coin.ponr.org/en/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/en/research/protocol/eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide-en.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/en/research/protocol/eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide.html#webpage", "url": "https://coin.ponr.org/en/research/protocol/eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide.html", "name": "EIP-4844 Blob Fee & L2 Margin Audit - Crypto Research", "isPartOf": { "@id": "https://coin.ponr.org/en/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/en/research/protocol/eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/en/research/protocol/eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide.html#breadcrumb" }, "inLanguage": "en" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/en/research/protocol/eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://coin.ponr.org/en/" },
+        { "@type": "ListItem", "position": 2, "name": "Protocol & Infrastructure Risk", "item": "https://coin.ponr.org/en/research/protocol/" },
+        { "@type": "ListItem", "position": 3, "name": "EIP-4844 Blob Fee & L2 Margin Audit", "item": "https://coin.ponr.org/en/research/protocol/eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/en/research/protocol/eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide.html#article", "headline": "EIP-4844 Blob Fee & L2 Margin Audit: Why Exponential Blob Spikes Crush Sequencer Gross Margins", "description": "Audit Ethereum EIP-4844 blob fee spikes and L2 sequencer margins: quantify the 361x 10-minute surge, L1 oracle lag losses, and Foundry cast checks. Not investment advice.", "image": { "@id": "https://coin.ponr.org/en/research/protocol/eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide.html#primaryimage" }, "articleSection": "Protocol & Infrastructure Risk", "isAccessibleForFree": true, "keywords": ["EIP-4844","blob fee market","excessBlobGas","L2 sequencer margin","data availability"], "wordCount": 2060, "author": { "@id": "https://coin.ponr.org/en/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/en/#org" }, "datePublished": "2026-12-21T10:27:31+08:00", "dateModified": "2026-12-21T10:27:31+08:00", "inLanguage": "en", "mainEntityOfPage": { "@id": "https://coin.ponr.org/en/research/protocol/eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/en/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/en/research/protocol/eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why can EIP-4844 blob fees sit at 1 wei for days and then surge 361x in 10 minutes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "EIP-4844 prices blobs via blobBaseFee = 1 wei * exp(excessBlobGas / 3,338,477). Below the 3-blob-per-block target, fees decay to 1 wei. Once demand hits the 6-blob cap, excessBlobGas grows by +393,216 every 12 seconds (+12.5% per block), compounding to ~361x after just 50 consecutive full blocks (10 minutes)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is L1 Fee Oracle Lag and how does it create negative sequencer margins?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Rollups charge users an L1 Data Fee read from an on-chain L1GasPriceOracle updated periodically by the sequencer. When mainnet blobBaseFee spikes exponentially while the oracle lags by 15–30 minutes, users pay stale cheap rates while the sequencer settles batches at live spiked L1 prices, losing money on every transaction."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is extrapolating quiet-month 95% L2 gross margins flawed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "All Ethereum rollups share the same 3–6 blob/block L1 pool, so a surge on one chain immediately spikes DA costs for every other L2. Meanwhile, low-volume ZK-rollups also bear fixed L1 proof verification gas and partially empty blob overhead."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/en/" aria-label="Crypto Research Home">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">Crypto Research</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="/en/">Home</a>
+        <a href="/en/articles.html">All Articles</a>
+        <a href="/en/methodology.html">Methodology</a>
+        <a href="/en/about.html">About</a>
+        <a class="lang-switch" href="/research/protocol/eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <button type="button" class="theme-toggle" aria-label="Toggle theme" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/en/research/protocol/">Protocol &amp; Infrastructure Risk</a> / <span class="side-tag archive-tag archive-tag--teal">Blob Audit</span></p>
+          <h1>EIP-4844 Blob Fee &amp; L2 Margin Audit: Why Exponential Blob Spikes Crush Sequencer Gross Margins</h1>
+          <p class="article-summary">Ethereum's EIP-4844 (Proto-Danksharding) cut L2 data availability costs by over 95%, lifting quiet-period sequencer margins to 95%–99%. Yet <strong>EIP-4844 is a sharp two-regime exponential fee market</strong>: the moment aggregate rollup demand exceeds 3 blobs per block, <code>blobBaseFee</code> compounds +12.5% every 12 seconds—spiking 361x in 10 minutes and crushing margins whenever L2 fee oracles lag. This guide dissects the <code>excessBlobGas</code> formula, presents a four-tier margin matrix, and provides live Foundry cast checks.</p>
+          <p class="article-meta"><span><a href="/en/about.html#author">ipfsWeb</a></span> · Crypto Research Editorial · Published <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-21T10:27:31+08:00">2026-12-21 10:27:31</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide-en.svg" alt="EIP-4844 Blob Fee Market and L2 Sequencer Margin Audit Diagram" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">Verification Checklist: Auditing L2 Blob Costs &amp; Sequencer Margins</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>Track Mainnet <code>excessBlobGas</code> Regimes</strong>: Sustained 6-blob blocks compound <code>blobBaseFee</code> by <code>+12.5%/block</code>, multiplying DA cost <code>361x</code> in 10 minutes.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Measure True Sequencer Net Margin</strong>: Deduct both <code>L1 Blob Cost</code> and <code>L1 Proof/State-Root Gas</code> from organic fee revenue excluding token incentives.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Audit <code>L1GasPriceOracle</code> Update Latency</strong>: Stale <code>15–30</code> minute oracle updates force sequencers to subsidize user batches at a loss during spikes.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Inspect Partial-Blob Overhead &amp; Alt-DA Downgrades</strong>: Low-TPS chains waste money posting half-empty blobs, while switching to DACs downgrades security to Validium.</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. EIP-4844's Two-Regime Pricing Curve: From 1 wei Floor to Exponential Cliff</h2>
+              <p>EIP-4844 created an independent fee market for ephemeral <code>128 KB</code> blobs (<code>131,072 blob gas</code> each) targeting <strong>3 blobs/block</strong> with a <strong>6-blob</strong> cap, governed by:</p>
+              <pre><code>blobBaseFee = 1 wei × exp(excessBlobGas / 3,338,477)</code></pre>
+              <p>Below 3 blobs/block, <code>blobBaseFee</code> decays to <strong>1 wei</strong> (nearly free), producing 95%+ sequencer margins. Above 3 blobs/block, full blocks add <code>+393,216</code> excess gas every 12 seconds (<code>+12.5%/block</code>): 20 full blocks (4 min) jump fees <strong>10.5x</strong>, and 50 full blocks (10 min) jump fees <strong>361x</strong> across every rollup sharing Ethereum L1.</p>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. Four-Tier L2 Sequencer Margin &amp; Blob Congestion Matrix</h2>
+              <pre><code>Sequencer_Net_Margin = (L2_Fee_Revenue - L1_Blob_Cost - L1_Proof_Verify_Cost) / L2_Fee_Revenue</code></pre>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Audit Dimension</th>
+                    <th>Healthy Sustainable Benchmark</th>
+                    <th>Congestion Bleed Red Flag</th>
+                    <th>Diagnostic Purpose</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Mainnet Blob Utilization</strong></td>
+                    <td class="pos">&lt; 70% (1 wei regime)</td>
+                    <td class="neg">&gt; 95% for 20+ blocks</td>
+                    <td>Signals entry into +12.5%/block exponential spikes</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Sequencer Net Margin</strong></td>
+                    <td class="pos">&gt; 55% (unsubsidized)</td>
+                    <td class="neg">&lt; 15% or negative</td>
+                    <td>Tests self-sustaining unit economics without token subsidies</td>
+                  </tr>
+                  <tr>
+                    <td><strong>L1 Fee Oracle Lag</strong></td>
+                    <td class="pos">&lt; 5 min with buffer scalar</td>
+                    <td class="neg">&gt; 30 min stale updates</td>
+                    <td>Quantifies under-charging losses during sudden spikes</td>
+                  </tr>
+                  <tr>
+                    <td><strong>DA Layer &amp; Blob Fill Rate</strong></td>
+                    <td class="pos">L1 Blobs &amp; &gt;80% fill</td>
+                    <td class="neg">&lt; 25% fill or DAC switch</td>
+                    <td>Flags wasted DA overhead or Validium security downgrade</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. Two Valuation Blind Spots: Oracle Lag &amp; ZK Verification Floors</h2>
+              <ol>
+                <li><strong>L1 Fee Oracle Lag Losses</strong>: Users pay stale L2-cached <code>l1BlobBaseFee</code> rates while the sequencer pays live spiked mainnet fees when settling minutes later.</li>
+                <li><strong>Fixed ZK Verification Floors</strong>: Low-volume ZK-rollups must still post partially empty blobs and pay <code>200K–500K L1 gas</code> per proof to maintain finality SLAs, turning quiet periods margin-negative.</li>
+              </ol>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. 30-Second Live Audit: Measure Mainnet Blob Fees via Foundry cast</h2>
+              <p>Inspect Ethereum mainnet's live <code>blobGasUsed</code> and <code>excessBlobGas</code> directly from the latest block header:</p>
+              <pre><code># Set an Ethereum mainnet RPC endpoint
+RPC=https://eth.llamarpc.com
+
+# 1. Inspect latest block blobGasUsed (cap 786432 = 6 blobs) and excessBlobGas
+cast block latest --json --rpc-url $RPC | jq '
+  {
+    blockNumber: .number,
+    blobGasUsed: .blobGasUsed,
+    excessBlobGas: .excessBlobGas
+  }'
+
+# 2. Compute exact EIP-4844 blobBaseFee (Gwei) and ETH cost per 128KB blob
+HEADER=$(cast block latest --json --rpc-url $RPC)
+python3 -c '
+import json, math, sys
+h = json.loads(sys.stdin.read())
+used = int(h["blobGasUsed"], 16)
+excess = int(h["excessBlobGas"], 16)
+blobs = used / 131072
+blob_base_fee_wei = math.exp(excess / 3338477)
+per_blob_eth = (blob_base_fee_wei * 131072) / 1e18
+print(f"Blobs in Latest Block: {blobs:.1f} / 6.0 ({blobs/6*100:.1f}% full)")
+print(f"excessBlobGas: {excess}")
+print(f"Estimated blobBaseFee: {blob_base_fee_wei/1e9:.6f} Gwei")
+print(f"Cost per 128KB Blob: {per_blob_eth:.6f} ETH")
+' &lt;&lt;&lt; "$HEADER"</code></pre>
+              <p>Whenever <code>excessBlobGas</code> climbs into tens of Gwei, stress-test every L2's sequencer margin and oracle update cadence before relying on quiet-month earnings multiples.</p>
+            </section>
+
+            <aside class="article-aside">
+              <p>Promotional Notice: When tracking Ethereum EIP-4844/Pectra scaling upgrades, blob congestion inflections, and L2 sequencer economics across ecosystems, AI-curated signal tools can streamline research discovery. For intelligent frontier tech and crypto pulse tracking alongside your on-chain RPC checks, explore <a href="https://aipulse.vip/" target="_blank" rel="sponsored nofollow noopener">AIPulse</a>. This notice is provided for reference only, is unrelated to Ethereum blob fee verification, and does not constitute investment advice. Always evaluate protocol economics independently.</p>
+            </aside>
+          </div>
+
+          <div class="article-sidebar">
+            <nav class="toc" aria-label="On this page">
+              <h2>On this page</h2>
+              <ol>
+                <li><a href="#sec-1">1. EIP-4844 Two-Regime Exponential Pricing</a></li>
+                <li><a href="#sec-2">2. Four-Tier L2 Margin &amp; Congestion Matrix</a></li>
+                <li><a href="#sec-3">3. Oracle Lag &amp; ZK Verification Floors</a></li>
+                <li><a href="#sec-4">4. 30-Second Live Audit via Foundry cast</a></li>
+              </ol>
+            </nav>
+            <aside class="references" aria-label="Primary sources">
+              <h2>Primary sources</h2>
+              <ul>
+                <li>EIP-4844 Specification: <a href="https://eips.ethereum.org/EIPS/eip-4844" target="_blank" rel="noopener nofollow">EIP-4844: Shard Blob Transactions &amp; fake_exponential Spec</a></li>
+                <li>Blobscan Mainnet Explorer: <a href="https://blobscan.com/" target="_blank" rel="noopener nofollow">Blobscan: Ethereum Blob &amp; Excess Blob Gas Tracker</a></li>
+                <li>OP Stack Fee Oracle Docs: <a href="https://docs.optimism.io/stack/transactions/fees" target="_blank" rel="noopener nofollow">Optimism Docs: L1 Data Fee &amp; Blob Base Fee Scalar</a></li>
+                <li>Foundry Cast Block Reference: <a href="https://book.getfoundry.sh/reference/cast/cast-block" target="_blank" rel="noopener nofollow">Foundry Book: cast block Documentation</a></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+        <aside class="related" aria-label="Related research">
+          <h2>Related research</h2>
+          <ul>
+          <li><a href="/en/research/protocol/l2-l1-data-fee-vs-wallet-gas-verification-guide.html">L2 L1 Data Fee vs. Wallet Gas Display Verification Guide</a></li>
+          <li><a href="/en/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html">L2 Security Council &amp; Upgradeability Audit: Why Decentralized Rollups Can Still Be Drained Instantly</a></li>
+          <li><a href="/en/research/protocol/data-availability-layer-verification.html">Data Availability Layer Security &amp; Cost Verification Guide</a></li>
+          <li><a href="/en/research/protocol/eip1559-max-fee-vs-effective-gas-price-verification-guide.html">EIP-1559 Max Fee vs. Effective Gas Price Verification Guide</a></li>
+          </ul>
+        </aside>
+        <div class="back-row"><a href="/en/articles.html">All articles</a></div>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-foot site-foot--rich">
+    <div class="site-foot-grid">
+      <div class="site-foot-brand">
+        <img src="/favicon.svg" width="32" height="32" alt="" aria-hidden="true">
+        <div>
+          <span class="site-foot-brand-name">Crypto Research Notes</span>
+          <p class="site-foot-desc">A research publication focused on crypto methodology and on-chain data, providing analytical frameworks and metric verification to help readers systematically evaluate crypto protocols.</p>
+        </div>
+      </div>
+      <div class="site-foot-col site-foot-col--topics">
+        <h3>Featured Topics</h3>
+        <ul>
+          <li><a href="/en/articles.html?topic=basics">Research Fundamentals</a></li>
+          <li><a href="/en/articles.html?topic=protocol">Protocol &amp; Infrastructure Risk</a></li>
+          <li><a href="/en/articles.html?topic=market">Market Structure &amp; Liquidity</a></li>
+          <li><a href="/en/articles.html?topic=governance">Governance &amp; Asset Verification</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col">
+        <h3>Site</h3>
+        <ul>
+          <li><a href="/en/articles.html">All Articles</a></li>
+          <li><a href="/en/about.html">About</a></li>
+          <li><a href="/en/methodology.html">Methodology</a></li>
+          <li><a href="/en/feed.xml">RSS Feed</a></li>
+          <li><a href="https://github.com/alive-worker/docs-coin" target="_blank" rel="noopener">GitHub Repository</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col site-foot-col--friends">
+        <h3>Friendly Links</h3>
+        <ul>
+          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">AI System</a></li>
+          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">AI Sub</a></li>
+          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">Chain Swap</a></li>
+          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">Virtual Card</a></li>
+          <li><a href="https://chdh.me/" target="_blank" rel="noopener">Global Nav</a></li>
+          <li><a href="https://crypto-blog-phi.vercel.app/" target="_blank" rel="noopener">Crypto Blog</a></li>
+          <li><a href="https://swap.forlines.org/" target="_blank" rel="noopener">Crypto Guide</a></li>
+          <li><a href="https://www.ie9.cc/" target="_blank" rel="noopener">Crypto News</a></li>
+          <li><a href="https://aipulse.vip/" target="_blank" rel="noopener">AIPulse</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 Crypto Research Notes · <a href="/en/about.html">About and Disclaimer</a></p>
+      <p>Content is for educational and research purposes only and does not constitute investment advice. Crypto assets carry substantial volatility risk; make decisions responsibly.</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=aabbd89f" defer></script>
+</body>
+</html>
