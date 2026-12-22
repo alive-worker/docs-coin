@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide',
-  publishedISO: '2026-12-21T13:59:07+08:00',
-  tagColor: 'amber',
-  topic: 'market',
+  slug: 'crosschain-token-mint-cap-rate-limit-governance-verification-guide',
+  publishedISO: '2026-12-22T11:35:25+08:00',
+  tagColor: 'indigo',
+  topic: 'governance',
 
   zh: {
-    h1: "联合曲线发射台与毕业流动性核验：为何“100% 销毁 LP”仍难挡同块狙击捆绑砸盘？",
-    tagLabel: "联合曲线",
-    cardDesc: "拆解联合曲线发射台虚拟储备定价与毕业流动性结构：量化第 0 块同块狙击捆绑成本、砸盘底仓比(DRR)红线，附 Foundry cast 创世区块核验命令。",
+    h1: "跨链代币铸币上限与速率限制核验：为何“全链原生标准”仍可能因单一弱链失守遭无限增发？",
+    tagLabel: "铸币限额",
+    cardDesc: "深度拆解全链原生代币（OFT/NTT/ERC-7281）的铸币上限与速率限制治理风险：揭示单一弱链如何通过无上限 MINTER_ROLE 击穿主网，附 Foundry cast 限额审计命令。",
   },
   en: {
-    h1: "Bonding Curve Launchpad & Graduation Audit: Why \"100% Burned LP\" Still Fails Against Same-Block Sniper Bundles",
-    tagLabel: "Bonding Curve",
-    cardDesc: "Audit bonding curve launchpads and graduation liquidity: quantify Block-0 sniper bundles, Dump-to-Reserve Ratio (DRR), and Foundry cast genesis checks.",
+    h1: "Cross-Chain Token Mint-Cap & Rate-Limit Audit: Why \"Native Omnichain Standards\" Still Risk Infinite Minting",
+    tagLabel: "Mint Cap",
+    cardDesc: "Audit omnichain token (OFT/NTT/ERC-7281) mint caps and rate limiters: quantify weakest-link infinite mint risk, setPeer control, and Foundry cast checks.",
   },
 
   existingSlugsNewestFirst: [
+    'bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide',
     'eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide',
     'onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide',
     'token-buyback-burn-vs-unlock-emission-net-dilution-verification-guide',

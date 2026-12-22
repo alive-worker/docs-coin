@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cross-Chain Mint-Cap &amp; Rate-Limit Audit - Crypto Research</title>
+  <meta name="description" content="Audit omnichain token (OFT/NTT/ERC-7281) mint caps and rate limiters: quantify weakest-link infinite mint risk, setPeer control, and Foundry cast checks.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="cross-chain mint cap,rate limiter,ERC-7281,xERC-20,LayerZero OFT,Wormhole NTT,setPeer governance,omnichain security,bridge audit,crypto research">
+  <link rel="canonical" href="https://coin.ponr.org/en/research/governance/crosschain-token-mint-cap-rate-limit-governance-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/governance/crosschain-token-mint-cap-rate-limit-governance-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/governance/crosschain-token-mint-cap-rate-limit-governance-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/governance/crosschain-token-mint-cap-rate-limit-governance-verification-guide.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Crypto Research Notes">
+  <meta property="og:title" content="Cross-Chain Token Mint-Cap &amp; Rate-Limit Audit: Why Native Omnichain Standards Still Risk Infinite Minting">
+  <meta property="og:description" content="Uncapped OFT/NTT minters tie total market cap to the weakest spoke chain. Audit ERC-7281 rate limits and setPeer ownership via Foundry cast.">
+  <meta property="og:url" content="https://coin.ponr.org/en/research/governance/crosschain-token-mint-cap-rate-limit-governance-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-22T11:35:25+08:00">
+  <meta property="article:modified_time" content="2026-12-22T11:35:25+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="Governance &amp; Asset Verification">
+  <meta property="article:tag" content="Mint Cap">
+  <meta property="article:tag" content="ERC-7281">
+  <meta property="article:tag" content="Cross-Chain Governance">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-crosschain-token-mint-cap-rate-limit-governance-verification-guide-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="Cross-Chain Token Mint-Cap and Rate-Limit Governance Audit Diagram">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cross-Chain Mint-Cap &amp; Rate-Limit Audit">
+  <meta name="twitter:description" content="Expose weakest-link infinite minting risks in OFT/NTT/xERC-20 omnichain tokens and audit on-chain rate limits via Foundry cast.">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-crosschain-token-mint-cap-rate-limit-governance-verification-guide-en.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Crypto Research RSS" href="/en/feed.xml">
+  <meta name="theme-color" content="#6366f1">
+  <link rel="dns-prefetch" href="https://aipulse.vip">
+  <link rel="preload" as="image" href="/img/article-crosschain-token-mint-cap-rate-limit-governance-verification-guide-en.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=769d0c30">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/en/#org", "name": "Crypto Research Notes", "alternateName": "加密货币研究", "url": "https://coin.ponr.org/en/", "email": "mailto:llf.worker@gmail.com", "description": "An English-language information site focused on crypto research methods and on-chain data, for learning and research purposes only — not investment advice.", "knowsAbout": ["crypto research","on-chain data analysis","cross-chain mint cap","rate limiter","ERC-7281","LayerZero OFT","Wormhole NTT"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/en/#website", "url": "https://coin.ponr.org/en/", "name": "Crypto Research Notes", "inLanguage": "en", "publisher": { "@id": "https://coin.ponr.org/en/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/en/research/governance/crosschain-token-mint-cap-rate-limit-governance-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-crosschain-token-mint-cap-rate-limit-governance-verification-guide-en.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/en/research/governance/crosschain-token-mint-cap-rate-limit-governance-verification-guide.html#webpage", "url": "https://coin.ponr.org/en/research/governance/crosschain-token-mint-cap-rate-limit-governance-verification-guide.html", "name": "Cross-Chain Mint-Cap & Rate-Limit Audit - Crypto Research", "isPartOf": { "@id": "https://coin.ponr.org/en/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/en/research/governance/crosschain-token-mint-cap-rate-limit-governance-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/en/research/governance/crosschain-token-mint-cap-rate-limit-governance-verification-guide.html#breadcrumb" }, "inLanguage": "en" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/en/research/governance/crosschain-token-mint-cap-rate-limit-governance-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://coin.ponr.org/en/" },
+        { "@type": "ListItem", "position": 2, "name": "Governance & Asset Verification", "item": "https://coin.ponr.org/en/research/governance/" },
+        { "@type": "ListItem", "position": 3, "name": "Cross-Chain Mint-Cap & Rate-Limit Audit", "item": "https://coin.ponr.org/en/research/governance/crosschain-token-mint-cap-rate-limit-governance-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/en/research/governance/crosschain-token-mint-cap-rate-limit-governance-verification-guide.html#article", "headline": "Cross-Chain Token Mint-Cap & Rate-Limit Audit: Why Native Omnichain Standards Still Risk Infinite Minting", "description": "Audit omnichain token (OFT/NTT/ERC-7281) mint caps and rate limiters: quantify weakest-link infinite mint risk, setPeer control, and Foundry cast checks. Not investment advice.", "image": { "@id": "https://coin.ponr.org/en/research/governance/crosschain-token-mint-cap-rate-limit-governance-verification-guide.html#primaryimage" }, "articleSection": "Governance & Asset Verification", "isAccessibleForFree": true, "keywords": ["cross-chain mint cap","rate limiter","ERC-7281","LayerZero OFT","Wormhole NTT","setPeer governance"], "wordCount": 2040, "author": { "@id": "https://coin.ponr.org/en/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/en/#org" }, "datePublished": "2026-12-22T11:35:25+08:00", "dateModified": "2026-12-22T11:35:25+08:00", "inLanguage": "en", "mainEntityOfPage": { "@id": "https://coin.ponr.org/en/research/governance/crosschain-token-mint-cap-rate-limit-governance-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/en/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/en/research/governance/crosschain-token-mint-cap-rate-limit-governance-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why are omnichain Burn-and-Mint tokens more vulnerable to uncapped minter roles than lock-and-mint bridges?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A hacked lock-and-mint bridge only loses the escrow locked inside that bridge contract. Omnichain Burn-and-Mint tokens (OFT, NTT, xERC-20) grant direct mainnet mint() rights to bridge adapters; without per-bridge caps and rate limits, compromising one low-TVL spoke chain enables infinite mainnet minting that zeroes holders across every chain."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do ERC-7281 (xERC-20) rate limiters contain single-bridge blast radius?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ERC-7281 enforces rolling 24-hour mint/burn buckets directly inside the token contract for each authorized bridge (typically 2%–5% of supply). Even if one bridge is fully compromised, attackers cannot mint beyond the bucket ceiling, giving monitors and guardians time to pause the adapter."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why can an unprotected setPeer() admin key drain an omnichain token even if the bridge network is 100% secure?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "setPeer() defines which remote contract the mainnet adapter trusts for burn proofs. If controlled by a timelock-less EOA, a leaked key lets an attacker point the adapter at a spoofed remote contract and legally mint unlimited mainnet supply in one block."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/en/" aria-label="Crypto Research Home">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">Crypto Research</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="/en/">Home</a>
+        <a href="/en/articles.html">All Articles</a>
+        <a href="/en/methodology.html">Methodology</a>
+        <a href="/en/about.html">About</a>
+        <a class="lang-switch" href="/research/governance/crosschain-token-mint-cap-rate-limit-governance-verification-guide.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <button type="button" class="theme-toggle" aria-label="Toggle theme" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/en/research/governance/">Governance &amp; Asset Verification</a> / <span class="side-tag archive-tag archive-tag--indigo">Mint Cap</span></p>
+          <h1>Cross-Chain Token Mint-Cap &amp; Rate-Limit Audit: Why "Native Omnichain Standards" Still Risk Infinite Minting</h1>
+          <p class="article-summary">To unify multi-chain liquidity without wrapped-token depegs, leading stablecoins, LRTs, and governance tokens adopt Burn-and-Mint omnichain standards such as LayerZero OFT, Wormhole NTT, Chainlink CCIP, and ERC-7281 (xERC-20). Yet <strong>granting uncapped <code>MINTER_ROLE</code> to multiple bridge adapters collapses a token's entire multi-chain security ceiling down to its single weakest spoke chain</strong>. This guide quantifies single-bridge blast radius, maps a four-tier rate-limiter matrix, and shares Foundry cast commands to verify caps and admin keys.</p>
+          <p class="article-meta"><span><a href="/en/about.html#author">ipfsWeb</a></span> · Crypto Research Editorial · Published <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-22T11:35:25+08:00">2026-12-22 11:35:25</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-crosschain-token-mint-cap-rate-limit-governance-verification-guide-en.svg" alt="Cross-Chain Token Mint-Cap and Rate-Limit Governance Audit Diagram" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">Verification Checklist: Auditing Omnichain Token Mint Caps &amp; Rate Limits</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>Verify Per-Bridge Mint Caps</strong>: Confirm each adapter enforces a finite <code>mintCap</code> sized to spoke-chain float instead of <code>type(uint256).max</code>.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Audit On-Chain 24h Rate Limiters</strong>: Ensure rolling inbound caps (<code>≤ 2%–5%</code> of supply) live inside the token contract, not merely in the web UI.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Trace <code>setPeer()</code> &amp; DVN Config Ownership</strong>: Confirm admin changes sit behind a <code>≥ 48h</code> timelock and high-quorum multisig rather than a single EOA.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Check Weak-Spoke Exposure</strong>: Audit every connected chain to ensure low-TVL spokes cannot mint multiples of their real float onto Ethereum mainnet.</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. Why Omnichain Burn-and-Mint Creates Weakest-Link Contagion</h2>
+              <p>A compromised lock-and-mint bridge only loses the escrow locked inside that contract. In Burn-and-Mint architectures (OFT, NTT, xERC-20, CCIP), every authorized adapter holds direct mainnet <code>mint()</code> authority. If a <strong>$500M</strong> token connects 10 chains without mint caps, compromising one <strong>$500K</strong> spoke chain or its default relayer allows infinite mainnet minting in a single block—wiping out holders and lending markets across every chain simultaneously.</p>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. Blast-Radius Math &amp; Four-Tier Omnichain Defense Matrix</h2>
+              <pre><code>Max_Single_Bridge_Blast_Radius = min(Bridge_Mint_Cap, Hourly_Rate_Limit × Incident_Response_Hours)</code></pre>
+              <p>For a <strong>$300M</strong> token capping each bridge at <strong>$6M/24h (2%)</strong> with 1-hour guardian pause monitoring, even total compromise of one bridge caps damage to <code>$250K–$6M</code> instead of a $300M wipeout:</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Audit Dimension</th>
+                    <th>Production Security Bar</th>
+                    <th>Infinite-Mint Red Flag</th>
+                    <th>Risk Transmission</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Per-Bridge Mint Cap</strong></td>
+                    <td class="pos">≤ 1.5x spoke-chain float</td>
+                    <td class="neg"><code>type(uint256).max</code></td>
+                    <td>Weak spoke hack enables infinite L1 minting</td>
+                  </tr>
+                  <tr>
+                    <td><strong>24h Rate Limiter</strong></td>
+                    <td class="pos">≤ 2%–5% supply (on-chain)</td>
+                    <td class="neg">Disabled or UI-only</td>
+                    <td>Zero circuit-breaker window before pool drain</td>
+                  </tr>
+                  <tr>
+                    <td><strong><code>setPeer</code> Admin Key</strong></td>
+                    <td class="pos">≥ 48h Timelock + Multisig</td>
+                    <td class="neg">Single EOA or 0s 2/3</td>
+                    <td>Leaked key swaps peer to spoofed mint contract</td>
+                  </tr>
+                  <tr>
+                    <td><strong>DVN / Validator Quorum</strong></td>
+                    <td class="pos">≥ 2 independent DVNs</td>
+                    <td class="neg">Single default relayer</td>
+                    <td>Single validator compromise forges burn proofs</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. Two Overlooked Backdoors: Unprotected <code>setPeer()</code> &amp; UI-Only Caps</h2>
+              <ol>
+                <li><strong>Timelock-less <code>setPeer()</code> Hijack</strong>: Leaving OFT/NTT <code>owner()</code> on a deployer EOA lets a key thief point mainnet adapters at a spoofed remote contract and mint unlimited supply without breaking the bridge.</li>
+                <li><strong>Advisory Frontend Rate Limits</strong>: Capping transfers at $50,000 in the web UI while leaving on-chain <code>MINTER_ROLE</code> uncapped offers zero protection against direct contract calls.</li>
+              </ol>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. 30-Second On-Chain Audit: Inspect ERC-7281 Caps &amp; Admin Keys via Foundry cast</h2>
+              <pre><code># Set Ethereum mainnet RPC, omnichain token address, and bridge adapter address
+RPC=https://eth.llamarpc.com
+XTOKEN=0x0000000000000000000000000000000000000000   # Target xERC-20 / OFT contract
+BRIDGE=0x0000000000000000000000000000000000000000   # Target bridge adapter
+
+# 1. Read ERC-7281 (xERC-20) 24h max mint cap and current remaining bucket
+# Values near uint256.max flag uncapped infinite-mint exposure
+cast call $XTOKEN "mintingMaxLimitOf(address)(uint256)" $BRIDGE --rpc-url $RPC
+cast call $XTOKEN "mintingCurrentLimitOf(address)(uint256)" $BRIDGE --rpc-url $RPC
+
+# 2. Resolve contract owner controlling setPeer / setLimits
+OWNER=$(cast call $XTOKEN "owner()(address)" --rpc-url $RPC)
+echo "Contract Owner: $OWNER"
+
+# 3. Verify whether Owner is a bare EOA (0x bytecode = critical risk) or Timelock/Safe
+cast code $OWNER --rpc-url $RPC | head -c 20</code></pre>
+              <p>Whenever <code>mintingMaxLimitOf</code> is uncapped or <code>owner()</code> resolves to a bare EOA (<code>0x</code>), cap collateral and liquidity exposure accordingly.</p>
+            </section>
+
+            <aside class="article-aside">
+              <p>Promotional Notice: When monitoring omnichain token governance proposals, bridge rate-limit updates, and emerging security incidents across ecosystems, AI-curated intelligence platforms can shorten response times. For streamlined frontier tech and crypto pulse tracking alongside your Foundry audits, explore <a href="https://aipulse.vip/" target="_blank" rel="sponsored nofollow noopener">AIPulse</a>. This notice is provided for reference only, is unrelated to cross-chain mint-cap verification, and does not constitute investment advice. Always verify contract permissions independently.</p>
+            </aside>
+          </div>
+
+          <div class="article-sidebar">
+            <nav class="toc" aria-label="On this page">
+              <h2>On this page</h2>
+              <ol>
+                <li><a href="#sec-1">1. Why Burn-and-Mint Risks Weakest-Link Contagion</a></li>
+                <li><a href="#sec-2">2. Blast-Radius Math &amp; Four-Tier Matrix</a></li>
+                <li><a href="#sec-3">3. Unprotected setPeer() &amp; UI-Only Caps</a></li>
+                <li><a href="#sec-4">4. 30-Second CLI Audit via Foundry cast</a></li>
+              </ol>
+            </nav>
+            <aside class="references" aria-label="Primary sources">
+              <h2>Primary sources</h2>
+              <ul>
+                <li>ERC-7281 Sovereign Bridged Tokens Spec: <a href="https://eips.ethereum.org/EIPS/eip-7281" target="_blank" rel="noopener nofollow">EIP-7281: xERC-20 Rate Limits (mintingMaxLimitOf)</a></li>
+                <li>LayerZero V2 OFT &amp; DVN Docs: <a href="https://docs.layerzero.network/v2/developers/evm/oft/quickstart" target="_blank" rel="noopener nofollow">LayerZero V2 Docs: OFT Standard, setPeer &amp; DVN Security</a></li>
+                <li>Chainlink CCIP Rate Limiter Docs: <a href="https://docs.chain.link/ccip/concepts/cross-chain-token/evm/token-pools" target="_blank" rel="noopener nofollow">Chainlink CCIP Docs: Token Pools &amp; Rate Limiter Buckets</a></li>
+                <li>Foundry Cast CLI Reference: <a href="https://book.getfoundry.sh/reference/cast/cast-call" target="_blank" rel="noopener nofollow">Foundry Book: cast call &amp; cast code Documentation</a></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+        <aside class="related" aria-label="Related research">
+          <h2>Related research</h2>
+          <ul>
+          <li><a href="/en/research/governance/bridge-guardian-set-threshold-change-verification-guide.html">Bridge Guardian Set &amp; Threshold Change Verification Guide</a></li>
+          <li><a href="/en/research/governance/bridge-wrapped-asset-reserve-proof-frequency-verification-guide.html">Bridge Wrapped Asset Reserve Proof Frequency Verification Guide</a></li>
+          <li><a href="/en/research/governance/rollup-security-council-stage-upgrade-exit-window-verification-guide.html">L2 Security Council &amp; Upgradeability Audit: Why Decentralized Rollups Can Still Be Drained Instantly</a></li>
+          <li><a href="/en/research/protocol/cross-chain-messaging-protocol-verification.html">Cross-Chain Messaging Protocol Security &amp; Relay Verification Guide</a></li>
+          </ul>
+        </aside>
+        <div class="back-row"><a href="/en/articles.html">All articles</a></div>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-foot site-foot--rich">
+    <div class="site-foot-grid">
+      <div class="site-foot-brand">
+        <img src="/favicon.svg" width="32" height="32" alt="" aria-hidden="true">
+        <div>
+          <span class="site-foot-brand-name">Crypto Research Notes</span>
+          <p class="site-foot-desc">A research publication focused on crypto methodology and on-chain data, providing analytical frameworks and metric verification to help readers systematically evaluate crypto protocols.</p>
+        </div>
+      </div>
+      <div class="site-foot-col site-foot-col--topics">
+        <h3>Featured Topics</h3>
+        <ul>
+          <li><a href="/en/articles.html?topic=basics">Research Fundamentals</a></li>
+          <li><a href="/en/articles.html?topic=protocol">Protocol &amp; Infrastructure Risk</a></li>
+          <li><a href="/en/articles.html?topic=market">Market Structure &amp; Liquidity</a></li>
+          <li><a href="/en/articles.html?topic=governance">Governance &amp; Asset Verification</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col">
+        <h3>Site</h3>
+        <ul>
+          <li><a href="/en/articles.html">All Articles</a></li>
+          <li><a href="/en/about.html">About</a></li>
+          <li><a href="/en/methodology.html">Methodology</a></li>
+          <li><a href="/en/feed.xml">RSS Feed</a></li>
+          <li><a href="https://github.com/alive-worker/docs-coin" target="_blank" rel="noopener">GitHub Repository</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col site-foot-col--friends">
+        <h3>Friendly Links</h3>
+        <ul>
+          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">AI System</a></li>
+          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">AI Sub</a></li>
+          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">Chain Swap</a></li>
+          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">Virtual Card</a></li>
+          <li><a href="https://chdh.me/" target="_blank" rel="noopener">Global Nav</a></li>
+          <li><a href="https://crypto-blog-phi.vercel.app/" target="_blank" rel="noopener">Crypto Blog</a></li>
+          <li><a href="https://swap.forlines.org/" target="_blank" rel="noopener">Crypto Guide</a></li>
+          <li><a href="https://www.ie9.cc/" target="_blank" rel="noopener">Crypto News</a></li>
+          <li><a href="https://aipulse.vip/" target="_blank" rel="noopener">AIPulse</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 Crypto Research Notes · <a href="/en/about.html">About and Disclaimer</a></p>
+      <p>Content is for educational and research purposes only and does not constitute investment advice. Crypto assets carry substantial volatility risk; make decisions responsibly.</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=d15743fe" defer></script>
+</body>
+</html>
