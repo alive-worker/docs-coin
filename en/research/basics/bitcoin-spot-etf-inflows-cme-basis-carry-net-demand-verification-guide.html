@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bitcoin ETF Inflows vs. CME Basis Audit - Crypto Research</title>
+  <meta name="description" content="Audit Bitcoin spot ETF inflows against CME futures basis carry: separate directional demand from delta-neutral hedge funds using CFTC COT API checks.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="ipfsWeb">
+  <meta name="keywords" content="Bitcoin spot ETF,ETF net inflows,CME basis trade,CFTC COT report,Leveraged Funds short,cash and carry,SEC 13F,delta neutral,crypto research">
+  <link rel="canonical" href="https://coin.ponr.org/en/research/basics/bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://coin.ponr.org/research/basics/bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide.html">
+  <link rel="alternate" hreflang="en" href="https://coin.ponr.org/en/research/basics/bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide.html">
+  <link rel="alternate" hreflang="x-default" href="https://coin.ponr.org/research/basics/bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Crypto Research Notes">
+  <meta property="og:title" content="Bitcoin Spot ETF Inflows vs. CME Basis Carry Audit: Why a $500M Headline Inflow Is Not Directional Demand">
+  <meta property="og:description" content="Headline $500M Bitcoin ETF inflows often mask 40%–70% CME futures short hedges. Isolate true directional demand via CFTC COT data and SOFR basis spreads.">
+  <meta property="og:url" content="https://coin.ponr.org/en/research/basics/bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide.html">
+  <meta property="article:published_time" content="2026-12-23T10:36:43+08:00">
+  <meta property="article:modified_time" content="2026-12-23T10:36:43+08:00">
+  <meta property="article:author" content="ipfsWeb">
+  <meta property="article:section" content="Research Foundations">
+  <meta property="article:tag" content="ETF Flows">
+  <meta property="article:tag" content="CME Basis">
+  <meta property="article:tag" content="Flow Audit">
+  <meta property="og:image" content="https://coin.ponr.org/img/article-bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide-en.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="Bitcoin Spot ETF Net Inflows vs CME Futures Basis Carry Audit Diagram">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Bitcoin Spot ETF Inflows vs. CME Basis Carry Audit: Why a $500M Headline Inflow Is Not Directional Demand">
+  <meta name="twitter:description" content="Strip delta-neutral cash-and-carry arbitrage out of headline Bitcoin ETF flows using CFTC COT Leveraged Funds shorts and CME annualized basis.">
+  <meta name="twitter:image" content="https://coin.ponr.org/img/article-bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide-en.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Crypto Research RSS" href="/en/feed.xml">
+  <meta name="theme-color" content="#0071e3">
+  <link rel="dns-prefetch" href="https://aipulse.vip">
+  <link rel="preload" as="image" href="/img/article-bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide-en.svg" fetchpriority="high">
+  <script>(function(){try{var t=localStorage.getItem('theme');var d=t!=='light';if(d)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/styles.css?v=769d0c30">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": "https://coin.ponr.org/en/#org", "name": "Crypto Research Notes", "alternateName": "加密货币研究", "url": "https://coin.ponr.org/en/", "email": "mailto:llf.worker@gmail.com", "description": "An English-language information site focused on crypto research methods and on-chain data, for learning and research purposes only — not investment advice.", "knowsAbout": ["crypto research","Bitcoin spot ETF","CME futures basis","CFTC COT report","cash and carry","delta neutral arbitrage"], "logo": { "@type": "ImageObject", "url": "https://coin.ponr.org/logo.png", "width": 512, "height": 512 }, "contactPoint": { "@type": "ContactPoint", "email": "llf.worker@gmail.com", "contactType": "editorial" }, "sameAs": ["https://coin.ponr.org/"] },
+    { "@type": "WebSite", "@id": "https://coin.ponr.org/en/#website", "url": "https://coin.ponr.org/en/", "name": "Crypto Research Notes", "inLanguage": "en", "publisher": { "@id": "https://coin.ponr.org/en/#org" } },
+    { "@type": "ImageObject", "@id": "https://coin.ponr.org/en/research/basics/bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide.html#primaryimage", "url": "https://coin.ponr.org/img/article-bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide-en.png", "width": 1200, "height": 600 },
+    { "@type": "WebPage", "@id": "https://coin.ponr.org/en/research/basics/bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide.html#webpage", "url": "https://coin.ponr.org/en/research/basics/bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide.html", "name": "Bitcoin ETF Inflows vs. CME Basis Audit - Crypto Research", "isPartOf": { "@id": "https://coin.ponr.org/en/#website" }, "primaryImageOfPage": { "@id": "https://coin.ponr.org/en/research/basics/bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide.html#primaryimage" }, "breadcrumb": { "@id": "https://coin.ponr.org/en/research/basics/bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide.html#breadcrumb" }, "inLanguage": "en" },
+    { "@type": "BreadcrumbList", "@id": "https://coin.ponr.org/en/research/basics/bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide.html#breadcrumb", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://coin.ponr.org/en/" },
+        { "@type": "ListItem", "position": 2, "name": "Research Foundations", "item": "https://coin.ponr.org/en/research/basics/" },
+        { "@type": "ListItem", "position": 3, "name": "Bitcoin Spot ETF Inflows vs. CME Basis Carry Audit: Why a $500M Headline Inflow Is Not Directional Demand", "item": "https://coin.ponr.org/en/research/basics/bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide.html" }
+    ] },
+    { "@type": "Article", "@id": "https://coin.ponr.org/en/research/basics/bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide.html#article", "headline": "Bitcoin Spot ETF Inflows vs. CME Basis Carry Audit: Why a $500M Headline Inflow Is Not Directional Demand", "description": "Audit Bitcoin spot ETF inflows against CME futures basis carry: separate directional demand from delta-neutral hedge funds using CFTC COT API checks. Not investment advice.", "image": { "@id": "https://coin.ponr.org/en/research/basics/bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide.html#primaryimage" }, "articleSection": "Research Foundations", "isAccessibleForFree": true, "keywords": ["Bitcoin spot ETF","ETF net inflows","CME basis trade","CFTC COT report","cash and carry","delta neutral"], "wordCount": 2060, "author": { "@id": "https://coin.ponr.org/en/about.html#author" }, "publisher": { "@id": "https://coin.ponr.org/en/#org" }, "datePublished": "2026-12-23T10:36:43+08:00", "dateModified": "2026-12-23T10:36:43+08:00", "inLanguage": "en", "mainEntityOfPage": { "@id": "https://coin.ponr.org/en/research/basics/bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide.html#webpage" }, "isPartOf": { "@id": "https://coin.ponr.org/en/#website" } },
+    {
+      "@type": "FAQPage",
+      "@id": "https://coin.ponr.org/en/research/basics/bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why can Bitcoin spot ETFs record +$500M in daily net inflows while spot price stays flat or dips?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A large share of ETF creations comes from delta-neutral cash-and-carry hedge funds that buy spot ETF shares (such as IBIT or FBTC) while simultaneously shorting an equal notional value of CME Bitcoin futures to harvest annualized basis yield. Combined net directional delta is zero, and market makers transmit the CME short pressure back into spot order books."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do you strip basis-trade inflation out of headline Bitcoin ETF flow figures?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Compute True_Net_Demand = Weekly_Spot_ETF_Net_Flow - Δ(CME_Leveraged_Funds_Short_Notional) aligned strictly to the CFTC Tuesday reporting cutoff, cross-check the CME front-month basis spread over SOFR, and audit quarterly SEC 13F filings to separate hedge-fund carry desks from sticky RIA and pension allocators."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does CME basis compression trigger multi-day ETF outflows even without institutional panic?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When annualized CME basis falls below SOFR plus prime-broker financing, ETF fees, and roll friction (roughly 6.5% total hurdle), cash-and-carry net APR turns negative. Arbitrage desks mechanically unwind by covering CME shorts and redeeming ETF shares simultaneously, creating large headline outflows with far smaller net spot selling pressure."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="/en/" aria-label="Crypto Research Home">
+        <img class="brand-logo" src="/favicon.svg" width="34" height="34" alt="" aria-hidden="true">
+        <span class="brand-text">
+          <span class="brand-name">Crypto Research</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main Navigation">
+        <a href="/en/">Home</a>
+        <a href="/en/articles.html">All Articles</a>
+        <a href="/en/methodology.html">Methodology</a>
+        <a href="/en/about.html">About</a>
+        <a class="lang-switch" href="/research/basics/bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <button type="button" class="theme-toggle" aria-label="Toggle dark mode" aria-pressed="false"><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout layout--article">
+    <main class="main" id="main" tabindex="-1">
+      <article class="article-shell">
+        <header class="article-head">
+          <p><a href="/en/research/basics/">Research Foundations</a> / <span class="side-tag archive-tag archive-tag--blue">ETF Flows</span></p>
+          <h1>Bitcoin Spot ETF Inflows vs. CME Basis Carry Audit: Why a $500M Headline Inflow Is Not Directional Demand</h1>
+          <p class="article-summary">"U.S. Bitcoin Spot ETFs just printed +$500M in net inflows!" — few headlines ignite retail FOMO faster than a tall green bar on an ETF flow dashboard. Yet market participants repeatedly witness a puzzling paradox: <strong>multiple consecutive days of massive ETF inflows while BTC spot price chops sideways or drifts lower</strong>. The culprit is treating gross ETF creations as unhedged directional buying. Whenever annualized CME Bitcoin futures basis trades well above the risk-free rate (SOFR), multi-strategy hedge funds execute <strong>cash-and-carry arbitrage</strong> — buying spot ETFs while simultaneously shorting an equal notional value of CME futures for zero net delta. This guide breaks down the hedging offset, provides a quantitative net-demand formula, and gives a 30-second CLI audit against the public CFTC COT API.</p>
+          <p class="article-meta"><span><a href="/en/about.html#author">ipfsWeb</a></span> · Crypto Research Editorial · Published <svg class="side-cal" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><time datetime="2026-12-23T10:36:43+08:00">2026-12-23 10:36:43</time></p>
+        </header>
+
+        <img class="article-cover" src="/img/article-bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide-en.svg" alt="Bitcoin Spot ETF Net Inflows vs CME Futures Basis Carry Audit Diagram" width="1200" height="600" fetchpriority="high" decoding="async">
+
+        <div class="article-columns">
+          <div class="article-body">
+            <div class="article-verify-panel">
+              <h2 class="article-verify-title">Verification Checklist: Four Checks to De-Noise Bitcoin ETF Flows</h2>
+              <ul class="article-verify-list">
+                <li><span class="article-verify-check">✓</span> <span><strong>Audit Weekly CFTC Leveraged Funds Short Delta</strong>: If spot ETFs absorb <code>+$1.2B</code> in a week while CME Leveraged Funds short notional jumps <code>+$0.9B</code>, at least <code>75%</code> of headline demand is delta-neutral arbitrage.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Measure CME Annualized Basis Minus SOFR</strong>: Spreads above <code>+4%</code> magnetically attract hedge-fund carry capital that inflates gross creations; spreads compressing below <code>+2%</code> trigger mechanical unwinds and "fake panic" outflows.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Inspect SEC 13F Holder Composition</strong>: Separate high-turnover multi-strategy arbitrage funds from Registered Investment Advisors (RIAs) and pension allocators; only the latter supply sticky, price-inelastic demand.</span></li>
+                <li><span class="article-verify-check">✓</span> <span><strong>Account for T+0 Execution vs. T+1 Reporting Lag</strong>: Authorized Participants (APs) hedge spot baskets intraday before the U.S. close; chasing the headline ETF tally the next morning means buying stale liquidity.</span></li>
+              </ul>
+            </div>
+
+            <section id="sec-1">
+              <h2>1. Why +$500M in Spot ETF Creations Often Fails to Move Price</h2>
+              <p>Traditional multi-strategy hedge funds prefer running Bitcoin basis trades through regulated U.S. spot ETFs (IBIT, FBTC) paired with CME futures rather than offshore crypto exchanges for three structural reasons: <strong>regulatory mandate compliance, prime-broker cross-margining, and elimination of offshore counterparty risk</strong>. A prime broker lets a fund post spot ETF shares as collateral to short CME futures inside one unified risk account.</p>
+              <p>In market microstructure terms, every cash-and-carry trade splits into two perfectly offsetting legs:</p>
+              <ul>
+                <li><strong>Leg A (Spot ETF Creation)</strong>: A hedge fund buys <code>$300M</code> of IBIT shares from an Authorized Participant (AP). The issuer purchases equivalent BTC spot via Coinbase Prime before the NAV cut-off. The next morning, every public flow tracker prints a bullish <code>+$300M Net Inflow</code>.</li>
+                <li><strong>Leg B (CME Futures Short)</strong>: Simultaneously, the same desk shorts <code>$300M</code> notional of front-month or next-month CME Bitcoin futures (each standard contract represents 5 BTC), locking in a <code>10%–15%</code> annualized basis yield.</li>
+                <li><strong>Cross-Venue Market-Maker Transmission</strong>: The liquidity providers taking the opposite long side of those CME futures immediately hedge their own inventory by selling spot or perpetuals on offshore venues. Net result: <strong>headline ETF inflows read +$300M, yet aggregate market Net Delta equals zero</strong>.</li>
+              </ul>
+              <p>Compounding this illusion is the <strong>T+0 vs. T+1 settlement reporting lag</strong>. AP creation baskets and hedge executions hit order books between 14:00 and 16:00 ET, meaning price discovery already occurred during the U.S. equity session. Retail traders reacting to overnight social-media alerts are systematically trading yesterday's already-hedged flow.</p>
+            </section>
+
+            <section id="sec-2">
+              <h2>2. True Net-Demand Formula &amp; Four-Regime Diagnostic Matrix</h2>
+              <p>To strip arbitrage inflation from headline flows, researchers must pair ETF tallies with the CFTC's weekly <a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" target="_blank" rel="noopener nofollow">Traders in Financial Futures (TFF) report</a>, converting the weekly change in <strong>Leveraged Funds Short</strong> contracts into USD notional and subtracting it from spot ETF creations:</p>
+              <pre><code>ΔCME_Lev_Short_USD = (Short_Contracts_t - Short_Contracts_t-1) × 5 BTC × BTC_Spot_Price
+True_Net_Demand    = Weekly_Spot_ETF_Net_Flow - ΔCME_Lev_Short_USD
+Carry_Ratio        = max(0, ΔCME_Lev_Short_USD) / Weekly_Spot_ETF_Net_Flow</code></pre>
+              <p>Crucial alignment rule: CFTC TFF snapshots close every <strong>Tuesday</strong> and publish Friday at 15:30 ET. Therefore, <code>Weekly_Spot_ETF_Net_Flow</code> must aggregate the exact five trading days from <strong>Wednesday through Tuesday</strong> rather than Monday through Friday. Combining <code>Carry_Ratio</code> with the CME basis spread yields four distinct market regimes:</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Flow Regime</th>
+                    <th>ETF Flow vs. CME Lev. Short</th>
+                    <th>CME 1M Basis - SOFR</th>
+                    <th>Structural Interpretation</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>True Directional Demand</strong><br>(High Quality)</td>
+                    <td>Strong ETF inflows; CME Leveraged shorts flat or falling (<code>Carry_Ratio &lt; 25%</code>)</td>
+                    <td><code>+1% to +5%</code> steady</td>
+                    <td>Allocations led by RIAs, family offices, and unhedged buyers; real spot supply is absorbed off exchanges, supporting durable uptrends.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Carry-Driven Inflation</strong><br>(Hollow Headline)</td>
+                    <td>Surging ETF inflows matched by surging CME Leveraged shorts (<code>Carry_Ratio &gt; 60%</code>)</td>
+                    <td><code>&gt; +6%</code> (10%+ raw basis)</td>
+                    <td>Eye-catching inflows mask near-zero net delta; spot often stalls on "good news" and becomes vulnerable to basis-compression unwinds.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Mechanical Carry Unwind</strong><br>(Fake Panic Outflow)</td>
+                    <td>Multi-day ETF outflows accompanied by sharp drops in CME Leveraged shorts</td>
+                    <td><code>&lt; +1.5%</code> or negative</td>
+                    <td>Net carry yield fell below funding costs; hedge funds simultaneously redeem ETFs and cover CME shorts. Net spot sell pressure is muted.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>True Directional Exit</strong><br>(Real Distribution)</td>
+                    <td>Persistent ETF outflows while CME Leveraged shorts stay flat or rise</td>
+                    <td>Flat or deepening discount</td>
+                    <td>Unhedged long-only allocators are exiting without offsetting futures short-covering — genuine structural sell pressure.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section id="sec-3">
+              <h2>3. Why Basis Compression Triggers "Fake Panic" ETF Outflows</h2>
+              <p>The second most expensive mistake in ETF flow analysis is mistaking a <strong>cash-and-carry unwind</strong> for institutional capitulation. Hedge funds operate on a strict spread hurdle rather than price conviction:</p>
+              <pre><code>Carry_Net_APR = CME_Annualized_Basis - SOFR_Financing_Rate - ETF_Expense_Ratio - Roll_Cost_APR</code></pre>
+              <p>Assume the Secured Overnight Financing Rate (SOFR) sits near <code>4.3%</code>, prime-broker financing spread adds <code>0.8%</code>, ETF expense ratios consume <code>0.20%–0.25%</code>, and monthly CME roll slippage plus margin drag add <code>1.2%</code>. That places the institutional breakeven hurdle at roughly <strong>6.5% annualized basis</strong>.</p>
+              <ul>
+                <li><strong>Crowded Entry Zone (Basis &gt; 10%)</strong>: Net unlevered spread reaches <code>3.5%–8%</code>, which 2x–3x prime-broker portfolio margin turns into <code>15%+</code> risk-neutral ROE. Carry capital floods in, inflating headline ETF inflow streaks.</li>
+                <li><strong>Mechanical Unwind Zone (Basis &lt; 6.5%)</strong>: When crypto volatility cools and speculative futures longs retreat, CME annualized basis compresses toward <code>4%–5%</code>. Risk engines automatically unwind the trade by buying back CME shorts and redeeming spot ETF shares.</li>
+              </ul>
+              <p>Because covering CME shorts injects offsetting bid pressure into derivatives markets, a <code>-$300M</code> carry-unwind outflow carries far less bearish impact than an unhedged directional redemption. Cross-checking <a href="https://www.sec.gov/edgar/searchedgar/companysearch" target="_blank" rel="noopener nofollow">SEC EDGAR Form 13F filings</a> confirms which ETFs carry heavy arbitrage-fund concentration versus stickier RIA wealth-management ownership.</p>
+            </section>
+
+            <section id="sec-4">
+              <h2>4. 30-Second CLI Audit via Public CFTC COT &amp; Futures Basis APIs</h2>
+              <p>You do not need an expensive institutional terminal to audit ETF flow quality. Query the official CFTC Socrata open-data endpoint (dataset <code>gpe5-46if</code> for TFF reports, contract code <code>133741</code> for standard 5-BTC CME Bitcoin futures) alongside live dated-futures basis in seconds:</p>
+              <pre><code># 1. Fetch latest 4 weekly CFTC TFF snapshots for CME Bitcoin Futures (code 133741)
+#    Each standard CME BTC contract = 5 BTC; track weekly delta in lev_money_positions_short_all
+curl -sG "https://publicreporting.cftc.gov/resource/gpe5-46if.json" \
+  --data-urlencode "cftc_contract_market_code=133741" \
+  --data-urlencode "\$order=report_date_as_yyyy_mm_dd DESC" \
+  --data-urlencode "\$limit=4" \
+  | jq '.[] | {
+      date: .report_date_as_yyyy_mm_dd,
+      oi_contracts: (.open_interest_all | tonumber),
+      lev_short_contracts: (.lev_money_positions_short_all | tonumber),
+      lev_short_btc: ((.lev_money_positions_short_all | tonumber) * 5),
+      lev_long_btc: ((.lev_money_positions_long_all | tonumber) * 5),
+      asset_mgr_long_btc: ((.asset_mgr_positions_long_all | tonumber) * 5)
+    }'
+
+# 2. Cross-check live dated-futures basis premium over spot index
+curl -s "https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=BTC&kind=future" \
+  | jq '.result[] | select(.instrument_name != "BTC-PERPETUAL") | {
+      contract: .instrument_name,
+      mark_price,
+      underlying_index,
+      basis_pct: (((.mark_price - .estimated_delivery_price) / .estimated_delivery_price) * 100)
+    }'</code></pre>
+              <p>Focus on two verification signals in the JSON output: first, multiply the week-over-week delta of <code>lev_short_btc</code> by the weekly average BTC price and compare it against Wednesday-to-Tuesday spot ETF flows to derive <code>Carry_Ratio</code>; second, watch whether <code>asset_mgr_long_btc</code> is rising in tandem. When leveraged shorts spike while asset-manager longs stall, headline ETF inflows are predominantly risk-neutral basis harvesting rather than directional conviction.</p>
+            </section>
+
+            <aside class="article-aside">
+              <p>Promotional Notice: After stripping CME basis-carry noise from headline Bitcoin ETF flows, pairing primary CFTC data checks with streamlined AI-curated market intelligence can keep your research workflow ahead of macro catalysts. To monitor emerging AI and crypto narratives alongside your quantitative audits, explore <a href="https://aipulse.vip/" target="_blank" rel="sponsored nofollow noopener">AIPulse</a>. This notice is provided for reference only, is unrelated to CFTC or CME basis verification, and does not constitute investment advice. Always verify primary market data independently.</p>
+            </aside>
+          </div>
+
+          <div class="article-sidebar">
+            <nav class="toc" aria-label="On this page">
+              <h2>On this page</h2>
+              <ol>
+                <li><a href="#sec-1">1. Why +$500M ETF Inflows Fail to Move Price</a></li>
+                <li><a href="#sec-2">2. True Net-Demand Formula &amp; Four-Regime Matrix</a></li>
+                <li><a href="#sec-3">3. How Basis Compression Causes Fake Panic Outflows</a></li>
+                <li><a href="#sec-4">4. 30-Second Audit via CFTC Public API</a></li>
+              </ol>
+            </nav>
+            <aside class="references" aria-label="Primary sources">
+              <h2>Primary sources</h2>
+              <ul>
+                <li>CFTC Traders in Financial Futures (TFF) Data &amp; Notes: <a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" target="_blank" rel="noopener nofollow">CFTC Commitments of Traders (TFF) Reports</a></li>
+                <li>CME Group Standard Bitcoin Futures Specs (5 BTC/contract): <a href="https://www.cmegroup.com/markets/cryptocurrencies/bitcoin/bitcoin.contractSpecs.html" target="_blank" rel="noopener nofollow">CME Group: Bitcoin Futures Contract Specifications</a></li>
+                <li>New York Fed Secured Overnight Financing Rate (SOFR): <a href="https://www.newyorkfed.org/markets/reference-rates/sofr" target="_blank" rel="noopener nofollow">Federal Reserve Bank of New York: SOFR Data</a></li>
+                <li>SEC EDGAR Quarterly Institutional Holdings: <a href="https://www.sec.gov/edgar/searchedgar/companysearch" target="_blank" rel="noopener nofollow">SEC EDGAR Form 13F Filings Search</a></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+        <aside class="related" aria-label="Related research">
+          <h2>Related research</h2>
+          <ul>
+            <li><a href="/en/research/basics/onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide.html">On-Chain Smart Money &amp; Whale Copy-Trading Audit: Survivorship Bias, Multi-Wallet Hedging, and Copy-Lag Slippage</a></li>
+            <li><a href="/en/research/basics/defi-tvl-double-counting-recursive-looping-lrt-verification-guide.html">DeFi TVL Double-Counting Audit: Stripping LST/LRT Rehypothecation and Recursive Looping Inflation</a></li>
+            <li><a href="/en/research/market/delta-neutral-synthetic-dollar-negative-funding-reserve-burn-verification-guide.html">Delta-Neutral Synthetic Dollar &amp; Negative Funding Audit: Quantifying Reserve Burn and Depeg Thresholds</a></li>
+            <li><a href="/en/research/market/token-buyback-burn-vs-unlock-emission-net-dilution-verification-guide.html">Token Buyback &amp; Burn vs. Unlock Emission Audit: Why "100% Revenue Buybacks" Still Lose to Net Dilution</a></li>
+          </ul>
+        </aside>
+        <div class="back-row"><a href="/en/articles.html">All articles</a></div>
+
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-foot site-foot--rich">
+    <div class="site-foot-grid">
+      <div class="site-foot-brand">
+        <img src="/favicon.svg" width="32" height="32" alt="" aria-hidden="true">
+        <div>
+          <span class="site-foot-brand-name">Crypto Research Notes</span>
+          <p class="site-foot-desc">A research publication focused on crypto methodology and on-chain data, providing analytical frameworks and metric verification to help readers systematically evaluate crypto protocols.</p>
+        </div>
+      </div>
+      <div class="site-foot-col site-foot-col--topics">
+        <h3>Featured Topics</h3>
+        <ul>
+          <li><a href="/en/articles.html?topic=basics">Research Fundamentals</a></li>
+          <li><a href="/en/articles.html?topic=protocol">Protocol &amp; Infrastructure Risk</a></li>
+          <li><a href="/en/articles.html?topic=market">Market Structure &amp; Liquidity</a></li>
+          <li><a href="/en/articles.html?topic=governance">Governance &amp; Asset Verification</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col">
+        <h3>Site</h3>
+        <ul>
+          <li><a href="/en/articles.html">All Articles</a></li>
+          <li><a href="/en/about.html">About</a></li>
+          <li><a href="/en/methodology.html">Methodology</a></li>
+          <li><a href="/en/feed.xml">RSS Feed</a></li>
+          <li><a href="https://github.com/alive-worker/docs-coin" target="_blank" rel="noopener">GitHub Repository</a></li>
+        </ul>
+      </div>
+      <div class="site-foot-col site-foot-col--friends">
+        <h3>Friendly Links</h3>
+        <ul>
+          <li><a href="https://deskbyai.com/" target="_blank" rel="noopener">AI System</a></li>
+          <li><a href="https://aiplussub.com/" target="_blank" rel="noopener nofollow sponsored">AI Sub</a></li>
+          <li><a href="https://allswap.io/" target="_blank" rel="noopener nofollow sponsored">Chain Swap</a></li>
+          <li><a href="https://rdvcc.com/" target="_blank" rel="noopener nofollow sponsored">Virtual Card</a></li>
+          <li><a href="https://chdh.me/" target="_blank" rel="noopener">Global Nav</a></li>
+          <li><a href="https://crypto-blog-phi.vercel.app/" target="_blank" rel="noopener">Crypto Blog</a></li>
+          <li><a href="https://swap.forlines.org/" target="_blank" rel="noopener">Crypto Guide</a></li>
+          <li><a href="https://www.ie9.cc/" target="_blank" rel="noopener">Crypto News</a></li>
+          <li><a href="https://aipulse.vip/" target="_blank" rel="noopener">AIPulse</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-foot-bottom">
+      <p>© 2026 Crypto Research Notes · <a href="/en/about.html">About and Disclaimer</a></p>
+      <p>Content is for educational and research purposes only and does not constitute investment advice. Crypto assets carry substantial volatility risk; make decisions responsibly.</p>
+    </div>
+  </footer>
+  <script src="/js/site.js?v=641b3c8a" defer></script>
+</body>
+</html>

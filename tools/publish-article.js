@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'crosschain-token-mint-cap-rate-limit-governance-verification-guide',
-  publishedISO: '2026-12-22T11:35:25+08:00',
-  tagColor: 'indigo',
-  topic: 'governance',
+  slug: 'bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide',
+  publishedISO: '2026-12-23T10:36:43+08:00',
+  tagColor: 'blue',
+  topic: 'basics',
 
   zh: {
-    h1: "跨链代币铸币上限与速率限制核验：为何“全链原生标准”仍可能因单一弱链失守遭无限增发？",
-    tagLabel: "铸币限额",
-    cardDesc: "深度拆解全链原生代币（OFT/NTT/ERC-7281）的铸币上限与速率限制治理风险：揭示单一弱链如何通过无上限 MINTER_ROLE 击穿主网，附 Foundry cast 限额审计命令。",
+    h1: "比特币现货 ETF 净流入与 CME 基差套利核验：为何单日 5 亿美元申购不等于单边看涨？",
+    tagLabel: "ETF 核验",
+    cardDesc: "拆解比特币现货 ETF 净流入与 CME 期货基差套利的真实净需求：揭示现金套利对冲比例、CFTC 杠杆基金空头抵消、基差压缩假恐慌赎回及命令行核验脚本。",
   },
   en: {
-    h1: "Cross-Chain Token Mint-Cap & Rate-Limit Audit: Why \"Native Omnichain Standards\" Still Risk Infinite Minting",
-    tagLabel: "Mint Cap",
-    cardDesc: "Audit omnichain token (OFT/NTT/ERC-7281) mint caps and rate limiters: quantify weakest-link infinite mint risk, setPeer control, and Foundry cast checks.",
+    h1: "Bitcoin Spot ETF Inflows vs. CME Basis Carry Audit: Why a $500M Headline Inflow Is Not Directional Demand",
+    tagLabel: "ETF Flows",
+    cardDesc: "Audit Bitcoin spot ETF inflows against CME futures basis carry: separate directional demand from delta-neutral hedge funds using CFTC COT API checks.",
   },
 
   existingSlugsNewestFirst: [
+    'crosschain-token-mint-cap-rate-limit-governance-verification-guide',
     'bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide',
     'eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide',
     'onchain-smart-money-whale-copy-trading-survivorship-bias-verification-guide',
