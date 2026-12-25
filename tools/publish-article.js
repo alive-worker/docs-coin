@@ -107,23 +107,24 @@ function enPath(slug) { return `en/research/${topicOf(slug)}/${slug}.html`; }
 // CONFIG — fill this in for each new article, then run the script.
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  slug: 'bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide',
-  publishedISO: '2026-12-23T10:36:43+08:00',
-  tagColor: 'blue',
-  topic: 'basics',
+  slug: 'modular-lending-curator-vault-timelock-reallocate-bad-debt-verification-guide',
+  publishedISO: '2026-12-25T10:36:44+08:00',
+  tagColor: 'teal',
+  topic: 'protocol',
 
   zh: {
-    h1: "比特币现货 ETF 净流入与 CME 基差套利核验：为何单日 5 亿美元申购不等于单边看涨？",
-    tagLabel: "ETF 核验",
-    cardDesc: "拆解比特币现货 ETF 净流入与 CME 期货基差套利的真实净需求：揭示现金套利对冲比例、CFTC 杠杆基金空头抵消、基差压缩假恐慌赎回及命令行核验脚本。",
+    h1: "模块化借贷金库与风险策展人核验：为何“隔离市场 + 7 天时间锁”仍挡不住零延迟调仓与全池坏账共担？",
+    tagLabel: "金库策展核验",
+    cardDesc: "深度核验模块化借贷金库（MetaMorpho/Euler v2）的策展人权限与坏账传导：揭示 timelock 对 reallocate 瞬时调仓的盲区、隐性预批额度、高利用率挤兑及 Foundry cast 审计命令。",
   },
   en: {
-    h1: "Bitcoin Spot ETF Inflows vs. CME Basis Carry Audit: Why a $500M Headline Inflow Is Not Directional Demand",
-    tagLabel: "ETF Flows",
-    cardDesc: "Audit Bitcoin spot ETF inflows against CME futures basis carry: separate directional demand from delta-neutral hedge funds using CFTC COT API checks.",
+    h1: "Modular Lending Vault & Curator Risk Audit: Why Isolated Markets and 7-Day Timelocks Still Allow Instant Reallocation and Socialized Bad Debt",
+    tagLabel: "Curator Vault",
+    cardDesc: "Audit modular lending vaults (MetaMorpho/Euler v2): expose zero-timelock reallocate() risks, pre-approved caps, bad-debt socialization, and cast checks.",
   },
 
   existingSlugsNewestFirst: [
+    'bitcoin-spot-etf-inflows-cme-basis-carry-net-demand-verification-guide',
     'crosschain-token-mint-cap-rate-limit-governance-verification-guide',
     'bonding-curve-launchpad-sniper-bundle-graduation-liquidity-verification-guide',
     'eip-4844-blob-fee-market-l2-sequencer-margin-verification-guide',

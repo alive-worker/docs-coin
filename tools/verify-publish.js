@@ -667,6 +667,17 @@ function runChecks() {
   }
 
   if (!exists('CLAUDE.md')) fail('CLAUDE.md missing (publish/editorial entry)');
+
+  // Check all img/*.svg files for unescaped XML '&' entities (breaks browser <img> rendering).
+  const imgDir = path.join(root, 'img');
+  if (fs.existsSync(imgDir)) {
+    const bareAmp = /&(?!(amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/;
+    for (const f of fs.readdirSync(imgDir)) {
+      if (!f.endsWith('.svg')) continue;
+      const svg = fs.readFileSync(path.join(imgDir, f), 'utf8');
+      if (bareAmp.test(svg)) fail(`unescaped '&' in SVG XML: img/${f}`);
+    }
+  }
 }
 
 if (FIX) applyFix();
